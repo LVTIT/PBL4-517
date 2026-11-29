@@ -36,6 +36,7 @@ redacted. Do not close an issue or infer human acceptance from tests or a PR mer
 | OWASP Top 10:2021 | Scenario | Current scope |
 | --- | --- | --- |
 | A01 Broken Access Control | IDOR read/update/cancel | Historical evidence + new local API/DB retest; owner remains allowed, attacker blocked in secure mode |
+| A02 Cryptographic Failures | Giao hàng qua HTTP/HTTPS | [Demo TLS và kiểm thử checkout HTTPS trên KEVILO local](../evidence/A02-78/README.md) |
 | A03 Injection | SQL Injection | Existing search lab adapted; identical tautology/UNION payloads verified in vulnerable/secure modes |
 | A03 Injection | Stored XSS | Review persisted in PostgreSQL; harmless marker executes in local lab, same review is escaped by secure React rendering |
 | A07 Authentication | Login guessing | 12 bounded wrong-password requests; secure returns 429 from attempt 11, lab remains 401; bcrypt/session/CSRF retained |

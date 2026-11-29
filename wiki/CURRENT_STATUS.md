@@ -1,5 +1,7 @@
 # Current Project Status
 
+**2026-11-29 · A02 (#78).** Demo đã đối chiếu cùng một yêu cầu HTTP mẫu qua TLS; Chromium đã xác thực HTTPS và đặt đơn thành công qua Nginx trên môi trường local. API trả 201, trang xác nhận hiển thị đúng địa chỉ và dữ liệu đã lưu trong PostgreSQL. [Bằng chứng và phạm vi](../evidence/A02-78/README.md). Chờ nhóm review.
+
 **2026-11-10 demo evidence and probe layout (#68, Related to #44):
 implemented / offline verified; committed `afc896d`, PR #75 open.** `.\demo
 <scenario>` now prints a bounded `observed` section for what the vulnerability

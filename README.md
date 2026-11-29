@@ -62,6 +62,8 @@ Mở <http://127.0.0.1:5173>. Chạy một bài demo ngắn:
 tự thao tác tay tại [`scripts/demo/README.md`](scripts/demo/README.md) và
 [`scripts/demo/MANUAL.md`](scripts/demo/MANUAL.md).
 
+Bài A02 chạy độc lập bằng Python và OpenSSL: `.\demo a02`. [So sánh HTTP và HTTPS khi giao hàng](scripts/demo/README.md#a02).
+
 ## Tài liệu
 
 - [wiki/README.md](wiki/README.md) — điểm bắt đầu cho kiến trúc, quyết định,

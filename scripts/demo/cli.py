@@ -12,6 +12,7 @@ import uuid
 from urllib.parse import urlsplit
 
 from report import RESULT_LABELS, print_sections, render_markdown
+from transport import main as transport_demo
 
 ROOT = Path(__file__).resolve().parents[2]
 SCENARIOS = ('idor', 'idor-update', 'idor-cancel', 'sqli', 'xss', 'auth')
@@ -162,9 +163,9 @@ def main(argv=None):
     configure_stdout()
     parser = argparse.ArgumentParser(
         description=__doc__,
-        epilog='Ví dụ: .\\demo idor | .\\demo idor-update | .\\demo sqli | .\\demo xss | .\\demo auth',
+        epilog='Ví dụ: .\\demo idor | .\\demo idor-update | .\\demo sqli | .\\demo xss | .\\demo auth | .\\demo a02',
     )
-    parser.add_argument('scenario', choices=SCENARIOS)
+    parser.add_argument('scenario', choices=(*SCENARIOS, 'a02'))
     parser.add_argument('--expect', choices=('vulnerable', 'secure'), help='Kỳ vọng tùy chọn cho kiểm thử tự động; mặc định chỉ báo hành vi quan sát được.')
     parser.add_argument('--url', help='API origin; với XSS dùng frontend origin.')
     parser.add_argument('--fixture', help='Manifest riêng cho target ngoài loopback.')
@@ -184,6 +185,11 @@ def main(argv=None):
         parser.error('--payload chỉ dùng với sqli')
     if args.wrong_password is not None and args.scenario != 'auth':
         parser.error('--wrong-password chỉ dùng với auth')
+    if args.scenario == 'a02':
+        probe_options = (args.url, args.fixture, args.revision, args.expect)
+        if any(value is not None for value in probe_options) or args.show_evidence:
+            parser.error('a02 chạy trong bộ nhớ; chỉ nhận --non-interactive')
+        return transport_demo()
     try:
         if not args.non_interactive and sys.stdin.isatty():
             if not prompt(args):
