@@ -12,6 +12,17 @@ Refs #68, Related to #44. Đây là hướng dẫn thực hành với dữ liệ
 mình. [Setup/env/lệnh chuẩn](../../website/README.md#local-nhanh-tren-windows),
 [bản đồ code](../../docs/LEARNING_PATH.md), [EC2](../../docs/aws/DEMO.md).
 
+<a id="a02"></a>
+
+## A02 — Địa chỉ giao hàng trên đường truyền
+
+Tại thư mục gốc, chạy `.\demo a02` trên Windows hoặc `python3 scripts/demo/cli.py a02` trên Linux/macOS. Cần Python 3.8+ và lệnh `openssl` phiên bản 1.1.1 trở lên trong PATH. Nếu dùng Git for Windows, có thể chạy `python scripts/demo/cli.py a02` trong Git Bash. Bài này chạy riêng, không cần khởi động KEVILO hay chuẩn bị tài khoản.
+
+1. Xem địa chỉ **123 Đường Demo** trong mẫu yêu cầu HTTP của khách.
+2. Xem cùng yêu cầu được truyền giữa hai đầu TLS trong bộ nhớ. Chương trình xác thực chứng chỉ cho `localhost`, hiển thị vài byte đầu dưới dạng hex và kiểm tra toàn bộ bản ghi. Mỗi lần chạy sẽ có bản mã khác nhau.
+3. Xem địa chỉ được khôi phục sau khi giải mã ở đầu nhận. DevTools cũng nhìn thấy địa chỉ ở trình duyệt vì đây là nơi tạo yêu cầu, trước bước mã hóa.
+4. Mở [kết quả đặt đơn qua HTTPS và cách chạy lại](../../evidence/A02-78/README.md) để đối chiếu với website, Nginx và PostgreSQL thật.
+
 ## Bắt đầu
 
 Sau setup rồi tự chạy DB/API/frontend theo website README, mở
