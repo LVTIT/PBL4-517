@@ -1,5 +1,7 @@
 # Current Project Status
 
+**2026-11-30 — Hướng dẫn Burp Community cho nhóm (Refs #44, #68).** [Bài thực hành có sáu ảnh giao diện thật](../docs/burp/README.md) hướng dẫn từng thành viên đọc HTTP history, gửi lại GET danh mục bằng Repeater và so sánh response bằng Comparer. Đã xác minh các thao tác trên KEVILO local secure. [Kịch bản trình chiếu](../docs/burp/presentation.md) dùng kết quả hồi quy đã ghi cho phần đối chiếu bốn lab. Nghiệm thu trình diễn và review PR #76 đang chờ.
+
 **2026-11-28 — Demo scanner bằng website KEVILO local (Refs #35).** Nmap quét
 Express `3000/tcp`, Vite `5173/tcp` và PostgreSQL `55432/tcp`. Hai kênh xác
 nhận tin lập mốc và chỉ ghi `5173/tcp` ở mục cổng mới mỗi lần bật Vite. Lượt
@@ -32,6 +34,8 @@ on Windows and Ubuntu 24.04 in a container, where static systemd unit
 verification also passed. Ubuntu VM reboot and EC2 acceptance remain pending.
 [Local evidence](../evidence/MON-01/local-nmap-20261127/README.md)
 and [scanner setup](../scanner/README.md).
+
+**2026-11-26 — Burp Community local (Refs #44, #68).** Đã bổ sung [hướng dẫn đọc HTTP và bốn bài học](../docs/burp/README.md). Đã chạy secure trên PostgreSQL local, kiểm tra danh mục và DOM review trong Chromium. [Biên bản và phạm vi kiểm chứng](../docs/burp/audit.md) phân biệt kết quả mới với ma trận vulnerable/secure lịch sử. PR #75 được merge tại `1444cb9`; mục ngày 10/11 bên dưới ghi trạng thái tại thời điểm đó.
 
 **2026-11-10 demo evidence and probe layout (#68, Related to #44):
 implemented / offline verified; committed `afc896d`, PR #75 open.** `.\demo
