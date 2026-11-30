@@ -14,7 +14,8 @@ Audit ngày 26/11/2026 trên nhánh `feature/burp-suite-demo`, nguồn ứng d�
 | Kiểm tra | Kết quả | Giới hạn |
 | --- | --- | --- |
 | Cài Burp trên Windows | Bản Community chính thức `2026.3.3-47134`; SHA-256 bộ cài khớp manifest WinGet. Sau khi người dùng chấp nhận điều khoản, Burp chạy ở chế độ headless và mở listener tại `127.0.0.1:8080` | Xác minh tiến trình sở hữu socket là Java chạy JAR Burp Community |
-| Chromium → Burp → KEVILO secure | Chromium tải `/products` qua proxy. Với `GET /api/products`, peer TCP mà Chromium ghi nhận là `127.0.0.1:8080`, response trả 200 và 11 sản phẩm; tên sản phẩm từ JSON xuất hiện trên trang | Mới xác minh đường truyền. Kết nối điều khiển desktop Windows chưa khả dụng để chụp HTTP history và kiểm tra thao tác Repeater/Comparer |
+| Chromium → Burp → KEVILO secure, 26/11 | Chromium tải `/products` qua proxy. Với `GET /api/products`, peer TCP mà Chromium ghi nhận là `127.0.0.1:8080`, response trả 200 và 11 sản phẩm; tên sản phẩm từ JSON xuất hiện trên trang | Lượt headless |
+| GUI Burp Suite Community `2026.11.3`, 30/11 | HTTP history ghi hai GET local trên listener 8080, cả hai trả 200. Repeater gửi lại GET danh mục và nhận `200 OK`. Comparer → Words hiển thị `data: []` ở một bên và danh mục mẫu 11 sản phẩm ở bên kia | Hai request danh mục secure được đưa qua proxy từ công cụ kiểm tra HTTP. Đã quan sát và chụp giao diện trong phiên làm việc. Kịch bản trên lớp dùng trình duyệt tích hợp để tạo request |
 | Launcher secure và Chromium | PostgreSQL 16 healthy; GET danh mục qua Vite trả 200 và 11 sản phẩm; [ảnh local](catalogue-local.png) | Trình duyệt mới, chưa đăng nhập |
 | Chromium đọc trang chi tiết có review fixture đã lưu | Một comment có dấu `<` trong text, 0 phần tử DOM con | Quan sát riêng nhánh secure |
 | Backend `test:integration` | 40/40 qua, API và PostgreSQL local | Có kiểm tra session, ranh giới quyền và tìm kiếm |

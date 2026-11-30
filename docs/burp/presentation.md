@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | 0–2 phút | Mở **Sản phẩm** trong trình duyệt của Burp, chọn `GET /api/products` trong **HTTP history**, rồi gửi lại bằng **Repeater** | Request mang method và đường dẫn. Response mang status và JSON. Chỉ tên một sản phẩm xuất hiện trong cả JSON lẫn trang. |
 | 2–4 phút | Mở đơn của tài khoản demo. Trong History, chọn GET chi tiết đơn và chỉ status 200. Mở dòng đối chiếu IDOR trong ma trận | Chủ đơn đọc được đơn của mình. Kết quả hồi quy ghi nhận 403 khi tài khoản khác yêu cầu đơn ở chế độ secure. Chỉ điều kiện chủ sở hữu trong `getOrderById`. |
-| 4–6 phút | Tìm tên một sản phẩm có thật và một tên hư cấu. Gửi hai body JSON từ History sang **Comparer → Words**. Chiếu dòng SQL Injection trong ma trận | Hai response có thể đều là 200 dù số sản phẩm khác nhau. So sánh dữ liệu trả về và chỉ bộ lọc `contains` trong `listProducts`. |
+| 4–6 phút | Tìm tên một sản phẩm có thật và một tên hư cấu. Gửi hai response từ History sang **Comparer → Words**. Chiếu dòng SQL Injection trong ma trận | Hai response có thể đều là 200 dù số sản phẩm khác nhau. So sánh trường `data` trong JSON và chỉ bộ lọc `contains` trong `listProducts`. |
 | 6–8 phút | Tải lại trang có review fixture. Chỉ comment trong response JSON của GET chi tiết sản phẩm, rồi mở **Elements** để xem comment là text trong chế độ secure | Review đã được đọc lại từ dữ liệu lưu. Khi giải thích kết quả vulnerable, dùng bằng chứng Chromium trong biên bản. Chỉ hai cách hiển thị comment trong `ProductDetailPage`. |
 | 8–10 phút | Đăng nhập một lần bằng tài khoản giả. Trong History, chiếu status của login và request đọc phiên. Mở dòng Authentication trong ma trận | 401 là từ chối xác thực và 429 là giới hạn request. Chỉ vị trí của `loginLimiter` trước bước kiểm tra mật khẩu. |
 
