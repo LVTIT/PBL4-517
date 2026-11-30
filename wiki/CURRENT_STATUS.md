@@ -1,5 +1,7 @@
 # Current Project Status
 
+**2026-11-30 — Hướng dẫn Burp Community cho nhóm (Refs #44, #68).** [Bài thực hành có sáu ảnh giao diện thật](../docs/burp/README.md) hướng dẫn từng thành viên đọc HTTP history, gửi lại GET danh mục bằng Repeater và so sánh response bằng Comparer. Đã xác minh các thao tác trên KEVILO local secure. [Kịch bản trình chiếu](../docs/burp/presentation.md) dùng kết quả hồi quy đã ghi cho phần đối chiếu bốn lab. Nghiệm thu trình diễn và review PR #76 đang chờ.
+
 **2026-11-28 — Demo scanner bằng website KEVILO local (Refs #35).** Nmap quét
 Express `3000/tcp`, Vite `5173/tcp` và PostgreSQL `55432/tcp`. Hai kênh xác
 nhận tin lập mốc và chỉ ghi `5173/tcp` ở mục cổng mới mỗi lần bật Vite. Lượt
