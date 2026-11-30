@@ -2,6 +2,8 @@
 
 Sau bài này, bạn có thể chọn một thao tác trên KEVILO, tìm request tương ứng trong Burp, đọc kết quả và chỉ ra dòng xử lý quyết định kết quả đó. Dùng máy kiểm thử local với dữ liệu giả. Burp chạy độc lập với website.
 
+Nếu chuẩn bị bảo vệ đồ án, mở [kịch bản trình diễn trên lớp](presentation.md).
+
 ## Chuẩn bị
 
 1. Chuẩn bị môi trường theo [Local nhanh trên Windows](../../website/README.md#local-nhanh-tren-windows). Với buổi quan sát secure, từ gốc repo chạy `.\dev up`. Launcher quản lý API và frontend, ép cả bốn cờ lab về false trong process con. Dùng riêng phiên launcher này, tránh chạy thêm một API hoặc Vite bằng tay.
