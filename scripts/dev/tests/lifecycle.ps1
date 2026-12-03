@@ -16,6 +16,12 @@ try {
     $childId = $first.Id
     Start-OwnedProcess 'fixture' $node @('listener.js') $RuntimeDir
     if ((Get-OwnedProcess 'fixture').Id -ne $childId) { throw 'Duplicate process spawned.' }
+    & {
+        function Get-Process {
+            [pscustomobject]@{ Id = $childId; Path = $node; StartTime = $null }
+        }
+        if (Get-OwnedProcess 'fixture') { throw 'Process with unreadable start time treated as owned.' }
+    }
     $record = Join-Path $ProcessDir 'fixture.json'
     $valid = Get-Content -LiteralPath $record -Raw
     $stale = $valid | ConvertFrom-Json
@@ -27,7 +33,7 @@ try {
     Stop-OwnedProcess 'fixture'
     if (Get-Process -Id $childId -ErrorAction SilentlyContinue) { throw 'Owned child not stopped.' }
     Stop-OwnedProcess 'fixture'
-    Write-Host 'PASS: start, idempotence, stale PID protection, stop, repeated stop.'
+    Write-Host 'PASS: start, idempotence, unreadable start time, stale PID protection, stop, repeated stop.'
 } finally {
     if ($childId -and (Get-OwnedProcess 'fixture')) { Stop-OwnedProcess 'fixture' }
     $resolved = [IO.Path]::GetFullPath($RuntimeDir)

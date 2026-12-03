@@ -1,5 +1,13 @@
 # Current Project Status
 
+**2026-12-03 — Khởi động KEVILO local trên Windows (Refs #68).** Đã sửa lỗi
+`dev up` khi PID của Vite trong hồ sơ cũ được Windows cấp lại cho tiến trình
+hệ thống. Xác minh trên Windows PowerShell 5.1 với PostgreSQL 16 trong Docker:
+hai lượt `dev up` thành công và giữ cùng PID backend/frontend, trang
+`/products` trả HTTP 200, API đọc được 11 sản phẩm mẫu. Kiểm thử lifecycle
+có trường hợp không đọc được thời điểm khởi động. Nghiệm thu của nhóm vẫn
+được theo dõi ở [Issue #68](https://github.com/LVTIT/PBL4-517/issues/68).
+
 **2026-11-28 — Demo scanner bằng website KEVILO local (Refs #35).** Nmap quét
 Express `3000/tcp`, Vite `5173/tcp` và PostgreSQL `55432/tcp`. Hai kênh xác
 nhận tin lập mốc và chỉ ghi `5173/tcp` ở mục cổng mới mỗi lần bật Vite. Lượt

@@ -9,8 +9,9 @@ Kịch bản học và demo: [demo README](../demo/README.md).
 `dev.cmd` gọi PowerShell với policy chỉ áp dụng cho process hiện tại; không đổi
 execution policy của máy. `cli.ps1` khóa thao tác đồng thời, điều phối database,
 website và probe. Các process nền ẩn cửa sổ, stdout/stderr nằm trong
-`.local/runtime/logs/`. Ownership kiểm tra PID + thời điểm tạo + executable trước
-khi dừng; không tự kill process đang chiếm port nhưng không thuộc launcher.
+`.local/runtime/logs/`. Launcher xác minh PID, đường dẫn executable và thời
+điểm khởi động trước khi quản lý tiến trình. Hồ sơ thiếu metadata để xác minh
+được bỏ qua. Port do tiến trình ngoài launcher sử dụng vẫn được báo riêng.
 
 `run.ps1` dùng đúng `website/backend/.env` cho DATABASE_URL/SESSION_SECRET/PORT,
 chỉ chấp nhận database loopback `kevilo_local_lab`. Mode secure ép mọi flag false;
