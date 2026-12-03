@@ -34,7 +34,15 @@ function Get-OwnedProcess([string]$Name) {
     if (-not (Test-Path -LiteralPath $record)) { return $null }
     $entry = Get-Content -LiteralPath $record -Raw | ConvertFrom-Json
     $process = Get-Process -Id $entry.Id -ErrorAction SilentlyContinue
-    if ($process -and $process.StartTime.ToUniversalTime().Ticks.ToString() -eq $entry.StartTicks -and $process.Path -eq $entry.Executable) { return $process }
+    if (-not $process) { return $null }
+    try {
+        if ($process.Path -ne $entry.Executable) { return $null }
+        $startTime = $process.StartTime
+    } catch {
+        # Windows may deny access, or the process may have exited during lookup.
+        return $null
+    }
+    if ($null -ne $startTime -and $startTime.ToUniversalTime().Ticks.ToString() -eq $entry.StartTicks) { return $process }
     return $null
 }
 
