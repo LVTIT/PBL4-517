@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { rateLimit } from 'express-rate-limit';
 import { changePasswordController, getCsrf, getMe, login, logout, register, updateProfileController } from '../controllers/auth-controller.js';
 import { csrfProtection } from '../middleware/csrf.js';
+import { auditLogin } from '../middleware/login-audit.js';
 import { sessionMiddleware } from '../middleware/session.js';
 import { config } from '../lib/config.js';
 
@@ -26,6 +27,7 @@ const registerLimiter = rateLimit({
 });
 
 authRoutes.use((_req, res, next) => { res.setHeader('Cache-Control', 'no-store'); next(); });
+authRoutes.post('/login', auditLogin);
 // Limit before accessing the session store or calculating password hashes.
 if (config.VULN_AUTH_ENABLED !== 'true') authRoutes.post('/login', loginLimiter);
 authRoutes.post('/register', registerLimiter);

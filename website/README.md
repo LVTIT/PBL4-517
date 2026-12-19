@@ -350,7 +350,7 @@ Các lỗi Prisma chưa có ngữ cảnh đủ chắc chắn, lỗi lạ và m�
 `503 DATABASE_UNAVAILABLE`; không dùng driver message làm client message.
 
 Sau backend build, `npm run test:data-errors` chạy unit tests của mapper, không
-cần DB. `npm run test:integration` chạy cả API hiện có và regression #63 trên
+cần DB. `npm run test:integration` chạy regression nhật ký đăng nhập A09, API hiện có và regression #63 trên
 PostgreSQL thật. Regression #63 cần database loopback có `test`, `lab` hoặc
 `security` trong tên và seed canonical; nó tự mở API tạm, dùng fixture riêng,
 kiểm tra registration race bằng DB lock và dọn fixture/process. Fault injection
@@ -396,6 +396,21 @@ trong lần kiểm tra này.
 - CSRF dùng **synchronizer token** trong session, không chỉ dựa vào `SameSite`. Frontend gọi `GET /api/auth/csrf`, giữ token trong memory rồi gửi `X-CSRF-Token` cho login/logout. Sau khi session được tạo lại, lấy token mới trước request thay đổi trạng thái tiếp theo. Gọi API bằng script cần giữ cookie và gửi token cùng session đó. Request thiếu hoặc sai token nhận `403`.
 
 Cách lưu session/cấu hình cookie theo [Express session middleware](https://expressjs.com/en/resources/middleware/session/); lựa chọn CSRF theo [OWASP CSRF Prevention — Synchronizer Token Pattern](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html#synchronizer-token-pattern).
+
+### Nhật ký đăng nhập (A09:2021)
+
+`POST /api/auth/login` trả header `X-Request-Id` do backend tạo để đối chiếu với
+log. Phản hồi `401` ghi `auth.login_failed` ở mức `info` vào stdout. Khi một yêu
+cầu vượt ngưỡng của bộ giới hạn đăng nhập hiện có và nhận `429`, backend ghi
+`auth.login_rate_limited` ở mức `warn` vào stderr. Các yêu cầu tiếp tục bị chặn
+trong cùng đợt vượt ngưỡng không tạo cảnh báo lặp.
+
+Mỗi dòng JSON gồm thời điểm, mức log, sự kiện, mã yêu cầu, HTTP status và IP nguồn
+theo cấu hình `trust proxy` hiện có. Log giữ ở phía vận hành và không chứa email,
+mật khẩu, cookie hay token. Khi chạy local, xem terminal backend. Trên hệ thống
+dùng systemd, nhật ký tiến trình có thể đọc qua journal của backend. Tích hợp tiếp
+nhận và cảnh báo tập trung là một bước vận hành riêng.
+[Demo local và bằng chứng](../evidence/OWASP5-05/README.md).
 
 ## Kiểm tra chức năng local
 

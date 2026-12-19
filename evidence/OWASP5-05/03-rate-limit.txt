@@ -1,0 +1,6 @@
+Local test: one invalid login and nine login requests without credentials or CSRF; successful login excluded by limiter.
+The nine requests without CSRF returned 403 and generated no auth.login_failed events.
+Threshold request from browser: 429 TOO_MANY_ATTEMPTS
+Response X-Request-Id: a0ccc4d3-65ce-4abc-aac0-e25fb04d2aee
+{"timestamp":"2026-12-19T16:54:42.869Z","level":"warn","event":"auth.login_rate_limited","requestId":"a0ccc4d3-65ce-4abc-aac0-e25fb04d2aee","status":429,"sourceIp":"127.0.0.1"}
+Next blocked request: 429; total auth.login_rate_limited entries: 1.
