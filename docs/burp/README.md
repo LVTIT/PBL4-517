@@ -2,7 +2,7 @@
 
 Sau bài này, bạn có thể chọn một thao tác trên KEVILO, tìm request tương ứng trong Burp, đọc kết quả và chỉ ra dòng xử lý quyết định kết quả đó. Dùng máy kiểm thử local với dữ liệu giả. Burp chạy độc lập với website.
 
-Nếu chuẩn bị bảo vệ đồ án, mở [kịch bản trình diễn trên lớp](presentation.md).
+Nếu chuẩn bị bảo vệ đồ án, mở [kịch bản trình diễn trên lớp](presentation.md). Khi đối chiếu kết quả, xem [nguồn minh chứng](audit.md) và dùng [phiếu nghiệm thu giai đoạn 1](../../evidence/TEST-02/burp-local/README.md) để ghi nhận kết luận của nhóm.
 
 ## Chuẩn bị
 

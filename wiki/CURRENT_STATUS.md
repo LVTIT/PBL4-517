@@ -2,6 +2,8 @@
 
 **Checklist nghiệm thu giai đoạn 1 · KEVILO local (Refs #44, #68)**
 
+[Phiếu nghiệm thu nhóm](../evidence/TEST-02/burp-local/README.md) ghi tiêu chí đối chiếu từng mục. Nhóm chưa cung cấp minh chứng bổ sung hoặc biên bản xác nhận.
+
 Đã đối chiếu tài liệu phòng thủ của bốn nhóm lỗi web với báo cáo hiện có. [Biên bản](../docs/burp/audit.md) phân biệt minh chứng Burp, trình duyệt và kiểm thử tự động. [Kịch bản thuyết trình](../docs/burp/presentation.md) dùng kết quả đã lưu. Chưa kiểm chứng lại trên phiên mới và chưa có xác nhận nghiệm thu của nhóm.
 
 - [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác sửa đơn.

@@ -10,6 +10,8 @@
 
 ## Đối chiếu theo chức năng
 
+Theo [bản tổng kết hồi quy đã lưu](../../evidence/TEST-02/pr56-integration-20261026/security-lifecycle.txt), bộ kiểm thử có 7 phép kiểm đạt và không có phép kiểm bị bỏ qua. Bốn mục thiếu minh chứng Burp được theo dõi riêng trong [phiếu nghiệm thu](../../evidence/TEST-02/burp-local/README.md).
+
 | Phạm vi | Bằng chứng đã ghi | Giới hạn còn lại |
 | --- | --- | --- |
 | A01 · Đọc đơn | Hình 3.1–3.10 và 3.17–3.20 ghi nhận quyền của chủ đơn và việc từ chối người khác sau vá. | Hai lượt dùng hai đơn khác nhau. Có đối chứng quyền đọc, chưa phải phép so sánh trên cùng một đơn. |
