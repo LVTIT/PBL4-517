@@ -663,7 +663,8 @@ const products = await prisma.product.findMany({
 Prisma truyền giá trị dưới dạng tham số, nên dấu nháy/OR không trở thành cú pháp
 SQL. Source secure còn lọc category và ẩn deployment-verification products;
 nhánh raw lab không giữ đầy đủ các lọc đó. So sánh bằng fixture/tìm kiếm control,
-không kết luận từ tổng số card hoặc ảnh: raw query cũng không select `imageKey`.
+không kết luận từ tổng số card hoặc ảnh: raw query đã select `imageKey` để thẻ sản
+phẩm hiển thị ảnh, nhưng có thể vẫn khác secure ở bộ lọc category/verification.
 
 ```powershell
 # Bật SQLi, restart backend rồi chạy:

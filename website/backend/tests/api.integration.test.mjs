@@ -577,7 +577,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       // The UNION payload selects the "User" table, so leaking it would surface an
       // `email` field that the products API must never expose.
       const union = await browser.request(
-        `/products?search=${encodeURIComponent(`') UNION SELECT id, name, email, NULL::text, 0, 'CUSTOMER', "createdAt", "updatedAt" FROM "User" --`)}`,
+        `/products?search=${encodeURIComponent(`') UNION SELECT id, name, email, NULL::text, 0, 'CUSTOMER', NULL::varchar, "createdAt", "updatedAt" FROM "User" --`)}`,
       );
       assert.equal(union.status, 200);
       assert.deepEqual(union.body.data, [], 'UNION injection must not return rows on the secure baseline.');

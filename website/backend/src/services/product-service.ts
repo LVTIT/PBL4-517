@@ -17,7 +17,7 @@ async function listProductsWithRawSql(search: string, category?: string) {
   const trimmedSearch = search.trim();
   const trimmedCategory = category && category !== 'ALL' ? category.trim() : '';
   const rows = await prisma.$queryRawUnsafe<Array<Record<string, unknown>>>(
-    `SELECT id, name, description, price::text AS price, stock, category, "createdAt", "updatedAt"
+    `SELECT id, name, description, price::text AS price, stock, category, "imageKey", "createdAt", "updatedAt"
      FROM "Product"
      WHERE (name ILIKE '%${trimmedSearch}%' OR description ILIKE '%${trimmedSearch}%')
        ${trimmedCategory ? `AND category = '${trimmedCategory}'` : ''}
