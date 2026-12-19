@@ -40,7 +40,7 @@ redacted. Do not close an issue or infer human acceptance from tests or a PR mer
 | A03 Injection | Stored XSS | Review persisted in PostgreSQL; harmless marker executes in local lab, same review is escaped by secure React rendering |
 | A07 Authentication | Login guessing | 12 bounded wrong-password requests; secure returns 429 from attempt 11, lab remains 401; bcrypt/session/CSRF retained |
 | A05 Misconfiguration | Unnecessary service exposure | Scanner implemented; local listener/reliability checks; real EC2 SG hardening lifecycle still pending #33/#36/#41 |
-| A09 Security Logging and Monitoring Failures | Failed-login audit and rate-limit warning | Backend JSON events at `401` and on the `429` threshold crossing, with server-generated request IDs. [Local comparison and controls](../evidence/OWASP5-05/README.md) |
+| A09 Security Logging and Monitoring Failures | Failed-login audit and rate-limit warning | Backend JSON events at `401` and on the `429` threshold crossing, with server-generated request IDs. [Local comparison and controls](../evidence/OWASP-05/README.md) |
 
 SQLi and XSS are two scenarios in one OWASP group. CSRF and admin authorization
 have baseline tests but are not separately completed exploit/fix labs.

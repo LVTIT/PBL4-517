@@ -410,7 +410,7 @@ theo cấu hình `trust proxy` hiện có. Log giữ ở phía vận hành và k
 mật khẩu, cookie hay token. Khi chạy local, xem terminal backend. Trên hệ thống
 dùng systemd, nhật ký tiến trình có thể đọc qua journal của backend. Tích hợp tiếp
 nhận và cảnh báo tập trung là một bước vận hành riêng.
-[Demo local và bằng chứng](../evidence/OWASP5-05/README.md).
+[Demo local và bằng chứng](../evidence/OWASP-05/README.md).
 
 ## Kiểm tra chức năng local
 

@@ -1,4 +1,4 @@
-# OWASP5-05 — A09:2021 Security Logging and Monitoring Failures
+# OWASP-05 — A09:2021 Security Logging and Monitoring Failures
 
 **Tình huống**. Người dùng nhập sai mật khẩu. Website trả `401`, còn người quản trị cần một sự kiện có thể tra cứu để biết khi nào xảy ra và đối chiếu với yêu cầu HTTP. Khi bộ giới hạn đăng nhập bắt đầu trả `429`, backend ghi thêm một cảnh báo mức `warn`. [OWASP A09:2021](https://top10.owasp.org/2021/A09_2021-Security_Logging_and_Monitoring_Failures/)
 
