@@ -1,40 +1,35 @@
-# Bốn bài đọc HTTP và mã nguồn
+# Bốn nhóm lỗi web và cách phòng thủ
 
-Dùng phiên secure trong [hướng dẫn Burp](README.md) và tài khoản giả của môi trường local. Bảng dưới trích kết quả **hồi quy lịch sử** đã ghi trong [ma trận TEST-02](../../evidence/TEST-02/local-20261025/README.md). Khi bảo vệ, trình bày quan sát mới bên cạnh kết quả cũ và ghi rõ revision của từng lượt.
+Tài liệu giải thích các cơ chế bảo vệ của KEVILO local. [Biên bản đối chiếu](audit.md) liệt kê nguồn và phần minh chứng còn thiếu cho từng kết luận.
 
-| Bài | Quan sát trong lab vulnerable đã lưu | Quan sát secure đã lưu |
-| --- | --- | --- |
-| IDOR | Người dùng khác đọc được đơn giả | API trả 403 cho đơn của người khác, chủ đơn vẫn đọc được |
-| SQL Injection | Truy vấn trả cả dữ liệu fixture ngoài kết quả tìm kiếm | Cùng đầu vào được xử lý như văn bản, tìm tên sản phẩm hợp lệ vẫn thành công |
-| Stored XSS | Sau khi đọc lại review đã lưu, Chromium ghi nhận marker thực thi | Cùng review xuất hiện dưới dạng chữ, marker không chạy |
-| Authentication | Những lượt đăng nhập sai tiếp tục nhận 401 | Limiter trả 429 sau ngưỡng, đăng nhập hợp lệ khi còn lượt vẫn hoạt động |
+## A01 · Quyền đọc, sửa và hủy đơn hàng
 
-### 1. Ai được xem đơn hàng?
+**Nguyên nhân.** Đăng nhập xác định người dùng nhưng chưa chứng minh người đó có quyền trên một đơn cụ thể. Nếu backend chỉ dựa vào mã đơn, việc ẩn nút trên giao diện không ngăn được truy cập ngoài quyền.
 
-Trong **Đơn hàng**, mở một đơn của chính tài khoản giả đang đăng nhập. Chọn GET chi tiết đơn trong History. Đọc status và kiểm tra mặt hàng trên trang trùng với dữ liệu JSON. Danh tính người đang yêu cầu đến từ phiên đăng nhập. ID trong đường dẫn chỉ định đơn cần đọc.
+**Cách vá.** [Dịch vụ đơn hàng](../../website/backend/src/services/order-service.ts) ràng buộc đơn với danh tính đã xác thực đối với khách hàng thông thường. Quyền quản trị được xét riêng. Với thao tác ghi, điều kiện quyền sở hữu và trạng thái hợp lệ phải được kiểm tra ngay khi cập nhật dữ liệu.
 
-Theo dõi từ [OrderDetailPage](../../website/frontend/src/pages/OrderDetailPage.tsx) đến [getOrderById](../../website/backend/src/services/order-service.ts). Với khách hàng thông thường, truy vấn secure ràng buộc cả ID đơn và ID người dùng. Nhánh lab thiếu ràng buộc chủ sở hữu. Trong bản secure, đơn tồn tại nhưng bị từ chối trả 403, đơn không tồn tại trả 404.
+**Kết luận cần bảo vệ.** Chủ đơn vẫn dùng được chức năng hợp lệ. Khi từ chối thay đổi, thông tin đơn và tồn kho phải được giữ nguyên. Minh chứng quyền đọc không thay thế minh chứng quyền sửa hay hủy.
 
-**Câu hỏi bảo vệ.** Vì sao ẩn nút xem đơn trong React chưa bảo vệ được dữ liệu? Chỉ ra nơi backend đối chiếu chủ đơn trước khi trả chi tiết.
+## A03 · SQL Injection trong tìm kiếm
 
-### 2. Tìm kiếm được chuyển thành truy vấn như thế nào?
+**Nguyên nhân.** Ghép trực tiếp văn bản tìm kiếm vào câu truy vấn làm mất ranh giới giữa dữ liệu và cú pháp SQL.
 
-Dùng hai kết quả **Comparer** của bài danh mục. Đọc tham số tìm kiếm trên request và tìm tên sản phẩm trong response có kết quả. Theo dõi từ [ProductsPage](../../website/frontend/src/pages/ProductsPage.tsx) đến [listProducts](../../website/backend/src/services/product-service.ts). Nhánh secure đưa chuỗi tìm kiếm vào bộ lọc Prisma `contains`. Trong cùng file, `listProductsWithRawSql` ghép văn bản đầu vào vào câu SQL, khiến cơ sở dữ liệu có thể diễn giải một phần dữ liệu thành cú pháp.
+**Cách vá.** [Dịch vụ sản phẩm](../../website/backend/src/services/product-service.ts) dùng bộ lọc Prisma `contains` để xử lý từ khóa như dữ liệu. Nếu cần SQL trực tiếp, dùng truy vấn tham số hóa và giữ cấu trúc câu lệnh cố định.
 
-**Câu hỏi bảo vệ.** Vì sao HTTP 200 xuất hiện được ở cả hai chế độ? Dùng nội dung trả về và điều kiện lọc dự kiến để giải thích vì sao chỉ nhìn status chưa đủ.
+**Kết luận cần bảo vệ.** Kết quả phải đúng với điều kiện tìm kiếm và chức năng tìm kiếm hợp lệ vẫn hoạt động. Việc khôi phục ảnh sản phẩm trong PR #81 là sửa hiển thị, tách biệt với biện pháp phòng SQL Injection.
 
-### 3. Review được lưu và hiển thị ra sao?
+## A03 · Stored XSS trong đánh giá
 
-Với một sản phẩm giả cho phép tài khoản đánh giá, gửi một nhận xét văn bản vô hại, chẳng hạn “Kệ gỗ <mẫu A>”. Trong History, tìm POST review, rồi tải lại trang và xem GET chi tiết sản phẩm. Đối chiếu comment trong JSON với chữ nhìn thấy trên trang. Trong DevTools → Elements, mở phần tử `.review-comment` và kiểm tra dấu ngoặc vẫn thuộc nội dung chữ. Việc tải lại buộc trang đọc dữ liệu đã lưu thay vì chỉ hiện state sau submit.
+**Nguyên nhân.** Đánh giá lưu trong cơ sở dữ liệu vẫn là nội dung do người dùng cung cấp. Nếu giao diện diễn giải nội dung đó như HTML, trình duyệt có thể coi dữ liệu là mã.
 
-Theo dõi [addReview và getProductById](../../website/backend/src/services/product-service.ts) đến [ProductDetailPage](../../website/frontend/src/pages/ProductDetailPage.tsx). React hiển thị `r.comment` như text trong nhánh secure. Nhánh lab chuyển comment sang `dangerouslySetInnerHTML`, khiến browser phân tích nó như HTML. Quan sát văn bản ở trên kiểm tra chức năng hợp lệ. Bằng chứng marker của hai chế độ nằm trong [biên bản Chromium lịch sử](../../evidence/TEST-02/pr56-integration-20261026/README.md).
+**Cách vá.** [Trang chi tiết sản phẩm](../../website/frontend/src/pages/ProductDetailPage.tsx) hiển thị bình luận bằng cơ chế kết xuất văn bản của React. Không đưa nội dung chưa tin cậy vào vùng kết xuất HTML trực tiếp.
 
-**Câu hỏi bảo vệ.** Cùng giá trị comment trong JSON, vì sao DOM có thể khác? Chỉ ra nơi giá trị đi vào DOM và loại bằng chứng cần lấy từ trình duyệt để kết luận về thực thi.
+**Kết luận cần bảo vệ.** Nội dung vẫn đọc được sau khi tải lại và trình duyệt xử lý nó như văn bản. Burp cho thấy dữ liệu đi qua ứng dụng. Bằng chứng về cách hiển thị và thực thi thuộc về trình duyệt.
 
-### 4. Đăng nhập sai khác bị giới hạn ở đâu?
+## A07 · Giới hạn đăng nhập
 
-Trong một phiên mới, đăng nhập tài khoản giả hợp lệ bằng [LoginPage](../../website/frontend/src/pages/LoginPage.tsx). Trong History chỉ ghi method, path và status của login, rồi quan sát request đọc phiên khi tải lại trang. Trong bảng kết quả lịch sử, 401 mô tả lần xác thực thất bại, còn 429 cho biết middleware đã giới hạn lưu lượng. Cả hai có thể khiến UI chưa đăng nhập nhưng nguyên nhân khác nhau.
+**Nguyên nhân.** Việc từ chối từng lần xác thực sai không giới hạn tần suất thử và chi phí xử lý tích lũy.
 
-Trong [authRoutes và loginLimiter](../../website/backend/src/routes/auth-routes.ts), limiter đứng trước session store và phép kiểm mật khẩu. Cấu hình secure giới hạn 10 lần trong 15 phút và bỏ qua lần thành công khi tính bộ đếm. Nhánh lab bỏ qua việc gắn login limiter. [Controller đăng nhập](../../website/backend/src/controllers/auth-controller.ts) xử lý lần đăng nhập đi tiếp.
+**Cách vá.** [Tuyến xác thực](../../website/backend/src/routes/auth-routes.ts) đặt `loginLimiter` trước bước truy cập phiên và kiểm tra thông tin đăng nhập. Cấu hình hiện tại giới hạn 10 lần trong 15 phút theo IP và bỏ qua các lần thành công khi tính bộ đếm.
 
-**Câu hỏi bảo vệ.** Limiter đứng trước phép kiểm mật khẩu bảo vệ tài nguyên nào? Vì sao một request bị giới hạn có thể trả 429 trước cả khi ứng dụng biết mật khẩu có đúng hay không?
+**Kết luận cần bảo vệ.** Phân biệt từ chối do xác thực sai với từ chối do vượt giới hạn. Bộ đếm trong bộ nhớ của một tiến trình không bảo đảm các máy chủ khác dùng chung trạng thái.

@@ -1,25 +1,18 @@
-# Kịch bản trình diễn KEVILO bằng Burp Suite Community
+# Kịch bản 10 phút · KEVILO local
 
-**Thời lượng 10 phút.** Chiếu cửa sổ Burp và trình duyệt KEVILO cạnh nhau. Mở sẵn [bốn bài lab và ma trận kết quả](labs.md) cùng [biên bản hồi quy](audit.md) để chuyển nhanh sang bằng chứng trước và sau phòng vệ.
+**Mở đầu.** “Nhóm đối chiếu bốn cơ chế phòng thủ trên dữ liệu local. Các kết quả trình bày hôm nay lấy từ báo cáo đã lưu. Với mỗi lỗi, nhóm sẽ giải thích nguyên nhân, vị trí sửa và bằng chứng cho thấy chức năng hợp lệ vẫn hoạt động.”
 
-## Trước khi trình chiếu
+Dùng [bảng đối chiếu](audit.md) để trình bày. Số hình dưới đây dùng để tra cứu nội bộ. Chỉ trình chiếu tài liệu đã được nhóm duyệt về thông tin nhạy cảm.
 
-- Khởi động KEVILO secure theo [hướng dẫn chuẩn bị](README.md). Dùng dữ liệu giả và một cửa sổ trình duyệt riêng. Mở sẵn trang danh mục, một đơn của tài khoản demo và một sản phẩm có review fixture.
-- Trong Burp, dùng **Proxy → HTTP history** để xem traffic local. Thực hiện trước một lượt xem danh mục. Kiểm tra History có dòng `GET /api/products` trả 200.
-- Khi chiếu phiên đăng nhập, thu gọn request body và headers chứa thông tin phiên. Chỉ chiếu method, path, status và nội dung đã kiểm tra.
-
-## Thứ tự trên màn hình
-
-| Thời gian | Chiếu gì | Nói gì |
+| Thời gian | Nội dung trình bày | Điều cần nói rõ |
 | --- | --- | --- |
-| 0–2 phút | Mở **Sản phẩm** trong trình duyệt của Burp, chọn `GET /api/products` trong **HTTP history**, rồi gửi lại bằng **Repeater** | Request mang method và đường dẫn. Response mang status và JSON. Chỉ tên một sản phẩm xuất hiện trong cả JSON lẫn trang. |
-| 2–4 phút | Mở đơn của tài khoản demo. Trong History, chọn GET chi tiết đơn và chỉ status 200. Mở dòng đối chiếu IDOR trong ma trận | Chủ đơn đọc được đơn của mình. Kết quả hồi quy ghi nhận 403 khi tài khoản khác yêu cầu đơn ở chế độ secure. Chỉ điều kiện chủ sở hữu trong `getOrderById`. |
-| 4–6 phút | Tìm tên một sản phẩm có thật và một tên hư cấu. Gửi hai response từ History sang **Comparer → Words**. Chiếu dòng SQL Injection trong ma trận | Hai response có thể đều là 200 dù số sản phẩm khác nhau. So sánh trường `data` trong JSON và chỉ bộ lọc `contains` trong `listProducts`. |
-| 6–8 phút | Tải lại trang có review fixture. Chỉ comment trong response JSON của GET chi tiết sản phẩm, rồi mở **Elements** để xem comment là text trong chế độ secure | Review đã được đọc lại từ dữ liệu lưu. Khi giải thích kết quả vulnerable, dùng bằng chứng Chromium trong biên bản. Chỉ hai cách hiển thị comment trong `ProductDetailPage`. |
-| 8–10 phút | Đăng nhập một lần bằng tài khoản giả. Trong History, chiếu status của login và request đọc phiên. Mở dòng Authentication trong ma trận | 401 là từ chối xác thực và 429 là giới hạn request. Chỉ vị trí của `loginLimiter` trước bước kiểm tra mật khẩu. |
+| 0–1 phút | Phân biệt hướng dẫn sử dụng Burp với báo cáo kết quả. | Bài danh mục minh họa công cụ. Phần hồi quy và quan sát trình duyệt có nguồn riêng. |
+| 1–3 phút | **IDOR** · Hình 3.1–3.20. Giải thích vì sao backend kiểm tra quyền trên từng đơn. | Sau vá có đối chứng quyền đọc. Kết quả sửa và hủy được ghi ở mức API, còn thiếu hai ảnh Burp tương ứng. |
+| 3–5 phút | **SQL Injection** · Hình 3.21–3.28. Giải thích cách bộ lọc tách dữ liệu khỏi cú pháp truy vấn. | Báo cáo có đối chứng tìm kiếm hợp lệ. Biến thể UNION chỉ có nguồn hồi quy. |
+| 5–7 phút | **Stored XSS** · Hình 3.29–3.35. So sánh cách trình duyệt hiển thị cùng nội dung đã lưu. | Căn cứ về thực thi đến từ trình duyệt và DOM. Còn thiếu minh chứng HTTP từ Burp. |
+| 7–9 phút | **Giới hạn đăng nhập** · Hình 3.36–3.41. Phân biệt kiểm tra danh tính với giới hạn tần suất. | Có đối chứng đăng nhập hợp lệ. Kết quả chỉ phản ánh môi trường local. |
+| 9–10 phút | Tổng kết phạm vi và các khoảng trống trong minh chứng. | A05 thuộc phần giám sát hạ tầng riêng. CI và nghiệm thu trình bày được theo dõi độc lập. |
 
-## Ghi nhận sau buổi demo
+**Câu kết.** “Bốn nhóm lỗi đã có kết quả được ghi nhận. Mức độ minh chứng khác nhau giữa các chức năng. Nhóm phân biệt kết quả Burp, kết quả trình duyệt và kiểm thử tự động để không kết luận vượt quá dữ liệu hiện có.”
 
-Ghi ngày, commit, phiên bản Burp và kết quả mỗi lượt. Chụp ảnh **HTTP history**, **Repeater**, **Comparer** và **Elements** sau khi kiểm tra vùng chụp. Đánh dấu mỗi kết quả là quan sát trực tiếp hoặc hồi quy đã ghi trước buổi trình chiếu. Nhờ người review xác nhận phần nào đã được nhóm giải thích trên lớp.
-
-Nếu phần giám sát TCP được hỏi riêng, mở [bằng chứng Nmap và cảnh báo Discord/Telegram](../../evidence/MON-01/website-demo-20261128/README.md).
+Khi có câu hỏi về mã nguồn, dùng [bản giải thích nguyên nhân và cách vá](labs.md).
