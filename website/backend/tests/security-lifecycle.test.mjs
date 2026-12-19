@@ -166,7 +166,7 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
     });
 
     await suite.test('SQLi: identical tautology and UNION disclose fixture data only in vulnerable mode', async () => {
-      const payloads = ["' OR '1'='1", `') UNION SELECT id, name, email, NULL::text, 0, 'CUSTOMER', "createdAt", "updatedAt" FROM "User" --`];
+      const payloads = ["' OR '1'='1", `') UNION SELECT id, name, email, NULL::text, 0, 'CUSTOMER', NULL::varchar, "createdAt", "updatedAt" FROM "User" --`];
       for (const mode of ['secure', 'vulnerable']) {
         const session = sessions[mode].attacker.session;
         for (const payload of payloads) {
@@ -179,7 +179,10 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
           }
         }
         const normal = await session.request('/products?search=' + encodeURIComponent(`Local security fixture ${runId}`));
-        assert.ok(normal.body.data.some(row => row.id === productId));
+        const match = normal.body.data.find(row => row.id === productId);
+        assert.ok(match);
+        assert.ok(Object.hasOwn(match, 'imageKey'), 'search result must preserve imageKey');
+        assert.equal(match.imageKey, null);
       }
     });
 
@@ -192,7 +195,7 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
       const previews = {};
       for (const mode of ['secure', 'vulnerable']) {
         const port = String(await freePort());
-        previews[mode] = await launch('node_modules/vite/bin/vite.js', ['preview', '--port', port], frontend,
+        previews[mode] = await launch('node_modules/vite/bin/vite.js', ['preview', '--port', port, '--bypass-lock'], frontend,
           { ...process.env, PORT: port, API_PROXY_TARGET: endpoints[mode].url }, '/');
         processes.push(previews[mode]);
       }
@@ -241,7 +244,7 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
 
     await suite.test('unavailable API remains an HTTP failure, including checkout', async () => {
       const port = String(await freePort());
-      const offline = await launch('node_modules/vite/bin/vite.js', ['preview', '--port', port], frontend,
+      const offline = await launch('node_modules/vite/bin/vite.js', ['preview', '--port', port, '--bypass-lock'], frontend,
         { ...process.env, PORT: port, API_PROXY_TARGET: `http://127.0.0.1:${await freePort()}` }, '/');
       processes.push(offline);
       for (const [path, method] of [['/api/products', 'GET'], ['/api/auth/me', 'GET'], ['/api/orders', 'POST']]) {
@@ -283,7 +286,7 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
             assert.equal(JSON.parse(output).passed, true);
           }
           const port = String(await freePort());
-          const preview = await launch('node_modules/vite/bin/vite.js', ['preview', '--port', port], frontend,
+          const preview = await launch('node_modules/vite/bin/vite.js', ['preview', '--port', port, '--bypass-lock'], frontend,
             { ...process.env, PORT: port, API_PROXY_TARGET: endpoint.url }, '/');
           processes.push(preview);
           const output = execute(process.execPath, ['../../scripts/attacker/xss.mjs', '--url', preview.url, '--fixture', manifestPath, '--expect', mode]);
