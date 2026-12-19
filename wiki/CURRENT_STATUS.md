@@ -1,5 +1,7 @@
 # Current Project Status
 
+**2026-12-19 — SQLi lab search giữ `imageKey` cho thẻ sản phẩm (Refs #44, Related to #37): implemented / locally verified.** Nhánh raw SQL của `listProductsWithRawSql()` trong `website/backend/src/services/product-service.ts` bổ sung cột `"imageKey"` vào câu `SELECT` để kết quả tìm kiếm ở lab giữ đúng trường ảnh như nhánh Prisma secure; trước đó thẻ sản phẩm rơi về icon danh mục khi bật `VULN_SQLI_ENABLED=true`. Kiểm tra local: `npx tsc --noEmit -p tsconfig.json` PASS; khi bật cờ lab, tìm “Tai nghe” trả sản phẩm có `imageKey: "studio-lite-headphone"`, payload SQLi `' OR '1' = '1` vẫn trả 13 dòng lab; sau khi tắt cờ, payload trả `data: []` và tìm hợp lệ vẫn giữ `imageKey`. Không đổi schema, API contract hay secure baseline; không có thay đổi AWS/deployment. Các cờ lab đã trả về `false`; hosted CI và human review được theo dõi trên PR.
+
 **2026-11-28 — Demo scanner bằng website KEVILO local (Refs #35).** Nmap quét
 Express `3000/tcp`, Vite `5173/tcp` và PostgreSQL `55432/tcp`. Hai kênh xác
 nhận tin lập mốc và chỉ ghi `5173/tcp` ở mục cổng mới mỗi lần bật Vite. Lượt

@@ -166,7 +166,7 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
     });
 
     await suite.test('SQLi: identical tautology and UNION disclose fixture data only in vulnerable mode', async () => {
-      const payloads = ["' OR '1'='1", `') UNION SELECT id, name, email, NULL::text, 0, 'CUSTOMER', "createdAt", "updatedAt" FROM "User" --`];
+      const payloads = ["' OR '1'='1", `') UNION SELECT id, name, email, NULL::text, 0, 'CUSTOMER', NULL::varchar, "createdAt", "updatedAt" FROM "User" --`];
       for (const mode of ['secure', 'vulnerable']) {
         const session = sessions[mode].attacker.session;
         for (const payload of payloads) {
@@ -179,7 +179,10 @@ test('isolated local exploit -> defense lifecycle', { timeout: 120000 }, async s
           }
         }
         const normal = await session.request('/products?search=' + encodeURIComponent(`Local security fixture ${runId}`));
-        assert.ok(normal.body.data.some(row => row.id === productId));
+        const match = normal.body.data.find(row => row.id === productId);
+        assert.ok(match);
+        assert.ok(Object.hasOwn(match, 'imageKey'), 'search result must preserve imageKey');
+        assert.equal(match.imageKey, null);
       }
     });
 
