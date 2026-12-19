@@ -6,7 +6,9 @@
 
 [Biên bản đối chiếu](../../../docs/burp/audit.md) dẫn tới các hình về quyền đọc đơn, tìm kiếm, hiển thị đánh giá và giới hạn đăng nhập. [Tổng kết kiểm thử tự động trước đây](../pr56-integration-20261026/security-lifecycle.txt) ghi 7 phép kiểm đạt, 0 lỗi, 0 bỏ qua và 0 hủy. Đây là số liệu lịch sử của bộ kiểm thử, không dùng để xác nhận buổi demo Burp.
 
-## Bốn mục cần đối chiếu
+## Bốn mục chuyển sang giai đoạn 2
+
+Nhóm hoãn thu thập bốn minh chứng dưới đây đến đợt demo bản triển khai. Mỗi mục vẫn đang chờ. Ghi kết quả triển khai riêng với kết quả local. Chỉ trình bày chức năng và biện pháp bảo vệ trên website công khai. Các đối chứng cần môi trường lab phải được giữ riêng.
 
 | Mục | Điều cần xác nhận từ nguồn đã được duyệt | Minh chứng bổ sung | Kết luận nhóm |
 | --- | --- | --- | --- |
@@ -28,6 +30,6 @@
 | Ngày và người đại diện xác nhận | Chưa có |
 | Mã commit tài liệu đã xem | Chưa có |
 | Kết luận và phạm vi được chấp nhận | Chưa có |
-| Việc còn lại | Bốn mục trên và xác nhận của nhóm |
+| Việc còn lại | Xác nhận của nhóm cho phần local. Bốn minh chứng chuyển sang giai đoạn 2. |
 
 Khi có xác nhận thực tế, cập nhật [checklist dự án](../../../wiki/CURRENT_STATUS.md) theo từng mục. Review và phê duyệt PR được ghi riêng trên GitHub.

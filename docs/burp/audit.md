@@ -5,10 +5,12 @@
 ## Nguồn và giới hạn
 
 - [Báo cáo trực quan](../../TrucquanCacloi.docx) có trong `main` từ PR #81. Số hình và kết luận dưới đây theo chú thích và bảng tổng hợp của báo cáo. Không gán toàn bộ hình cho một phiên hoặc một commit kiểm thử.
-- [Hướng dẫn Burp](README.md) và bản Word cục bộ `Huong-dan-Burp-Suite-KEVILO.docx` minh họa thao tác trên danh mục bình thường. Sáu hình này không bổ sung bằng chứng trước và sau vá. Bản Word cục bộ chưa được Git theo dõi.
+- [Hướng dẫn Burp](README.md) và [bản Word](Huong-dan-Burp-Suite-KEVILO.docx) minh họa thao tác trên danh mục bình thường. Sáu hình này và [ảnh phạm vi local](screenshots/07-target-scope.png) chỉ minh họa cách dùng công cụ.
 - [Ma trận TEST-02](../../evidence/TEST-02/local-20261025/README.md) và [biên bản hồi quy](../../evidence/TEST-02/pr56-integration-20261026/README.md) ghi kết quả ở các lần kiểm thử trước. [Mã kiểm thử](../../website/backend/tests/security-lifecycle.test.mjs) cho biết phạm vi kiểm tra, còn kết quả phải đối chiếu với biên bản tương ứng.
 
 ## Đối chiếu theo chức năng
+
+Nhóm chuyển bốn minh chứng còn thiếu sang giai đoạn 2. Các kết quả dưới đây chỉ áp dụng cho local. Khi đối chiếu trên bản triển khai, ghi riêng phiên bản ứng dụng và môi trường của từng quan sát.
 
 Theo [bản tổng kết hồi quy đã lưu](../../evidence/TEST-02/pr56-integration-20261026/security-lifecycle.txt), bộ kiểm thử có 7 phép kiểm đạt và không có phép kiểm bị bỏ qua. Bốn mục thiếu minh chứng Burp được theo dõi riêng trong [phiếu nghiệm thu](../../evidence/TEST-02/burp-local/README.md).
 

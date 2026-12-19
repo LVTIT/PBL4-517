@@ -6,6 +6,8 @@ Nếu chuẩn bị bảo vệ đồ án, mở [kịch bản trình diễn trên 
 
 ## Chuẩn bị
 
+[Tải bản Word hướng dẫn thực hành](Huong-dan-Burp-Suite-KEVILO.docx). Bản Word có sáu hình thao tác với danh mục. [Ảnh phạm vi local](screenshots/07-target-scope.png) minh họa riêng mục **Target → Scope** cho KEVILO trên máy cá nhân.
+
 1. Chuẩn bị môi trường theo [Local nhanh trên Windows](../../website/README.md#local-nhanh-tren-windows). Với buổi quan sát secure, từ gốc repo chạy `.\dev up`. Launcher quản lý API và frontend, ép cả bốn cờ lab về false trong process con. Dùng riêng phiên launcher này, tránh chạy thêm một API hoặc Vite bằng tay.
 2. Mở **Burp Suite Community Edition**. Chọn **Temporary project in memory → Next → Use Burp defaults → Start Burp**. Nếu máy chưa có Burp, dùng bộ cài Community của PortSwigger. [Hướng dẫn cài đặt](https://portswigger.net/burp/documentation/desktop/getting-started/download-and-install)
 3. Tại **Proxy → Intercept**, giữ **Intercept off**, rồi bấm **Open browser**. Nhập `http://127.0.0.1:5173/products` trong trình duyệt vừa mở. Cổng **5173** là website KEVILO. Cổng **8080** là listener của Burp trong ảnh. Intercept off cho request đi ngay và vẫn ghi lịch sử.

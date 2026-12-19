@@ -1,16 +1,21 @@
 # Current Project Status
 
-**Checklist nghiệm thu giai đoạn 1 · KEVILO local (Refs #44, #68)**
+**Giai đoạn 1 · KEVILO local (Refs #44, #68)**
 
 [Phiếu nghiệm thu nhóm](../evidence/TEST-02/burp-local/README.md) ghi tiêu chí đối chiếu từng mục. Nhóm chưa cung cấp minh chứng bổ sung hoặc biên bản xác nhận.
 
 Đã đối chiếu tài liệu phòng thủ của bốn nhóm lỗi web với báo cáo hiện có. [Biên bản](../docs/burp/audit.md) phân biệt minh chứng Burp, trình duyệt và kiểm thử tự động. [Kịch bản thuyết trình](../docs/burp/presentation.md) dùng kết quả đã lưu. Chưa kiểm chứng lại trên phiên mới và chưa có xác nhận nghiệm thu của nhóm.
 
+- [ ] Nghiệm thu nhóm · Ghi nhận xác nhận của nhóm sau buổi trình bày và các điểm còn tồn tại, nếu có.
+
+**Giai đoạn 2 · Minh chứng chuyển tiếp cho đợt demo bản triển khai (chưa hoàn thành)**
+
+Ghi riêng kết quả của bản triển khai và đối chứng từ lab cô lập. Giữ website công khai ở cấu hình an toàn.
+
 - [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác sửa đơn.
 - [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác hủy đơn.
 - [ ] SQL Injection · Bổ sung minh chứng Burp riêng cho biến thể UNION.
 - [ ] Stored XSS · Bổ sung minh chứng HTTP từ Burp bên cạnh kết quả trình duyệt đã có.
-- [ ] Nghiệm thu nhóm · Ghi nhận xác nhận của nhóm sau buổi trình bày và các điểm còn tồn tại, nếu có.
 
 **2026-12-19 — SQLi lab search giữ `imageKey` cho thẻ sản phẩm (Refs #44, Related to #37): implemented / locally verified.** Nhánh raw SQL của `listProductsWithRawSql()` trong `website/backend/src/services/product-service.ts` bổ sung cột `"imageKey"` vào câu `SELECT` để kết quả tìm kiếm ở lab giữ đúng trường ảnh như nhánh Prisma secure; trước đó thẻ sản phẩm rơi về icon danh mục khi bật `VULN_SQLI_ENABLED=true`. Kiểm tra local: `npx tsc --noEmit -p tsconfig.json` PASS; khi bật cờ lab, tìm “Tai nghe” trả sản phẩm có `imageKey: "studio-lite-headphone"`, payload SQLi `' OR '1' = '1` vẫn trả 13 dòng lab; sau khi tắt cờ, payload trả `data: []` và tìm hợp lệ vẫn giữ `imageKey`. Không đổi schema, API contract hay secure baseline; không có thay đổi AWS/deployment. Các cờ lab đã trả về `false`; hosted CI và human review được theo dõi trên PR.
 
