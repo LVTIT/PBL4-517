@@ -2,7 +2,26 @@
 
 **2026-12-19 — A09:2021 failed-login logging and monitoring (Related to #44, feature branch): implemented / locally verified.** The Express login route emits structured `auth.login_failed` on `401` and an `auth.login_rate_limited` warning when the existing limiter first returns `429` at a threshold crossing. Logs correlate with a backend-generated `X-Request-Id`. A Chromium comparison against `673255b`, a successful real PostgreSQL login, and the existing-rate-limit warning passed. Both builds and 41 local backend tests passed. Central log alerting, EC2, hosted CI and human review remain pending. [Evidence and runbook](../evidence/OWASP-05/README.md).
 
+**Giai đoạn 1 · KEVILO local (Refs #44, #68)**
+
+[Phiếu nghiệm thu nhóm](../evidence/TEST-02/burp-local/README.md) ghi tiêu chí đối chiếu từng mục. Nhóm chưa cung cấp minh chứng bổ sung hoặc biên bản xác nhận.
+
+Đã đối chiếu tài liệu phòng thủ của bốn nhóm lỗi web với báo cáo hiện có. [Biên bản](../docs/burp/audit.md) phân biệt minh chứng Burp, trình duyệt và kiểm thử tự động. [Kịch bản thuyết trình](../docs/burp/presentation.md) dùng kết quả đã lưu. Chưa kiểm chứng lại trên phiên mới và chưa có xác nhận nghiệm thu của nhóm.
+
+- [ ] Nghiệm thu nhóm · Ghi nhận xác nhận của nhóm sau buổi trình bày và các điểm còn tồn tại, nếu có.
+
+**Giai đoạn 2 · Minh chứng chuyển tiếp cho đợt demo bản triển khai (chưa hoàn thành)**
+
+Ghi riêng kết quả của bản triển khai và đối chứng từ lab cô lập. Giữ website công khai ở cấu hình an toàn.
+
+- [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác sửa đơn.
+- [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác hủy đơn.
+- [ ] SQL Injection · Bổ sung minh chứng Burp riêng cho biến thể UNION.
+- [ ] Stored XSS · Bổ sung minh chứng HTTP từ Burp bên cạnh kết quả trình duyệt đã có.
+
 **2026-12-19 — SQLi lab search giữ `imageKey` cho thẻ sản phẩm (Refs #44, Related to #37): implemented / locally verified.** Nhánh raw SQL của `listProductsWithRawSql()` trong `website/backend/src/services/product-service.ts` bổ sung cột `"imageKey"` vào câu `SELECT` để kết quả tìm kiếm ở lab giữ đúng trường ảnh như nhánh Prisma secure; trước đó thẻ sản phẩm rơi về icon danh mục khi bật `VULN_SQLI_ENABLED=true`. Kiểm tra local: `npx tsc --noEmit -p tsconfig.json` PASS; khi bật cờ lab, tìm “Tai nghe” trả sản phẩm có `imageKey: "studio-lite-headphone"`, payload SQLi `' OR '1' = '1` vẫn trả 13 dòng lab; sau khi tắt cờ, payload trả `data: []` và tìm hợp lệ vẫn giữ `imageKey`. Không đổi schema, API contract hay secure baseline; không có thay đổi AWS/deployment. Các cờ lab đã trả về `false`; hosted CI và human review được theo dõi trên PR.
+
+**2026-11-30 — Hướng dẫn Burp Community cho nhóm (Refs #44, #68).** [Bài thực hành có sáu ảnh giao diện thật](../docs/burp/README.md) hướng dẫn từng thành viên đọc HTTP history, gửi lại GET danh mục bằng Repeater và so sánh response bằng Comparer. Đã xác minh các thao tác trên KEVILO local secure. [Kịch bản trình chiếu](../docs/burp/presentation.md) dùng kết quả hồi quy đã ghi cho phần đối chiếu bốn lab. Nghiệm thu trình diễn và review PR #76 đang chờ.
 
 **2026-11-28 — Demo scanner bằng website KEVILO local (Refs #35).** Nmap quét
 Express `3000/tcp`, Vite `5173/tcp` và PostgreSQL `55432/tcp`. Hai kênh xác
@@ -36,6 +55,8 @@ on Windows and Ubuntu 24.04 in a container, where static systemd unit
 verification also passed. Ubuntu VM reboot and EC2 acceptance remain pending.
 [Local evidence](../evidence/MON-01/local-nmap-20261127/README.md)
 and [scanner setup](../scanner/README.md).
+
+**2026-11-26 — Burp Community local (Refs #44, #68).** Đã bổ sung [hướng dẫn đọc HTTP và bốn bài học](../docs/burp/README.md). Đã chạy secure trên PostgreSQL local, kiểm tra danh mục và DOM review trong Chromium. [Biên bản và phạm vi kiểm chứng](../docs/burp/audit.md) phân biệt kết quả mới với ma trận vulnerable/secure lịch sử. PR #75 được merge tại `1444cb9`; mục ngày 10/11 bên dưới ghi trạng thái tại thời điểm đó.
 
 **2026-11-10 demo evidence and probe layout (#68, Related to #44):
 implemented / offline verified; committed `afc896d`, PR #75 open.** `.\demo

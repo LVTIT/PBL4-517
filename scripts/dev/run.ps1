@@ -70,6 +70,10 @@ try {
         Wait-Health 'http://127.0.0.1:5173/api/health'
         @{ Mode = $Mode; ConfigHash = $fingerprint.Hash } | ConvertTo-Json | Set-Content -Encoding UTF8 $modeFile
         Write-Host "Ready: http://127.0.0.1:5173 (mode: $Mode; database: kevilo_local_lab)."
+        if ($Mode -ne 'secure') {
+            Write-Host ("LAB: VULN_" + $Mode.ToUpperInvariant() + "_ENABLED=true for this backend process only; synthetic local data, loopback only.")
+            Write-Host ('Restore the secure baseline with: .\dev up')
+        }
     }
 } catch {
     if ($Component -eq 'web') {
