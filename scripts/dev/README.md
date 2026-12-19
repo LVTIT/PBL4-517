@@ -6,6 +6,11 @@ Kịch bản học và demo: [demo README](../demo/README.md).
 
 ## Cách launcher hoạt động
 
+`dev up` mặc định dùng `secure`. Tham số tùy chọn `-Mode` của lệnh này
+chỉ áp dụng cho môi trường local. Launcher in chế độ đang chạy và nhắc
+cách trở về cấu hình an toàn. Nếu Windows không cho đọc thông tin tiến
+trình, launcher không coi tiến trình đó là do mình quản lý.
+
 `dev.cmd` gọi PowerShell với policy chỉ áp dụng cho process hiện tại; không đổi
 execution policy của máy. `cli.ps1` khóa thao tác đồng thời, điều phối database,
 website và probe. Các process nền ẩn cửa sổ, stdout/stderr nằm trong
