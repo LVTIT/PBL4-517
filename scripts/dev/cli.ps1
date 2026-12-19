@@ -1,4 +1,7 @@
-param([ValidateSet('help','setup','up','down','status','doctor','db','bot','reset-order','ports','open-port','close-port')][string]$Action = 'help')
+param(
+    [ValidateSet('help','setup','up','down','status','doctor','db','bot','reset-order','ports','open-port','close-port')][string]$Action = 'help',
+    [ValidateSet('secure','idor','sqli','xss','auth')][string]$Mode = 'secure'
+)
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot 'common.ps1')
 Push-Location $ProjectRoot
@@ -7,6 +10,7 @@ try {
     if ($Action -eq 'help') {
         Write-Host 'Setup: .\dev setup | db | doctor'
         Write-Host 'Web:   run API/frontend manually (website/README.md), or dev up/down for managed secure mode.'
+        Write-Host 'Lab:   .\dev up -Mode idor | sqli | xss | auth   (one lab flag only; env file is not edited)'
         Write-Host 'Demo:  .\demo idor (or idor-update/idor-cancel/sqli/xss/auth); terminal questions guide the probe.'
         Write-Host 'Extra: status | reset-order | ports | open-port | close-port | bot'
         exit 0
@@ -18,7 +22,7 @@ try {
         'setup' { & "$PSScriptRoot/setup.ps1" }
         'doctor' { & "$PSScriptRoot/doctor.ps1" }
         'db' { & "$PSScriptRoot/database.ps1" -Action start }
-        'up' { & "$PSScriptRoot/database.ps1" -Action start; & "$PSScriptRoot/run.ps1" -Action start -Mode secure }
+        'up' { & "$PSScriptRoot/database.ps1" -Action start; & "$PSScriptRoot/run.ps1" -Action start -Mode $Mode }
         'down' { & "$PSScriptRoot/run.ps1" -Action stop -Component all; Stop-OwnedProcess 'port-lab'; & "$PSScriptRoot/database.ps1" -Action stop }
         'status' { & "$PSScriptRoot/run.ps1" -Action status -Component all; & "$PSScriptRoot/database.ps1" -Action status }
         'bot' { & "$PSScriptRoot/run.ps1" -Action start -Component bot }
