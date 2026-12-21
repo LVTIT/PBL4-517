@@ -1,0 +1,6 @@
+POST /api/auth/login: 401 INVALID_CREDENTIALS
+Response X-Request-Id: 67f99160-39ec-401b-b3a0-e3d6e0799346
+{"timestamp":"2026-12-19T16:54:40.914Z","level":"info","event":"auth.login_failed","requestId":"67f99160-39ec-401b-b3a0-e3d6e0799346","status":401,"sourceIp":"127.0.0.1"}
+GET /api/auth/me after failed login: authenticated=false
+Correct demo credentials: 200; GET /api/auth/me: authenticated=true
+Successful login added no failure or warning event.

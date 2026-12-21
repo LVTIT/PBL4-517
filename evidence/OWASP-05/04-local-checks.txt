@@ -1,0 +1,25 @@
+Local verification — 2026-12-19 (Asia/Saigon)
+Windows PowerShell, Node.js v24.19.0, npm 11.17.0, PostgreSQL 16.15, Playwright Chromium
+Comparison revision: 673255b1bb00e7e580a2fe1d76d4733e5c150939
+Feature tested: that revision plus the local A09 implementation on feature/44-a09-security-logging
+
+Backend and frontend npm.cmd ci: PASS
+Backend and frontend npm.cmd run build: PASS
+Disposable loopback PostgreSQL database: migrate deploy and seed PASS
+Browser login comparison and request ID correlation: PASS (01 and 02)
+Browser rate-limit warning and no duplicate warning for the next blocked request: PASS (03)
+Successful login and /api/auth/me: PASS (02)
+
+Backend test command in website/backend, with the disposable database and local TEST_API_URL:
+node --test tests/api.integration.test.mjs tests/data-errors.integration.test.mjs tests/login-audit.test.mjs
+
+Runner summary:
+tests 41
+pass 41
+fail 0
+skipped 0
+duration_ms 23224.0626
+
+The standalone login audit test additionally passed using an isolated Express listener and a small rate limit.
+Repository policy regression tests: 5 passed.
+The disposable test database and Node listeners were removed after the checks.

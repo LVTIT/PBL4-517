@@ -1,5 +1,9 @@
 # Current Project Status
 
+**A09:2021 · Nhật ký đăng nhập (Refs #44).** Backend ghi lỗi xác thực ở mức `info` và lần đầu vượt ngưỡng ở mức `warn`. [Biên bản local](../evidence/OWASP-05/README.md) đối chiếu mã yêu cầu với log. Hai bản build và 41 kiểm tra backend đạt trong lượt kiểm chứng được ghi ngày 19/12/2026. Kiểm thử tích hợp bổ sung đối chiếu mã yêu cầu trên tuyến đăng nhập thật. [CI tại f629ff9](https://github.com/LVTIT/PBL4-517/actions/runs/50655827072) đạt 6/6. Xem [PR #82](https://github.com/LVTIT/PBL4-517/pull/82) để kiểm tra CI và review của revision mới nhất.
+
+**Theo dõi giai đoạn 2 (Related to #83).** Chưa nghiệm thu A09 trên EC2. Cần xác nhận nhật ký phía dịch vụ sau triển khai và đối chiếu mã yêu cầu bằng dữ liệu thử đã ẩn thông tin riêng tư. A09 hiện chưa gửi cảnh báo tập trung. [Minh chứng Discord và Telegram](../evidence/MON-01/website-demo-20261128/README.md) thuộc scanner A05 trên máy local. Báo cáo Word tổng hợp hai nội dung ở mục 3.5 và 3.6.
+
 **Giai đoạn 1 · KEVILO local (Refs #44, #68)**
 
 [Phiếu nghiệm thu nhóm](../evidence/TEST-02/burp-local/README.md) ghi tiêu chí đối chiếu từng mục. Nhóm chưa cung cấp minh chứng bổ sung hoặc biên bản xác nhận.

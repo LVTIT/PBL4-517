@@ -1146,6 +1146,8 @@ hàng. Reload đơn vừa tạo để kiểm tra lưu server. Chỉ ghi PASS n�
 và quan sát được; không dùng sự có mặt của source làm bằng chứng đã chạy.
 
 Mapping của dự án dùng OWASP 2021: A01 IDOR, A03 SQLi/XSS, A07 auth, A05 cấu hình.
+Phần mở rộng [A09](../../evidence/OWASP-05/README.md) đối chiếu nhật ký ứng dụng
+với kết quả đăng nhập. Tổng cộng có sáu kịch bản thuộc năm nhóm OWASP 2021.
 Cùng payload và dữ liệu trước/sau, người dùng hợp lệ vẫn hoạt động, ghi ngày/revision
 và giới hạn. Không nói "không còn mọi lỗ hổng" từ những bài PASS này.
 

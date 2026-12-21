@@ -299,7 +299,9 @@ Bản ngắn 10 phút: kiến trúc, IDOR, SQLi, scanner, trạng thái cuối. 
 phòng luôn ghi ngày/commit và không trình bày như kết quả live.
 
 Mapping dùng **OWASP Top 10:2021**: A01 IDOR; A03 SQLi/XSS; A07 authentication;
-A05 misconfiguration. Có năm kịch bản trong bốn nhóm, không phải năm nhóm riêng.
+A05 misconfiguration. Năm kịch bản trên thuộc bốn nhóm. Bài
+[A09 về nhật ký đăng nhập](../../evidence/OWASP-05/README.md) bổ sung kịch bản
+thứ sáu và nhóm thứ năm. A09 dùng log backend, không cần cờ lab mới.
 Bản 2025 giữ A01/A07, đổi Injection sang A05 và Misconfiguration sang A02.
 Nguồn: [OWASP 2025](https://top10.owasp.org/2025/0x00_2025-Introduction/).
 
