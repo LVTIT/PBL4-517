@@ -35,6 +35,8 @@ node --test tests/login-audit.test.mjs
 
 ## Cách giải thích
 
+Kiểm thử riêng dùng ứng dụng Express tối giản để kiểm tra nội dung log và số lần cảnh báo. Trong bộ kiểm thử tích hợp, [ca xác thực qua API thật](../../website/backend/tests/api.integration.test.mjs) kiểm tra định dạng mã yêu cầu trên kết quả 200, 401 và 403, đồng thời đối chiếu hai mã khác nhau cho hai lần xác thực thất bại. Kết quả CI theo từng phiên bản được ghi ở [PR #82](https://github.com/LVTIT/PBL4-517/pull/82).
+
 - **A07** kiểm soát số lần thử đăng nhập và trả `429` khi vượt ngưỡng.
 - **A09** ghi lại lần đăng nhập lỗi `401` và lần bắt đầu bị giới hạn `429` để người quản trị tra cứu. Mã yêu cầu do backend tạo nối bản ghi nội bộ với phản hồi trên trình duyệt.
 - **Scanner** của đồ án theo dõi cổng TCP. Bài A09 theo dõi sự kiện bên trong website. Nơi quan sát của demo này là terminal backend, với hai mức `info` và `warn`.

@@ -9,6 +9,12 @@ import { compare } from 'bcryptjs';
 // Run against a started backend and a migrated, seeded development database.
 const baseUrl = process.env.TEST_API_URL ?? 'http://127.0.0.1:3000';
 
+function loginRequestId(response) {
+  const id = response.headers.get('x-request-id');
+  assert.match(id, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i);
+  return id;
+}
+
 class BrowserSession {
   cookie = '';
 
@@ -437,6 +443,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       });
       assert.equal(result.status, 403);
       assert.equal(result.body.error.code, 'CSRF_INVALID');
+      loginRequestId(result);
     });
 
     await suite.test('wrong password and unknown email have same error', async () => {
@@ -449,6 +456,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       });
       assert.equal(wrongPassword.status, 401);
       assert.equal(unknownAccount.status, 401);
+      assert.notEqual(loginRequestId(wrongPassword), loginRequestId(unknownAccount));
       assert.deepEqual(wrongPassword.body, unknownAccount.body);
     });
 
@@ -475,6 +483,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
         method: 'POST', csrfToken, body: { email: 'DEMO@example.com', password: 'DemoOnly517!' },
       });
       assert.equal(result.status, 200);
+      loginRequestId(result);
       user = result.body.data.user;
       assert.equal(user.email, 'demo@example.com');
       assert.equal(user.role, 'CUSTOMER');

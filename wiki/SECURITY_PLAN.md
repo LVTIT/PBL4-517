@@ -42,6 +42,8 @@ redacted. Do not close an issue or infer human acceptance from tests or a PR mer
 | A05 Misconfiguration | Unnecessary service exposure | Scanner implemented; local listener/reliability checks; real EC2 SG hardening lifecycle still pending #33/#36/#41 |
 | A09 Security Logging and Monitoring Failures | Failed-login audit and rate-limit warning | Backend JSON events at `401` and on the `429` threshold crossing, with server-generated request IDs. [Local comparison and controls](../evidence/OWASP-05/README.md) |
 
+These six scenarios cover five OWASP 2021 groups. A09 uses backend logs and
+does not add a lab flag. A05 uses separate network monitoring evidence.
 SQLi and XSS are two scenarios in one OWASP group. CSRF and admin authorization
 have baseline tests but are not separately completed exploit/fix labs.
 A port scan observes TCP reachability; it does not read AWS rules, prove an

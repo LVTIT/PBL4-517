@@ -54,3 +54,6 @@ venv/
 *.pfx
 .aws/
 .ssh/
+
+# Microsoft Word owner files
+~$*.docx
