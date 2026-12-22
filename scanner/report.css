@@ -168,7 +168,7 @@ tbody th small {
 }
 .open { color: var(--open); background: var(--open-bg); }
 .closed { color: var(--closed); background: var(--closed-bg); }
-.filtered { color: var(--uncertain); background: var(--uncertain-bg); }
+.filtered, .not_measured { color: var(--uncertain); background: var(--uncertain-bg); }
 
 .entries { list-style: none; margin: 4px 0 0; padding: 0; }
 .entries li { padding-top: 10px; overflow-wrap: anywhere; }

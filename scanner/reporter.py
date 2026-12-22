@@ -25,10 +25,12 @@ EVENTS = {
     "SCAN_RECOVERED": "Lần quét này đã có đủ trạng thái",
     "NO_CHANGE": "Không có thay đổi đã xác nhận",
     "MANUAL_SCAN": "Kết quả quét TCP",
+    "PORT_CONFIRMATION_STALE": "Xác nhận cổng đã cũ",
 }
 LIMITS = (
     "Trạng thái cổng phản ánh kết nối từ máy quét vào thời điểm ghi nhận.",
-    "Chưa xác định (timeout/filtered) nghĩa là phép đo chưa xác nhận được cổng mở hay đóng.",
+    "Chưa xác định (timeout/filtered) nghĩa là phép đo chưa xác nhận được cổng mở hay đóng; không suy ra là đang mở hoặc đã đóng.",
+    "Mức tham khảo theo cổng là bảng tra cứu của nhóm, không phải CVSS và không kết luận lỗ hổng.",
     "Tên dịch vụ trong bảng là gợi ý theo số cổng. Chi tiết có banner nếu đã thu thập.",
     "Đây không phải kiểm thử toàn diện ứng dụng, TLS hay quyền truy cập.",
     "Không đưa báo cáo này lên Internet nếu có thông tin hạ tầng nhạy cảm.",
@@ -41,17 +43,20 @@ def ensure_reports_dir() -> Path:
     return directory
 
 
-def clean_old_reports(directory: Path, max_keep: int = MAX_ARCHIVED_REPORTS) -> None:
+def clean_old_reports(directory: Path, max_keep: int = MAX_ARCHIVED_REPORTS) -> list[str]:
+    removed: list[str] = []
     try:
         snapshots = sorted((file for file in directory.glob("audit_*.html") if file.is_file()),
-                           key=lambda file: file.stat().st_mtime, reverse=True)
+                           key=lambda file: (file.stat().st_mtime, file.name), reverse=True)
     except OSError:
-        return
+        return removed
     for snapshot in snapshots[max_keep:]:
         try:
             snapshot.unlink()
+            removed.append(snapshot.name)
         except OSError:
             pass
+    return removed
 
 
 def _time_text(moment: datetime.datetime) -> str:
@@ -109,7 +114,8 @@ def _page(
 """
 
 
-def _port_table(port_results: dict[int, str], new: set[int], closed: set[int], comparison: str) -> str:
+def _port_table(port_results: dict[int, str], new: set[int], closed: set[int], comparison: str,
+                history: dict | None = None) -> str:
     ordered = sorted(port_results, key=lambda port: (
         port not in new, port not in closed, port_results[port] != "open", port,
     ))
@@ -120,6 +126,15 @@ def _port_table(port_results: dict[int, str], new: set[int], closed: set[int], c
         hint = ""
         if state == "open":
             hint = f'<small>{escape(service)} (gợi ý theo cổng)</small>' if service else '<small>Chưa rõ dịch vụ</small>'
+        previous = (history or {}).get(str(port))
+        confirmed_hint = ""
+        if state == "filtered" and previous:
+            confirmed_state = (previous.get("last_confirmed_state") or "chưa rõ").upper()
+            confirmed_at = previous.get("last_confirmed_at") or "không rõ thời điểm"
+            stale = " · xác nhận đã cũ" if previous.get("stale") else ""
+            confirmed_hint = (
+                f'<small>Xác nhận gần nhất: {escape(confirmed_state)} ({escape(confirmed_at)}){stale}</small>'
+            )
         note = "Chưa so sánh"
         if comparison == "initial":
             note = "Ghi nhận vào mốc" if state == "open" else "Lần quét lập mốc"
@@ -137,7 +152,21 @@ def _port_table(port_results: dict[int, str], new: set[int], closed: set[int], c
         highlight = ' class="changed-row"' if port in new or port in closed else ""
         rows.append(
             f'<tr{highlight}><th scope="row"><code>{port}/tcp</code>{hint}</th>'
-            f'<td><span class="state {state}">{TCP_RESULTS[state]}</span></td><td>{note}</td></tr>'
+            f'<td><span class="state {state}">{TCP_RESULTS[state]}</span>{confirmed_hint}</td><td>{note}</td></tr>'
+        )
+    for port_key in sorted(history or {}, key=int):
+        port = int(port_key)
+        item = history[port_key]
+        if port in port_results or item.get("last_observed_state") != "not_measured":
+            continue
+        confirmed_state = (item.get("last_confirmed_state") or "chưa rõ").upper()
+        confirmed_at = item.get("last_confirmed_at") or "không rõ thời điểm"
+        stale = " · xác nhận đã cũ" if item.get("stale") else ""
+        rows.append(
+            f'<tr><th scope="row"><code>{port}/tcp</code></th>'
+            f'<td><span class="state not_measured">Không đo</span>'
+            f'<small>Xác nhận gần nhất: {escape(confirmed_state)} ({escape(confirmed_at)}){stale}</small></td>'
+            f'<td>Không đo trong lần này</td></tr>'
         )
     table = f"""<table aria-labelledby="ports-title">
         <colgroup><col class="port-col"><col class="state-col"><col></colgroup>
@@ -152,16 +181,15 @@ def _port_table(port_results: dict[int, str], new: set[int], closed: set[int], c
 
 
 def _open_port_details(port_results: dict[int, str], banners: dict[int, str | None]) -> str:
-    groups: dict[tuple[str, float, str], list[tuple[int, str | None]]] = {}
+    groups: dict[tuple[str, str], list[tuple[int, str | None]]] = {}
     for port, state in sorted(port_results.items()):
         if state != "open":
             continue
         banner = banners.get(port)
         profile = assess_port(port, banner)
-        key = (profile.severity, profile.cvss_score, profile.recommendation)
-        groups.setdefault(key, []).append((port, banner))
+        groups.setdefault((profile.severity, profile.recommendation), []).append((port, banner))
     items = []
-    for (severity, score, recommendation), entries in groups.items():
+    for (severity, recommendation), entries in groups.items():
         ports = ", ".join(f"<code>{port}/tcp</code>" for port, _ in entries)
         guidance = "".join(f"<code>{escape(part)}</code>" if index % 2 else escape(part)
                            for index, part in enumerate(recommendation.split("`")))
@@ -170,14 +198,14 @@ def _open_port_details(port_results: dict[int, str], banners: dict[int, str | No
             for port, banner in entries if banner
         )
         items.append(
-            f"<li><h3>{ports}</h3><p class=\"score\">{escape(severity)} · Điểm tham khảo {score:.1f}/10</p>"
+            f"<li><h3>{ports}</h3><p class=\"score\">Mức tham khảo theo cổng: {escape(severity)}</p>"
             f"<p>{guidance}</p>{observed_banners}</li>"
         )
     if not items:
         return ""
     return f"""<section class="panel port-details" aria-labelledby="details-title">
       <h2 id="details-title">Chi tiết cổng mở</h2>
-      <p class="help">Điểm tham khảo dựa trên quy tắc theo cổng. Quét TCP chỉ xác nhận khả năng kết nối.</p>
+      <p class="help">Mức tham khảo là bảng tra cứu của nhóm, không phải CVSS hay kết luận lỗ hổng. Quét TCP chỉ xác nhận khả năng kết nối.</p>
       <ul class="entries">{''.join(items)}</ul>
     </section>"""
 
@@ -201,7 +229,7 @@ def _markdown_value(value: str) -> str:
 def _markdown_report(
     target_host: str, target_ip: str, moment: datetime.datetime, scan_duration: float,
     event_type: str, events: tuple[ScanEvent, ...], port_results: dict[int, str],
-    banners: dict[int, str | None],
+    banners: dict[int, str | None], history: dict | None = None,
 ) -> str:
     lines = [
         "# Báo cáo quét cổng", "",
@@ -217,16 +245,24 @@ def _markdown_report(
     for port, state in sorted(port_results.items()):
         service = KNOWN_SERVICES.get(port, "—") if state == "open" else "—"
         lines.append(f"| `{port}/tcp` | {PORT_STATES[state]} | {_markdown_value(service)} |")
+    for port in sorted(history or {}, key=int):
+        item = history[port]
+        if item.get("last_observed_state") in ("filtered", "not_measured"):
+            lines.append(
+                f"- `{port}/tcp`: {'Không đo' if item['last_observed_state'] == 'not_measured' else 'FILTERED'} · "
+                f"xác nhận gần nhất {(item.get('last_confirmed_state') or 'chưa rõ').upper()} "
+                f"({item.get('last_confirmed_at') or 'không rõ thời điểm'})"
+                + (" · xác nhận đã cũ" if item.get("stale") else "")
+            )
     open_ports = [port for port, state in sorted(port_results.items()) if state == "open"]
     if open_ports:
         lines.extend(["", "## Chi tiết cổng mở", ""])
     for port in open_ports:
         banner = banners.get(port)
         profile = assess_port(port, banner)
-        lines.append(f"- **{port}/tcp** · {profile.severity} · Điểm tham khảo {profile.cvss_score:.1f}/10")
+        lines.append(f"- **{port}/tcp** · Mức tham khảo theo cổng: {profile.severity}")
         if banner:
             lines.append(f"  - Banner `{_markdown_value(banner)}`")
-        lines.append(f"  - {_markdown_value(profile.impact)}")
         lines.append(f"  - {_markdown_value(profile.recommendation)}")
     lines.extend(["", "## Cách đọc kết quả", "", *(f"- {text}" for text in LIMITS), ""])
     return "\n".join(lines)
@@ -236,7 +272,7 @@ def generate_html_report(
     target_host: str, target_ip: str, port_results: dict[int, str],
     banners: dict[int, str | None], scan_duration: float, event_type: str = "MANUAL_SCAN",
     output_path: Path | None = None, archive_snapshot: bool = False,
-    *, scan_result: ScanResult | None = None,
+    *, scan_result: ScanResult | None = None, metadata: dict | None = None,
 ) -> Path:
     """Write the latest report pair and optionally retain the HTML snapshot."""
     directory = ensure_reports_dir()
@@ -292,6 +328,7 @@ def generate_html_report(
         "PORT_CLOSED": "Xác nhận đóng cổng",
         "SCAN_UNCERTAIN": "Có cổng chưa xác định",
         "SCAN_RECOVERED": "Đã xác định lại trạng thái cổng",
+        "PORT_CONFIRMATION_STALE": "Xác nhận cổng đã cũ",
     }
     event_lines = "".join(
         f"<li><span>{escape(event_labels.get(event.event_type, event.event_type))}</span>"
@@ -312,7 +349,8 @@ def generate_html_report(
       <dl class="metrics" aria-label="Tổng hợp kết quả TCP">{metrics}</dl>
     </section>
     <div class="report-grid">
-      {_port_table(port_results, set(new_ports), set(closed_ports), comparison)}
+      {_port_table(port_results, set(new_ports), set(closed_ports), comparison,
+                   scan_result.history if scan_result is not None else {})}
       <div class="side-column">
         <section class="panel next-step" aria-labelledby="next-title">
           <h2 id="next-title">Việc cần kiểm tra</h2>
@@ -331,13 +369,17 @@ def generate_html_report(
     latest = output_path or directory / "latest.html"
     latest.write_text(html, encoding="utf-8")
     (directory / "latest.md").write_text(
-        _markdown_report(target_host, target_ip, moment, scan_duration, event_type, events, port_results, banners),
+        _markdown_report(target_host, target_ip, moment, scan_duration, event_type, events,
+                         port_results, banners, scan_result.history if scan_result is not None else {}),
         encoding="utf-8",
     )
     if archive_snapshot:
         snapshot = directory / f"audit_{moment:%Y%m%d_%H%M%S_%f}_{event_type}.html"
         snapshot.write_text(html, encoding="utf-8")
-        clean_old_reports(directory)
+        pruned = clean_old_reports(directory)
+        if metadata is not None:
+            metadata["snapshot"] = str(snapshot)
+            metadata["pruned_snapshots"] = pruned
     return latest
 
 

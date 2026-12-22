@@ -21,6 +21,8 @@ class ConfigurationTests(unittest.TestCase):
         env = patch.dict(os.environ, {}, clear=True)
         env.start()
         self.addCleanup(env.stop)
+        bot_listener._reset_scan_state()
+        self.addCleanup(bot_listener._reset_scan_state)
 
     def test_env_precedence_empty_disable_bom_quotes_and_no_export(self):
         (self.root / '.env').write_text('\ufeffTELEGRAM_BOT_TOKEN="fixture-value"\nPBL517_REPORTS_DIR="folder with spaces"\n', encoding='utf-8')
