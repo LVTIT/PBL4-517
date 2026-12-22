@@ -2,9 +2,18 @@
 
 Chỉ ghi **Accepted** khi có yêu cầu/xác nhận hoặc quyết định đã được chấp nhận trong task; **Proposed** dành cho đề xuất chưa chốt. Khi thay đổi quyết định, thêm entry mới, đánh dấu entry cũ **Superseded** và dẫn tới entry thay thế; không xóa lý do/lịch sử cũ. Trạng thái triển khai/kiểm thử được duy trì riêng tại [CURRENT_STATUS.md](CURRENT_STATUS.md).
 
+## 2026-12-23 — Đối chiếu state và lỗi muộn (Refs #85, PR #91)
+
+**Accepted for implementation.** Thay một phần A4–A8 bên dưới sau rà soát:
+chỉ phục hồi sau khi xác nhận lại các cổng bất định, chuẩn hóa tên đích,
+không loại danh tính còn tin chờ. Ghi báo cáo trước mốc mới. Nếu state đã
+thay nhưng bước sau lỗi, thử ghi `partial` và đối chiếu theo mã lượt trong state.
+Không giả định giao dịch nguyên tử qua nhiều tệp và kênh ngoài. Listener nhận
+lệnh trong khi một lượt chạy nền, từ chối quét khi bận.
+
 ## 2026-12-23 — Scanner fail-closed, lịch sử cổng và cảnh báo at-least-once (Refs #85)
 
-**Status: Accepted for implementation** theo yêu cầu Issue #85; kết quả CI và
+**Status: Superseded in part** bởi quyết định đối chiếu state và lỗi muộn ở trên; kết quả CI và
 review được theo dõi riêng ngoài quyết định này.
 
 - **A2:** Bỏ hoàn toàn xếp hạng tổng hợp A+/A/A-/B/D/F, `max_cvss` và “Risk score

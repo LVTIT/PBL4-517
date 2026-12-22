@@ -3,9 +3,11 @@ test_env_precedence_empty_disable_bom_quotes_and_no_export (test_config.Configur
 test_existing_legacy_baseline_is_selected_without_reset (test_config.ConfigurationTests.test_existing_legacy_baseline_is_selected_without_reset) ... ok
 test_uncertain_scan_still_reports_output_without_claiming_failure (test_config.ConfigurationTests.test_uncertain_scan_still_reports_output_without_claiming_failure) ... ok
 test_both_channel_failures_are_tracked_independently (test_issue85.AlertOutboxTests.test_both_channel_failures_are_tracked_independently) ... ok
+test_dns_reset_retains_old_queue_until_acknowledged (test_issue85.AlertOutboxTests.test_dns_reset_retains_old_queue_until_acknowledged) ... ok
 test_interrupted_delivery_is_replayed_after_restart (test_issue85.AlertOutboxTests.test_interrupted_delivery_is_replayed_after_restart) ... ok
 test_timeout_keeps_pending_event_with_backoff_and_retries_same_event_id (test_issue85.AlertOutboxTests.test_timeout_keeps_pending_event_with_backoff_and_retries_same_event_id) ... ok
 test_only_one_scan_runs_at_a_time (test_issue85.ChatOpsSafetyTests.test_only_one_scan_runs_at_a_time) ... ok
+test_polling_rejects_callback_during_command_without_queueing (test_issue85.ChatOpsSafetyTests.test_polling_rejects_callback_during_command_without_queueing) ... ok
 test_rate_limit_default_three_per_window_and_per_user (test_issue85.ChatOpsSafetyTests.test_rate_limit_default_three_per_window_and_per_user) ... ok
 test_rate_limit_window_expires (test_issue85.ChatOpsSafetyTests.test_rate_limit_window_expires) ... ok
 test_corrupt_state_via_cli_fails_visibly_and_is_not_overwritten (test_issue85.DurabilityTests.test_corrupt_state_via_cli_fails_visibly_and_is_not_overwritten) ... [-] Monitoring failure: Invalid scanner state near byte 0: Expecting property name enclosed in double quotes: line 1 column 2 (char 1); restore its backup.
@@ -14,7 +16,12 @@ test_disk_full_while_auditing_fails_scan_and_leaves_baseline (test_issue85.Durab
 ok
 test_disk_full_while_saving_preserves_state_and_backup (test_issue85.DurabilityTests.test_disk_full_while_saving_preserves_state_and_backup) ... ok
 test_last_known_good_backup_restores_and_corrupt_backup_is_rejected (test_issue85.DurabilityTests.test_last_known_good_backup_restores_and_corrupt_backup_is_rejected) ... ok
+test_late_audit_failure_identifies_published_state (test_issue85.DurabilityTests.test_late_audit_failure_identifies_published_state) ... [-] Monitoring failure: [Errno 28] full
+[-] State already saved: 6966e46fea694699b0100875a78318f2; check audit and pending alerts.
+ok
 test_locked_state_rejects_second_scanner_without_changing_baseline (test_issue85.DurabilityTests.test_locked_state_rejects_second_scanner_without_changing_baseline) ... [-] Monitoring failure: state locked
+ok
+test_report_failure_preserves_baseline_and_change_for_retry (test_issue85.DurabilityTests.test_report_failure_preserves_baseline_and_change_for_retry) ... [-] Monitoring failure: [Errno 28] full
 ok
 test_restore_backup_cli_restores_previous_state (test_issue85.DurabilityTests.test_restore_backup_cli_restores_previous_state) ... ok
 test_snapshot_retention_keeps_twelve_to_ten_and_scan_audit_names_path (test_issue85.DurabilityTests.test_snapshot_retention_keeps_twelve_to_ten_and_scan_audit_names_path) ... ok
@@ -25,12 +32,16 @@ test_filtered_then_closed_and_filtered_then_open_sequences (test_issue85.PortHis
 test_missing_port_is_not_measured_not_closed (test_issue85.PortHistoryTests.test_missing_port_is_not_measured_not_closed) ... ok
 test_stale_after_24h_confirmation_age (test_issue85.PortHistoryTests.test_stale_after_24h_confirmation_age) ... ok
 test_stale_after_three_uncertain_runs_alerts_once_then_recovers (test_issue85.PortHistoryTests.test_stale_after_three_uncertain_runs_alerts_once_then_recovers) ... ok
+test_status_separates_open_filtered_and_missing (test_issue85.PortHistoryTests.test_status_separates_open_filtered_and_missing) ... ok
+test_subset_does_not_recover_unmeasured_ports (test_issue85.PortHistoryTests.test_subset_does_not_recover_unmeasured_ports) ... ok
 test_chatops_scan_error_redacts_token (test_issue85.RedactionTests.test_chatops_scan_error_redacts_token) ... ok
 test_notifier_errors_are_redacted (test_issue85.RedactionTests.test_notifier_errors_are_redacted) ... ok
 test_risk_matrix_has_no_composite_grade_or_cvss_score (test_issue85.RedactionTests.test_risk_matrix_has_no_composite_grade_or_cvss_score) ... ok
 test_same_open_count_with_different_policy_is_not_a_security_verdict (test_issue85.RedactionTests.test_same_open_count_with_different_policy_is_not_a_security_verdict) ... ok
 test_scan_failure_redacts_error_in_audit_report_and_stderr (test_issue85.RedactionTests.test_scan_failure_redacts_error_in_audit_report_and_stderr) ... ok
 test_chatops_accepts_only_allowlisted_ipv4_literals (test_issue85.TargetResolutionTests.test_chatops_accepts_only_allowlisted_ipv4_literals) ... ok
+test_dns_case_and_root_dot_do_not_create_new_baselines (test_issue85.TargetResolutionTests.test_dns_case_and_root_dot_do_not_create_new_baselines) ... [-] TARGET_IDENTITY_CHANGED: OWNED.INVALID previously resolved to 127.0.0.1, now 127.0.0.2; use --reset-baseline to accept the new identity.
+ok
 test_dns_empty_answer_is_dns_failed (test_issue85.TargetResolutionTests.test_dns_empty_answer_is_dns_failed) ... [-] DNS_FAILED: DNS resolution returned no IPv4 address.
 ok
 test_dns_failure_multiple_addresses_and_out_of_scope_preserve_state (test_issue85.TargetResolutionTests.test_dns_failure_multiple_addresses_and_out_of_scope_preserve_state) ... [-] DNS_FAILED: DNS resolution failed: simulated
@@ -61,143 +72,7 @@ test_failed_nmap_preserves_state_and_records_failure (test_nmap_backend.NmapBack
 ok
 test_incomplete_or_ambiguous_results_remain_uncertain (test_nmap_backend.NmapBackendTests.test_incomplete_or_ambiguous_results_remain_uncertain) ... ok
 test_invalid_output_cannot_be_applied_to_baseline (test_nmap_backend.NmapBackendTests.test_invalid_output_cannot_be_applied_to_baseline) ... ok
-test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels (test_nmap_backend.NmapBackendTests.test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels) ...
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 1 cổng
------------------------------------------------------------------
-     80/tcp  CLOSED   [HTTP — Nginx]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (0): Không có
-Kết quả TCP : OPEN 0 · CLOSED 1 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Đã lưu baseline; chưa có mốc so sánh trước đó
-[+] Báo cáo HTML đã cập nhật: <local-path>
-[+] Hoàn tất lệnh /scan 127.0.0.1 80 (Exit code: 1)
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=1
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=1
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=1
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=1
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 0)
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 0)
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 0)
-[+] Trang lỗi HTML đã cập nhật: <local-path>
-[+] Đã phục hồi state từ <local-path> (1 mục tiêu).
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 2 cổng
------------------------------------------------------------------
-     80/tcp  OPEN     [HTTP — Nginx] [mức tham khảo: INFO]
-   8080/tcp  OPEN     [HTTP thay thế / proxy] [mức tham khảo: HIGH]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (2): [80, 8080]
-Kết quả TCP : OPEN 2 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Có cổng mở mới so với baseline
-[+] Báo cáo HTML đã cập nhật: <local-path>
-[+] Đã lưu snapshot lịch sử sự kiện vào thư mục reports/ (tối đa 10 bản gần nhất).
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 1 cổng
------------------------------------------------------------------
-     80/tcp  CLOSED   [HTTP — Nginx]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (0): Không có
-Kết quả TCP : OPEN 0 · CLOSED 1 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[80]; pending_alerts=0
-[EVENT: PORT_CLOSED] uncertain=[]; pending_alerts=0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=0
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: SCAN_RECOVERED] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[80]; pending_alerts=0
-[EVENT: PORT_CONFIRMATION_STALE] uncertain=[80]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[80]; pending_alerts=0
-[EVENT: SCAN_RECOVERED] uncertain=[]; pending_alerts=0
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 2)
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 1 cổng
------------------------------------------------------------------
-[+] Trang lỗi HTML đã cập nhật: <local-path>
-
-[>] Nmap TCP Connect: owned.invalid (127.0.0.1), 1 cổng
------------------------------------------------------------------
-     80/tcp  OPEN     [HTTP — Nginx] [mức tham khảo: INFO]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (1): [80]
-Kết quả TCP : OPEN 1 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Đã lưu baseline; chưa có mốc so sánh trước đó
-[+] Báo cáo HTML đã cập nhật: <local-path>
-
-[>] Nmap TCP Connect: owned.invalid (127.0.0.2), 1 cổng
------------------------------------------------------------------
-     80/tcp  OPEN     [HTTP — Nginx] [mức tham khảo: INFO]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (1): [80]
-Kết quả TCP : OPEN 1 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Đã lưu baseline; chưa có mốc so sánh trước đó
-[+] Báo cáo HTML đã cập nhật: <local-path>
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=2
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[+] Hoàn tất lệnh /scan 127.0.0.1 80,443 (Exit code: 0)
-
-[>] Nmap TCP Connect: owned-test.invalid (127.0.0.1), 1 cổng
------------------------------------------------------------------
-     80/tcp  OPEN     [HTTP — Nginx] [mức tham khảo: INFO]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (1): [80]
-Kết quả TCP : OPEN 1 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Đã lưu baseline; chưa có mốc so sánh trước đó
-[+] Báo cáo HTML đã cập nhật: <local-path>
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 1 cổng
------------------------------------------------------------------
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 2 cổng
------------------------------------------------------------------
-  37377/tcp  CLOSED
-  37378/tcp  OPEN     [] [mức tham khảo: LOW]
------------------------------------------------------------------
-Thời gian quét : 0.18s | Cổng đang mở (1): [37378]
-Kết quả TCP : OPEN 1 · CLOSED 1 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Đã lưu baseline; chưa có mốc so sánh trước đó
-[+] Báo cáo HTML đã cập nhật: <local-path>
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 2 cổng
------------------------------------------------------------------
-  37377/tcp  CLOSED
-  37378/tcp  OPEN     [] [mức tham khảo: LOW]
------------------------------------------------------------------
-Thời gian quét : 0.07s | Cổng đang mở (1): [37378]
-Kết quả TCP : OPEN 1 · CLOSED 1 · FILTERED 0 · Không đo 0
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Không có thay đổi đã xác nhận so với baseline
-[+] Báo cáo HTML đã cập nhật: <local-path>
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 2 cổng
------------------------------------------------------------------
-  37377/tcp  OPEN     [] [mức tham khảo: LOW]
-  37378/tcp  OPEN     [] [mức tham khảo: LOW]
------------------------------------------------------------------
-Thời gian quét : 0.09s | Cổng đang mở (2): [37377, 37378]
-Kết quả TCP : OPEN 2 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Có cổng mở mới so với baseline
-[+] Báo cáo HTML đã cập nhật: <local-path>
-[+] Đã lưu snapshot lịch sử sự kiện vào thư mục reports/ (tối đa 10 bản gần nhất).ok
+test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels (test_nmap_backend.NmapBackendTests.test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels) ... ok
 test_runner_uses_one_tcp_target_compact_ports_and_bounded_timeout (test_nmap_backend.NmapBackendTests.test_runner_uses_one_tcp_target_compact_ports_and_bounded_timeout) ... ok
 test_single_aggregate_identifies_all_omitted_ports (test_nmap_backend.NmapBackendTests.test_single_aggregate_identifies_all_omitted_ports) ... ok
 test_atomic_replace_failure_preserves_previous_baseline (test_reliability.ReliabilityTests.test_atomic_replace_failure_preserves_previous_baseline) ... ok
@@ -252,85 +127,6 @@ ok
 test_systemd_units (test_web24.Web24Tests.test_systemd_units) ... skipped 'requires Linux systemd utilities'
 
 ----------------------------------------------------------------------
-Ran 100 tests in 4.180s
+Ran 107 tests in 6.088s
 
 OK (skipped=1)
-
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 2 cổng
------------------------------------------------------------------
-  37377/tcp  OPEN     [] [mức tham khảo: LOW]
-  37378/tcp  OPEN     [] [mức tham khảo: LOW]
------------------------------------------------------------------
-Thời gian quét : 0.08s | Cổng đang mở (2): [37377, 37378]
-Kết quả TCP : OPEN 2 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Không có thay đổi đã xác nhận so với baseline
-[+] Báo cáo HTML đã cập nhật: <local-path>
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: PORT_CLOSED] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=1
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=1
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=99
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0
-[EVENT: PORT_CLOSED] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: NEW_PORT_DETECTED] uncertain=[]; pending_alerts=0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-[EVENT: SCAN_UNCERTAIN] uncertain=[80]; pending_alerts=0
-[EVENT: NO_CHANGE] uncertain=[80]; pending_alerts=0
-[EVENT: SCAN_RECOVERED] uncertain=[]; pending_alerts=0
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 1)
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 1)
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 2)
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 0)
-[+] Hoàn tất lệnh /scan 127.0.0.1  (Exit code: 0)
-
-[>] Nmap TCP Connect: 127.0.0.1 (127.0.0.1), 3 cổng
------------------------------------------------------------------
-   3000/tcp  CLOSED   [Node.js Express API — backend thô]
-   5173/tcp  OPEN     [] [mức tham khảo: LOW]
-  55432/tcp  FILTERED
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (1): [5173]
-Kết quả TCP : OPEN 1 · CLOSED 1 · FILTERED 1 · Không đo 0
-[EVENT: NEW_PORT_DETECTED] uncertain=[55432]; pending_alerts=1
-Thay đổi so với baseline : Có cổng mở mới so với baseline; Có cổng đã xác nhận đóng; Quan sát chưa đầy đủ
-[+] Báo cáo HTML đã cập nhật: <local-path>
-[+] Đã lưu snapshot lịch sử sự kiện vào thư mục reports/ (tối đa 10 bản gần nhất).
-First slot 1970-01-01T00:05:00+00:00 | 24h boundary 1970-01-02T00:05:00+00:00
-
-[>] Nmap TCP Connect: 52.221.x.x (52.221.x.x), 1 cổng
------------------------------------------------------------------
-    443/tcp  OPEN     [HTTPS — TLS] [mức tham khảo: INFO]
------------------------------------------------------------------
-Thời gian quét : 0.00s | Cổng đang mở (1): [443]
-Kết quả TCP : OPEN 1 · CLOSED 0 · FILTERED 0 · Không đo 0
-[EVENT: INITIAL_SCAN] uncertain=[]; pending_alerts=0
-Thay đổi so với baseline : Đã lưu baseline; chưa có mốc so sánh trước đó
-[+] Báo cáo HTML đã cập nhật: <local-path>
-slot=0 scanner_exit=0 health=ok
-
-[>] Nmap TCP Connect: 52.221.x.x (52.221.x.x), 1 cổng
------------------------------------------------------------------
-    443/tcp  FILTERED [HTTPS — TLS]
------------------------------------------------------------------
-Thời gian quét : 0.01s | Cổng đang mở (0): Không có
-Kết quả TCP : OPEN 0 · CLOSED 0 · FILTERED 1 · Không đo 0
-[EVENT: SCAN_UNCERTAIN] uncertain=[443]; pending_alerts=0
-Thay đổi so với baseline : Quan sát chưa đầy đủ
-[+] Báo cáo HTML đã cập nhật: <local-path>
-slot=1 scanner_exit=1 health=ok
-
-[>] Nmap TCP Connect: 52.221.x.x (52.221.x.x), 1 cổng
------------------------------------------------------------------
-slot=3 scanner_exit=2 health=ok

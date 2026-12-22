@@ -1,6 +1,14 @@
 # Current Project Status
 
-**23/12/2026 — Củng cố baseline, độ bền state và cảnh báo scanner (Refs #85, Related to #83, #86, #87): implemented / locally verified; PR chờ CI và review.**
+**23/12/2026 · Sau rà soát #85, PR #91.** `f5d9aa4` sửa trạng thái Telegram,
+phục hồi khi đo tập con, chuẩn hóa tên, lỗi báo cáo và audit muộn, reset có tin
+chờ và từ chối quét đồng thời trong vòng polling. Windows 106 đạt + 1 bỏ qua;
+[Linux 107/107](https://github.com/LVTIT/PBL4-517/actions/runs/51152179026/job/157975319897).
+[Word và bảng kiểm chứng mới](../evidence/MON-01/issue-85/README.md).
+Xem [PR #91](https://github.com/LVTIT/PBL4-517/pull/91) để kiểm tra CI của bản
+bàn giao và review. Gói EC2 #86 dùng phiên bản riêng.
+
+**23/12/2026 — Mốc trước rà soát (Refs #85, Related to #83, #86, #87).**
 Nhánh `feature/85-scanner-reliability`, commit mã nguồn
 [`a72b18d`](https://github.com/LVTIT/PBL4-517/commit/a72b18dfd26ad9c5244829ef1d47470a3ea6fe1f)
 trên `main` `7f18f0b`. Đã triển khai A2 (bỏ xếp hạng/điểm tổng hợp, giữ mức
