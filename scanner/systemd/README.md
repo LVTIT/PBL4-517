@@ -1,4 +1,7 @@
-# Scheduled external monitoring ? Refs #35, #43
+# Scheduled external monitoring · Refs #35, #43
+
+For the independent EC2 study in #86, use [WEB24.md](WEB24.md) instead.
+It has its own units and data. The external-to-AWS requirement below is separate.
 
 Status: templates implemented; actual Ubuntu VM install/reboot and EC2 acceptance
 are pending. Do not describe Docker/Windows unit checks as VM reboot evidence.

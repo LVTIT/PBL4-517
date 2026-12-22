@@ -1,0 +1,22 @@
+[Unit]
+Description=KEVILO 24-hour HTTPS availability observation
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=kevilo-web24
+Group=kevilo-web24
+WorkingDirectory=/opt/kevilo-web24
+ExecStart=/usr/bin/python3 -B -u -m scanner.systemd.web24 run
+TimeoutStartSec=75
+StateDirectory=kevilo-web24
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectHome=yes
+ProtectSystem=strict
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+IPAddressDeny=any
+IPAddressAllow=52.221.157.206/32
