@@ -164,6 +164,11 @@ def load_state(path: Path) -> dict:
             raise ValueError("Invalid scanner baseline initialization flag.")
         if not _valid_ports(record.get("uncertain_ports", [])):
             raise ValueError("Invalid scanner uncertain ports.")
+        if not _valid_ports(record.get("unresolved_ports", [])):
+            raise ValueError("Invalid scanner unresolved ports.")
+        for field in ("target_host", "target_ip"):
+            if field in record and not isinstance(record[field], str):
+                raise ValueError("Invalid scanner target identity.")
         if "last_scan_at" in record and not _valid_iso(record["last_scan_at"]):
             raise ValueError("Invalid scanner last scan timestamp.")
         _normalize_record(record)

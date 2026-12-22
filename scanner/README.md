@@ -10,7 +10,7 @@ Chương trình phân tích bề mặt tấn công bên ngoài (Attack Surface M
 - **Thu thập Banner giao thức (Deep Banner Grabbing):** Thăm dò chi tiết phiên bản HTTP (`Server`, `X-Powered-By`), SSH handshake, PostgreSQL SSLRequest, MySQL packet, Redis PING.
 - **Mức tham khảo theo cổng:** Bảng tra cứu ưu tiên kiểm tra (`CRITICAL/HIGH/MEDIUM/LOW/INFO`) theo nhóm cổng. Không có CVSS, Risk score hay xếp hạng tổng hợp A+/F; không kết luận an toàn hay lỗ hổng.
 - **Phát hiện thay đổi theo Baseline (Diffing Engine):** Tách trạng thái quan sát gần nhất (`open/closed/filtered/not_measured`) khỏi xác nhận gần nhất từng cổng, chỉ báo thay đổi đã xác nhận so với mốc.
-- **Lưu trữ bền:** State ghi atomic + fsync, giữ `.bak` để phục hồi, khóa một tiến trình ghi; audit JSON-lines intent → committed/failed, xoay vòng 1 MiB + 2 bản sao.
+- **Lưu trữ bền:** State ghi atomic + fsync, giữ `.bak` để phục hồi, khóa một tiến trình ghi; audit JSON-lines intent → committed/failed/partial, xoay vòng 1 MiB + 2 bản sao.
 - **Hệ thống cảnh báo kép (Dual Alerts) với nút bấm tương tác:**
   - **Discord Webhook:** Rich Embed trực quan kèm Action Row Link Buttons dẫn tới cẩm nang khắc phục AWS Security Group & tài liệu chuẩn OWASP A05.
   - **Telegram Group Bot:** Thông báo định dạng Markdown an toàn kèm Inline Keyboard nút bấm tương tác nhanh.
@@ -148,7 +148,7 @@ Xem tên biến tại [`.env.example`](../.env.example); giữ cấu hình thậ
 
 Các lệnh tương tác hỗ trợ:
 - `/scan [target] [ports]`: Quét IPv4 trong allowlist (mặc định: `SCANNER_TARGET`); `/scan 80,443` chọn port trên target mặc định.
-- `/status`: Xem Baseline đã lưu của các target, gồm cổng mở đã xác nhận, cổng timeout/filtered, cổng cần xác nhận lại (stale), cổng bỏ đo nhiều lượt và số cảnh báo đang chờ gửi. Không xếp hạng an toàn.
+- `/status`: Chỉ liệt kê cổng có quan sát OPEN ở lượt mới nhất trong nhóm đang mở. FILTERED, stale, không đo và số cảnh báo chờ được ghi riêng. Listener giữ khóa trước khi giao `/scan` cho một luồng nền, tiếp tục nhận lệnh và từ chối yêu cầu quét khi bận (kể cả nút bấm).
 - `/report`: Gửi `latest.html` và `latest.md` dưới dạng tài liệu Telegram. Nút **Báo cáo** hiện phản hồi khi bắt đầu gửi. Nếu một file thất bại, bot nêu tên file đã gửi và tên file chưa gửi được.
 - `/ping`: Kiểm tra độ trễ và tình trạng sẵn sàng của ChatOps Bot.
 - `/help` (hoặc `/menu`, `/start`): Xem hướng dẫn sử dụng, giới hạn an toàn và danh sách lệnh.
@@ -178,7 +178,9 @@ Mục **Mã sự kiện** trong HTML dùng để đối chiếu tin Discord, Tel
 `events` của audit. Một lượt có thể ghi cả cổng mới và cổng vừa đóng.
 Audit dạng JSON-lines ghi `intent` (`SCAN_PENDING`, có `scan_id`) trước khi đo và `committed`
 (có `scan_id`, `events`, `event_ids`, `snapshot_path`) sau khi state/report lưu xong; lỗi ghi
-`failed`/`SCAN_FAILED` hoặc mã DNS/allowlist. Không có `committed` nếu state chưa lưu được.
+`failed`/`SCAN_FAILED` hoặc mã DNS/allowlist. Nếu đã thay state nhưng bước sau lỗi,
+scanner thử ghi `partial` kèm sự kiện. Khi audit không ghi được, kiểm tra `last_scan_id`
+và `last_events` trong state trước khi chạy lại.
 
 Khi một lần quét thất bại (Nmap, DNS, state/lock hoặc lỗi cấu hình) và không bật `--no-alert`,
 scanner ghi đè `latest.html`/`latest.md` bằng **trang lỗi** (`generate_error_report`). Trang này
@@ -221,7 +223,7 @@ nhận quyền truy cập.
 | **`PORT_CLOSED`** | Kết nối TCP tới cổng bị từ chối rõ ràng | Cập nhật Baseline và cảnh báo đóng cổng; không suy ra các cổng còn lại hay ứng dụng đã an toàn. |
 | **`NO_CHANGE`** | Trạng thái cổng không đổi so với Baseline | Cập nhật thời gian quét. **Im lặng hoàn toàn** (tránh gây phiền nhiễu cho nhóm chat). |
 | **`SCAN_UNCERTAIN`** | Có cổng timeout/filtered hoặc danh sách cổng chưa xác định thay đổi | Gửi cảnh báo "kết quả chưa đầy đủ"; không coi các cổng đó là đã đóng. |
-| **`SCAN_RECOVERED`** | Lần quét trước có cổng chưa xác định, lần này không còn | Thông báo kết nối/giám sát đã phục hồi; không tuyên bố hệ thống đã an toàn. |
+| **`SCAN_RECOVERED`** | Toàn bộ cổng chưa xác định trong `unresolved_ports` đã được đo lại OPEN/CLOSED và không còn cổng bất định | Bỏ qua cổng trong một lượt không chứng minh phục hồi. |
 | **`PORT_CONFIRMATION_STALE`** | Cổng từng xác nhận `OPEN`, nay `FILTERED`/timeout ≥3 lượt liên tiếp hoặc ≥24 giờ kể từ lần xác nhận | Cảnh báo một lần theo chuyển trạng thái stale; không kết luận cổng đang mở hay đã đóng. |
 
 
@@ -261,9 +263,19 @@ Name resolution happens once per scan through IPv4 `getaddrinfo`: no IPv4 answer
 `DNS_FAILED`, multiple A records are `TARGET_MULTIPLE_ADDRESSES`, and any resolved
 address outside `SCANNER_ALLOWED_TARGETS` (or an out-of-scope literal) is
 `TARGET_OUT_OF_SCOPE`. All fail closed with exit 2 and preserve the existing state.
-Hostname baselines use `host@ipv4`; when the resolved IPv4 changes the scan stops with
+Hostname baselines use `host@ipv4` (lowercase IDNA, ignoring the final DNS dot); when the resolved IPv4 changes the scan stops with
 `TARGET_IDENTITY_CHANGED` until `--reset-baseline` retires the old identity key.
+Reset retries due alerts with the original identity and refuses to retire a nonempty
+queue. Retry reset after backoff with working channels; `--no-alert` cannot drain it.
 ChatOps accepts only allowlisted IPv4 literals, never hostnames or CIDR.
+
+Reports are written before the new state and before sending new alerts. A report
+write failure preserves the baseline. These files are not one transaction: a state
+failure can leave a candidate report without a `committed` audit row. After state
+replacement, delivery or final audit I/O failures return 2 and attempt a `partial`
+row. Check `last_scan_id`, `last_events`, and pending alerts before retrying;
+an unavailable audit may leave only `intent`. A crash after delivery can duplicate
+the same event on retry. Keep the state and audit together for reconciliation.
 
 Per-port state keeps `last_observed_*` separate from `last_confirmed_*`. A port
 confirmed OPEN that is then observed FILTERED becomes stale after

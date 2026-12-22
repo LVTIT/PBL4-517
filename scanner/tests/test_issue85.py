@@ -11,6 +11,7 @@ import os
 from pathlib import Path
 import socket
 import tempfile
+import threading
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -52,6 +53,21 @@ class PortHistoryTests(unittest.TestCase):
             return evaluate_diff_and_notify(
                 "127.0.0.1", results, 0.1, self.state, {}, no_alert=True,
             )
+
+    def test_status_separates_open_filtered_and_missing(self):
+        self.observe({80: "open", 81: "open", 82: "open"}, 10)
+        self.observe({80: "filtered", 82: "open"}, 20)
+        text = bot_listener._format_status(load_state(self.state))
+        self.assertNotIn("80/tcp", text)
+        self.assertNotIn("81/tcp", text)
+        self.assertIn("82/tcp", text)
+        self.assertIn("Không đo lần này: `81`", text)
+
+    def test_subset_does_not_recover_unmeasured_ports(self):
+        self.observe({80: "filtered", 81: "filtered"}, 10)
+        for now, ports in enumerate(({443: "closed"}, {80: "open"}, {443: "closed"}), 11):
+            self.assertNotIn("SCAN_RECOVERED", [e.event_type for e in self.observe(ports, now).events])
+        self.assertIn("SCAN_RECOVERED", [e.event_type for e in self.observe({81: "closed"}, 20).events])
 
     def test_stale_after_three_uncertain_runs_alerts_once_then_recovers(self):
         self.observe({80: "open"}, 1000)
@@ -223,6 +239,15 @@ class TargetResolutionTests(unittest.TestCase):
             self.assertEqual(list(state), ["owned.invalid@127.0.0.2"])
             self.assertEqual(state["owned.invalid@127.0.0.2"]["baseline_open_ports"], [80])
 
+    def test_dns_case_and_root_dot_do_not_create_new_baselines(self):
+        allowed = "127.0.0.1,127.0.0.2"
+        self.assertEqual(self.run_main("Owned.invalid.", "127.0.0.1", allowed=allowed)[0], 0)
+        self.assertEqual(list(load_state(self.state)), ["owned.invalid@127.0.0.1"])
+        code, tcp = self.run_main("OWNED.INVALID", "127.0.0.2", allowed=allowed)
+        self.assertEqual(code, 2)
+        tcp.assert_not_called()
+        self.assertEqual(self.audit_rows()[-1]["event"], "TARGET_IDENTITY_CHANGED")
+
     def test_chatops_accepts_only_allowlisted_ipv4_literals(self):
         with self.env("127.0.0.1"):
             self.assertEqual(bot_listener._scan_target("127.0.0.1"), "127.0.0.1")
@@ -284,6 +309,38 @@ class DurabilityTests(unittest.TestCase):
         self.assertEqual([row["phase"] for row in rows], ["intent", "failed"])
         self.assertEqual(rows[-1]["event"], "SCAN_FAILED")
         self.assertNotIn("committed", [row["phase"] for row in rows])
+
+    def test_report_failure_preserves_baseline_and_change_for_retry(self):
+        path = self.root / "state.json"
+        save_state(path, {"127.0.0.1": {"baseline_open_ports": [80]}})
+        before = path.read_bytes()
+        args = ["127.0.0.1", "--ports", "80", "--state-file", str(path), "--no-banner"]
+        with patch.dict(os.environ, {"PBL517_REPORTS_DIR": str(self.root)}, clear=True), \
+             patch.object(scan, "scan_tcp_ports", return_value={80: "closed"}), \
+             patch.object(scan, "configured_alert_channels", return_value=["telegram"]), \
+             patch.object(scan, "notify_scan_event", return_value={"telegram": True}) as send:
+            with patch.object(scan, "generate_html_report", side_effect=OSError(errno.ENOSPC, "full")):
+                self.assertEqual(main(args), 2)
+            self.assertEqual(path.read_bytes(), before)
+            send.assert_not_called()
+            self.assertEqual(main(args), 0)
+            self.assertEqual(send.call_args.kwargs["event_type"], "PORT_CLOSED")
+
+    def test_late_audit_failure_identifies_published_state(self):
+        path = self.root / "state.json"
+        def audit(*args, **fields):
+            if fields["phase"] == "committed":
+                raise OSError(errno.ENOSPC, "full")
+            write_audit(*args, **fields)
+        with patch.dict(os.environ, {"PBL517_REPORTS_DIR": str(self.root)}, clear=True), \
+             patch.object(scan, "scan_tcp_ports", return_value={80: "closed"}), \
+             patch.object(scan, "write_audit", side_effect=audit):
+            self.assertEqual(main(["127.0.0.1", "--ports", "80", "--state-file", str(path), "--no-alert"]), 2)
+        saved = load_state(path)["127.0.0.1"]
+        row = json.loads(Path(str(path)+".audit.log").read_text(encoding="utf-8").splitlines()[-1])
+        self.assertEqual(row["phase"], "partial")
+        self.assertEqual(row["scan_id"], saved["last_scan_id"])
+        self.assertEqual(row["events"], saved["last_events"])
 
     def test_restore_backup_cli_restores_previous_state(self):
         state = self.root / "state.json"
@@ -388,7 +445,13 @@ class AlertOutboxTests(unittest.TestCase):
 
     @patch("scanner.scan.configured_alert_channels", return_value=["telegram"])
     def test_timeout_keeps_pending_event_with_backoff_and_retries_same_event_id(self, channels):
-        with patch("scanner.scan.notify_scan_event", side_effect=TimeoutError("simulated timeout")) as notify:
+        accepted = []
+        def accept(**kw):
+            accepted.append((kw["event_id"], tuple(kw["channels"])))
+            if len(accepted) == 1:
+                raise TimeoutError("lost acknowledgement")
+            return {"telegram": True}
+        with patch("scanner.scan.notify_scan_event", side_effect=accept) as notify:
             evaluate_diff_and_notify("127.0.0.1", {80: "open"}, 0.1, self.state, {}, no_alert=False)
             pending = load_state(self.state)["127.0.0.1"]["pending_alerts"]
             self.assertEqual(len(pending), 1)
@@ -402,9 +465,8 @@ class AlertOutboxTests(unittest.TestCase):
             saved = load_state(self.state)
             saved["127.0.0.1"]["pending_alerts"][0]["next_attempt_at"] = 0
             save_state(self.state, saved)
-            notify.side_effect = None
-            notify.return_value = {"telegram": True}
             evaluate_diff_and_notify("127.0.0.1", {80: "open"}, 0.1, self.state, {}, no_alert=False)
+            self.assertEqual(accepted, [(event_id, ("telegram",))] * 2)
             self.assertEqual(notify.call_args.kwargs["event_id"], event_id)
             self.assertEqual(load_state(self.state)["127.0.0.1"]["pending_alerts"], [])
 
@@ -454,6 +516,27 @@ class AlertOutboxTests(unittest.TestCase):
         self.assertEqual(notify.call_count, 3)
 
 
+    def test_dns_reset_retains_old_queue_until_acknowledged(self):
+        def measure(ip, **opts):
+            return evaluate_diff_and_notify("owned.invalid@" + ip, {80: "open"}, 0.1, self.state, {},
+                                            target_host="owned.invalid", target_ip=ip, **opts)
+        with patch.object(scan, "configured_alert_channels", return_value=["telegram"]), \
+             patch.object(scan, "notify_scan_event", return_value={"telegram": False}) as send, \
+             patch.object(scan.time, "time", return_value=100):
+            event = measure("127.0.0.1").events[0]
+            before = self.state.read_bytes()
+            with self.assertRaisesRegex(RuntimeError, "pending alerts"):
+                measure("127.0.0.2", reset_baseline=True, no_alert=True)
+            self.assertEqual(self.state.read_bytes(), before)
+            send.return_value = {"telegram": True}
+            with patch.object(scan.time, "time", return_value=500):
+                measure("127.0.0.2", reset_baseline=True)
+            retry = send.call_args_list[1].kwargs
+            self.assertEqual(retry["event_id"], event.event_id)
+            self.assertEqual(retry["target_host"], "owned.invalid@127.0.0.1")
+            self.assertEqual(list(load_state(self.state)), ["owned.invalid@127.0.0.2"])
+
+
 class ChatOpsSafetyTests(unittest.TestCase):
     """A8: rate limit, single-flight scan and redaction."""
 
@@ -501,6 +584,38 @@ class ChatOpsSafetyTests(unittest.TestCase):
                 bot_listener._SCAN_GATE.release()
             run.assert_not_called()
             self.assertIn("Đang có lượt quét khác", send.call_args.args[2])
+
+    def test_polling_rejects_callback_during_command_without_queueing(self):
+        started, finish = threading.Event(), threading.Event()
+        workers = []
+        def slow(*args):
+            workers.append(threading.current_thread())
+            started.set()
+            finish.wait(5)
+        message = {"chat": {"id": 1}, "from": {"id": 123}, "text": "/scan"}
+        updates = [{"update_id": 1, "message": message}, {"update_id": 2, "callback_query": {
+            "message": message, "from": message["from"], "data": "scan_default"}}]
+        with patch.dict(os.environ, {"TELEGRAM_ALLOWED_USER_IDS": "123"}), \
+             patch.object(bot_listener, "get_credentials", return_value=("", "fake", "1")), \
+             patch.object(bot_listener, "verify_bot_credentials", return_value=None), \
+             patch.object(bot_listener, "register_bot_commands"), \
+             patch.object(bot_listener, "answer_callback_query"), \
+             patch.object(bot_listener, "send_telegram_alert") as send, \
+             patch.object(bot_listener, "_handle_scan_command", side_effect=slow) as run, \
+             patch.object(bot_listener.urllib.request, "urlopen") as poll:
+            response = poll.return_value
+            response.__enter__.return_value.read.return_value = json.dumps({"ok": True, "result": updates}).encode()
+            poll.side_effect = [response, KeyboardInterrupt]
+            try:
+                self.assertEqual(bot_listener.run_listener(), 0)
+                self.assertTrue(started.wait(2))
+                self.assertIn("Đang có lượt quét khác", send.call_args.args[2])
+            finally:
+                finish.set()
+                for worker in workers:
+                    if worker is not threading.current_thread():
+                        worker.join(2)
+            run.assert_called_once()
 
     def test_rate_limit_window_expires(self):
         with patch("alerts.bot_listener.time.monotonic", side_effect=[100.0, 101.0, 162.0]):
@@ -578,8 +693,6 @@ class RedactionTests(unittest.TestCase):
         self.assertIn("[redacted]", text)
 
     def test_same_open_count_with_different_policy_is_not_a_security_verdict(self):
-        from scanner.scan_result import coverage
-        self.assertEqual(coverage(1, 1, 0), coverage(1, 1, 0))
         web = assess_port(443)
         database = assess_port(5432)
         self.assertEqual((web.severity, database.severity), ("INFO", "CRITICAL"))
@@ -598,6 +711,9 @@ class RedactionTests(unittest.TestCase):
         self.assertIn("Mức tham khảo theo cổng: CRITICAL", scene_b)
         self.assertIn("Mức tham khảo theo cổng: INFO", markdown_a)
         self.assertIn("Mức tham khảo theo cổng: CRITICAL", markdown_b)
+        for html in (scene_a, scene_b):
+            for state, count in (("open", 1), ("closed", 1), ("filtered", 0)):
+                self.assertRegex(html, f'class="{state}"><dt>[^<]+</dt><dd>{count}</dd>')
         for text in (scene_a, scene_b, markdown_a, markdown_b):
             self.assertNotIn("Xếp hạng", text)
             self.assertNotIn("Risk score", text)
@@ -613,7 +729,6 @@ class RedactionTests(unittest.TestCase):
             self.assertFalse(hasattr(profile, "impact"))
         from scanner import risk_matrix
         self.assertFalse(hasattr(risk_matrix, "calculate_system_posture"))
-        self.assertEqual(assess_port(80).severity, assess_port(80).severity)
         self.assertNotIn("risk_score", Path(scan.__file__).read_text(encoding="utf-8").lower())
 
 

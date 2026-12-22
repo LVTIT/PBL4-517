@@ -85,9 +85,13 @@ def _ipv4_literal(host: str) -> str | None:
         return None
 
 
+def _canonical_host(host: str) -> str:
+    return host.removesuffix(".").encode("idna").decode("ascii").lower()
+
+
 def identity_key(host: str, resolved_ipv4: str) -> str:
     literal = _ipv4_literal(host)
-    return literal if literal else f"{host}@{resolved_ipv4}"
+    return literal if literal else f"{_canonical_host(host)}@{resolved_ipv4}"
 
 
 def _resolve_ipv4s(host: str) -> list[str]:
@@ -124,9 +128,12 @@ def check_target_identity(state: dict, host: str, resolved: str, *,
     if _ipv4_literal(host):
         return key
     for existing_key, record in state.items():
-        if existing_key == key or not isinstance(record, dict):
+        if not isinstance(record, dict):
             continue
-        if record.get("target_host") == host and record.get("target_ip"):
+        if (record.get("target_ip") and
+                _canonical_host(record.get("target_host", existing_key.split("@")[0])) == _canonical_host(host)):
+            if record["target_ip"] == resolved:
+                key = existing_key
             if record["target_ip"] != resolved and not allow_change:
                 raise TargetResolutionError(
                     "TARGET_IDENTITY_CHANGED",
@@ -200,6 +207,7 @@ def _evaluate_ports(record: dict, port_results: dict[int, str], now: float) -> l
                 except ValueError:
                     elapsed_stale = True
             is_stale = item["consecutive_uncertain"] >= runs_limit or elapsed_stale
+        is_stale = is_stale or was_stale
         item["stale"] = is_stale
         if is_stale and not was_stale:
             stale_ports.append(port)
@@ -229,7 +237,7 @@ def evaluate_diff_and_notify(
     host_key: str, port_results: dict[int, str], scan_duration: float,
     state_file: Path, banners: dict[int, str | None], *, reset_baseline: bool = False,
     no_alert: bool = False, target_host: str | None = None,
-    target_ip: str | None = None,
+    target_ip: str | None = None, before_save=None, scan_id: str | None = None,
 ) -> ScanResult:
     """Preserve uncertain observations; persist an alert outbox before delivery."""
     state = load_state(state_file)
@@ -242,6 +250,7 @@ def evaluate_diff_and_notify(
         record["baseline_initialized"] = False
         record["port_states"] = {}
         record["uncertain_ports"] = []
+        record["unresolved_ports"] = []
     pending = record.setdefault("pending_alerts", [])
     now = time.time()
     now_dt = datetime.datetime.fromtimestamp(now, tz=datetime.timezone.utc)
@@ -265,28 +274,38 @@ def evaluate_diff_and_notify(
         if closed_ports:
             events.append(ScanEvent("PORT_CLOSED", closed_ports))
     stale_ports = _evaluate_ports(record, port_results, now)
-    if uncertain != record.get("uncertain_ports", []):
-        events.append(ScanEvent("SCAN_UNCERTAIN" if uncertain else "SCAN_RECOVERED", tuple(uncertain)))
+    unresolved = set(record.get("unresolved_ports", record.get("uncertain_ports", [])))
+    remaining = (unresolved - current - closed) | set(uncertain)
+    if uncertain and remaining != unresolved:
+        events.append(ScanEvent("SCAN_UNCERTAIN", tuple(uncertain)))
+    elif unresolved and not remaining:
+        events.append(ScanEvent("SCAN_RECOVERED", tuple(sorted(unresolved))))
+    record["unresolved_ports"] = sorted(remaining)
     if stale_ports:
         events.append(ScanEvent("PORT_CONFIRMATION_STALE", tuple(stale_ports)))
     record["uncertain_ports"] = uncertain
     record["last_scan_at"] = now_iso
     if target_host is not None:
-        record["target_host"] = target_host
+        record["target_host"] = _canonical_host(target_host)
     if target_ip is not None:
         record["target_ip"] = target_ip
+    attempted = 0
     if reset_baseline and target_host is not None and target_ip is not None:
         # Explicit reset accepts the new DNS identity and retires the old baseline key.
         for existing_key, existing in list(state.items()):
             if (existing_key != host_key and isinstance(existing, dict)
-                    and existing.get("target_host") == target_host
-                    and existing.get("target_ip") not in (None, target_ip)):
+                    and existing.get("target_ip") not in (None, target_ip)
+                    and _canonical_host(existing.get("target_host", existing_key.split("@")[0])) == record["target_host"]):
+                old_queue = existing.get("pending_alerts", [])
+                if old_queue and not no_alert:
+                    attempted += _deliver_due_alerts(state_file, state, old_queue, now, 2 - attempted)
+                if old_queue:
+                    raise RuntimeError("Reset blocked: previous identity has pending alerts; retry after backoff.")
                 del state[existing_key]
-    attempted = 0
     if not no_alert:
         channels = configured_alert_channels()
         if channels and len(pending) + len(events) > 100 and previous:
-            attempted = _deliver_due_alerts(state_file, state, previous.get("pending_alerts", []), now, 2)
+            attempted += _deliver_due_alerts(state_file, state, previous.get("pending_alerts", []), now, 2 - attempted)
             pending = copy.deepcopy(previous.get("pending_alerts", []))
             record["pending_alerts"] = pending
         if channels and len(pending) + len(events) > 100:
@@ -305,6 +324,11 @@ def evaluate_diff_and_notify(
                     "uncertain_ports": uncertain,
                     "scan_duration": scan_duration,
                     "banners": banners}})
+    if scan_id:
+        record["last_scan_id"] = scan_id
+        record["last_events"] = [asdict(event) for event in events]
+    if before_save:
+        before_save(ScanResult(now_iso, tuple(events), len(pending), history=record["port_states"]))
     state[host_key] = record
     save_state(state_file, state)
     if not no_alert:
@@ -323,8 +347,17 @@ def configured_alert_channels() -> list[str]:
 
 def _write_failed_audit(state_file: Path, *, scan_id: str, target: str, target_ip: str | None,
                         error: Exception) -> None:
+    # A late I/O error cannot roll back a published state or a delivered alert.
     try:
-        write_audit(state_file, phase="failed", scan_id=scan_id, target=target, target_ip=target_ip,
+        saved = next((r for r in load_state(state_file).values() if r.get("last_scan_id") == scan_id), None)
+    except (OSError, ValueError):
+        saved = None
+    if saved:
+        print(f"[-] State already saved: {scan_id}; check audit and pending alerts.", file=sys.stderr)
+    try:
+        write_audit(state_file, phase="partial" if saved else "failed",
+                    events=saved["last_events"] if saved else [],
+                    scan_id=scan_id, target=target, target_ip=target_ip,
                     event="SCAN_FAILED", error=redact(f"{type(error).__name__}: {error}"),
                     exit_status=2)
     except OSError:
@@ -377,7 +410,8 @@ def run_single_scan(args: argparse.Namespace, ports: list[int], resolved: str) -
 def _run_single_scan(args: argparse.Namespace, ports: list[int], resolved: str, scan_id: str) -> int:
     start_time = time.time()
     state_path = Path(args.state_file)
-    host_key = check_target_identity(load_state(state_path), args.host, resolved,
+    prior = load_state(state_path)
+    host_key = check_target_identity(prior, args.host, resolved,
                                      allow_change=args.reset_baseline)
     write_audit(state_path, phase="intent", scan_id=scan_id, target=args.host, target_ip=resolved,
                 event="SCAN_PENDING", scanner="nmap")
@@ -408,30 +442,35 @@ def _run_single_scan(args: argparse.Namespace, ports: list[int], resolved: str, 
     closed_count = sum(1 for value in results.values() if value == "closed")
     filtered_count = sum(1 for value in results.values() if value not in ("open", "closed"))
     print(f"Thời gian quét : {duration:.2f}s | Cổng đang mở ({len(open_ports)}): {open_ports if open_ports else 'Không có'}")
-    print(f"Kết quả TCP : {coverage(len(open_ports), closed_count, filtered_count)}")
+    history = prior.get(host_key, {}).get("port_states", {})
+    skipped = 0 if args.reset_baseline else sum(int(p) not in results for p in history)
+    print(f"Kết quả TCP : {coverage(len(open_ports), closed_count, filtered_count, skipped)}")
 
     if args.reset_baseline and state_path.exists():
         backup_state(state_path, ".reset.bak")
+    report_metadata: dict = {}
+
+    def write_reports(candidate):
+        archive = args.save_report or any(
+            event.event_type in ("NEW_PORT_DETECTED", "PORT_CLOSED") for event in candidate.events
+        )
+        report_metadata["latest"] = generate_html_report(
+            target_host=args.host, target_ip=resolved, port_results=results,
+            banners=banners, scan_duration=duration, scan_result=candidate,
+            output_path=Path(args.html_output) if args.html_output else None,
+            archive_snapshot=archive, metadata=report_metadata,
+        )
+
     scan_result = evaluate_diff_and_notify(
         host_key=host_key, port_results=results, scan_duration=duration,
         state_file=state_path, banners=banners, reset_baseline=args.reset_baseline,
         no_alert=args.no_alert, target_host=args.host, target_ip=resolved,
+        before_save=write_reports, scan_id=scan_id,
     )
     print(f"Thay đổi so với baseline : {change_summary(scan_result.events)}")
 
-    archive_snapshot = bool(args.save_report or any(
-        event.event_type in ("NEW_PORT_DETECTED", "PORT_CLOSED") for event in scan_result.events
-    ))
-    output_html_path = Path(args.html_output) if args.html_output else None
-    report_metadata: dict = {}
-    latest_report = generate_html_report(
-        target_host=args.host, target_ip=resolved, port_results=results,
-        banners=banners, scan_duration=duration, scan_result=scan_result,
-        output_path=output_html_path, archive_snapshot=archive_snapshot,
-        metadata=report_metadata,
-    )
-    print(f"[+] Báo cáo HTML đã cập nhật: {latest_report}")
-    if archive_snapshot:
+    print(f"[+] Báo cáo HTML đã cập nhật: {report_metadata['latest']}")
+    if report_metadata.get("snapshot"):
         print("[+] Đã lưu snapshot lịch sử sự kiện vào thư mục reports/ (tối đa 10 bản gần nhất).")
 
     result = 1 if scan_result.pending_alerts or any(status not in ("open", "closed") for status in results.values()) else 0

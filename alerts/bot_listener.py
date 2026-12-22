@@ -204,15 +204,15 @@ def _format_status(state_data: dict) -> str:
     for index, (host, info) in enumerate(hosts[:8]):
         if index:
             lines.append("")
-        ports = info.get("baseline_open_ports", [])
         uncertain = info.get("uncertain_ports", [])
         pending = info.get("pending_alerts", [])
         last_time = info.get("last_scan_at", "chưa có")
         port_states = info.get("port_states", {})
+        ports = sorted(int(p) for p, item in port_states.items()
+                       if item.get("last_observed_state") == "open" and int(p) not in uncertain)
         stale = sorted((int(port) for port, item in port_states.items() if item.get("stale")))
         missing = sorted((int(port) for port, item in port_states.items()
-                          if item.get("last_observed_state") == "not_measured"
-                          and item.get("consecutive_missing", 0) >= 3))
+                           if item.get("last_observed_state") == "not_measured"))
         lines.append(f"\n*Mục tiêu:* `{_short(host)}`")
         lines.append(f"Quét lần cuối: `{_short(last_time, 40)}`")
         lines.append("Đánh giá: chỉ mô tả thay đổi so với baseline, không xếp hạng an toàn")
@@ -226,7 +226,7 @@ def _format_status(state_data: dict) -> str:
         if stale:
             lines.append(f"Cổng cần xác nhận lại (xác nhận đã cũ): `{', '.join(str(p) for p in stale)}`")
         if missing:
-            lines.append(f"Cổng chưa đo lại nhiều lượt: `{', '.join(str(p) for p in missing)}`")
+            lines.append(f"Không đo lần này: `{', '.join(str(p) for p in missing)}`")
         if pending:
             lines.append(f"Cảnh báo chờ gửi: {len(pending)}")
     if len(hosts) > 8:
@@ -279,7 +279,8 @@ def _send_report(bot_token: str, chat_id: str) -> None:
         )
 
 
-def handle_command(bot_token: str, chat_id: str, command_text: str, *, user_id: str | int | None = None) -> None:
+def handle_command(bot_token: str, chat_id: str, command_text: str, *,
+                   user_id: str | int | None = None, background=False) -> None:
     """Xử lý các câu lệnh nhận được từ người dùng trên Telegram."""
     if not _authorized_sender(chat_id, user_id):
         return
@@ -341,6 +342,13 @@ def handle_command(bot_token: str, chat_id: str, command_text: str, *, user_id: 
                 buttons=_keyboard(),
             )
             return
+        def run_scan():
+            try:
+                _handle_scan_command(bot_token, chat_id, args)
+            finally:
+                _SCAN_GATE.release()
+
+        handed_off = False
         try:
             allowed, retry = _allow_scan_rate(chat_id, user_id)
             if not allowed:
@@ -351,9 +359,14 @@ def handle_command(bot_token: str, chat_id: str, command_text: str, *, user_id: 
                     buttons=_keyboard(),
                 )
                 return
-            _handle_scan_command(bot_token, chat_id, args)
+            if background:
+                threading.Thread(target=run_scan, name="chatops-scan").start()
+                handed_off = True
+            else:
+                _handle_scan_command(bot_token, chat_id, args)
         finally:
-            _SCAN_GATE.release()
+            if not handed_off:
+                _SCAN_GATE.release()
 
 
 def _handle_scan_command(bot_token: str, chat_id: str, args: list[str]) -> None:
@@ -498,7 +511,7 @@ def _handle_scan_command(bot_token: str, chat_id: str, args: list[str]) -> None:
         )
 
 
-def handle_callback_query(bot_token: str, callback: dict) -> None:
+def handle_callback_query(bot_token: str, callback: dict, *, background=False) -> None:
     """Xử lý tương tác khi người dùng bấm vào các nút Inline Keyboard."""
     query_id = callback.get("id", "")
     data = callback.get("data", "")
@@ -516,12 +529,11 @@ def handle_callback_query(bot_token: str, callback: dict) -> None:
     else:
         answer_callback_query(bot_token, query_id)
 
-    if data in ("scan_local", "scan_default"):
-        handle_command(bot_token, chat_id, "/scan", user_id=user_id)
-    elif data == "scan_web":
-        handle_command(bot_token, chat_id, "/scan 80,443,8080", user_id=user_id)
-    elif data == "scan_db":
-        handle_command(bot_token, chat_id, "/scan 5432,3306,6379", user_id=user_id)
+    scans = {"scan_local": "/scan", "scan_default": "/scan",
+             "scan_web": "/scan 80,443,8080", "scan_db": "/scan 5432,3306,6379"}
+    if data in scans:
+        options = {"background": True} if background else {}
+        handle_command(bot_token, chat_id, scans[data], user_id=user_id, **options)
     elif data == "status":
         handle_command(bot_token, chat_id, "/status", user_id=user_id)
     elif data == "report":
@@ -604,8 +616,7 @@ def run_listener() -> int:
                 # 1. Xử lý Callback Query (khi bấm nút inline)
                 callback = update.get("callback_query")
                 if callback:
-                    print(f"[+] Nhận nút bấm tương tác: '{callback.get('data')}'")
-                    handle_callback_query(tele_token, callback)
+                    handle_callback_query(tele_token, callback, background=True)
                     continue
 
                 # 2. Xử lý tin nhắn văn bản thường (/scan, /status, v.v.)
@@ -619,7 +630,7 @@ def run_listener() -> int:
                 sender = msg.get("from", {})
 
                 if text.startswith("/") and not sender.get("is_bot") and _authorized_sender(chat_id, sender.get("id")):
-                    handle_command(tele_token, chat_id, text, user_id=sender.get("id"))
+                    handle_command(tele_token, chat_id, text, user_id=sender.get("id"), background=True)
 
         except urllib.error.HTTPError as exc:
             if exc.code == 409:
