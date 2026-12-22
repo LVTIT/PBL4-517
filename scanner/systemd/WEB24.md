@@ -7,6 +7,10 @@ sau đó GET HTTPS `/api/health` có kiểm tra chứng chỉ, không theo redir
 Không cần Docker, Node, database, GitHub token, bot hoặc file `.env` trên máy đo.
 Không cài đồng thời timer mẫu `pbl517-monitor` cho bài đo này.
 
+**Telegram tùy chọn.** Có thể gắn [dịch vụ chỉ đọc kết quả](#5-cảnh-báo-telegram-độc-lập)
+vào máy đo đang chạy. Gói Web24 và bộ đếm 288 mốc không đổi. Dịch vụ này
+cài riêng, không có trong file tar.gz của scanner.
+
 ## 1. Chuẩn bị EC2 và gói cài
 
 1. [Tạo EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html)
@@ -126,3 +130,57 @@ phát hiện, tạo sự kiện, gửi và nhận trên từng kênh cùng múi 
 phát hiện và độ trễ đến người nhận từ cùng thời điểm thay đổi. Không lấy 5 phút
 hay thời gian chạy scanner thay cho độ trễ nhận tin. EC2 thứ hai là điểm đo
 độc lập trong AWS, chưa đáp ứng tiêu chí máy ngoài AWS của #35.
+
+## 5. Cảnh báo Telegram độc lập
+
+Máy đo đã cài Web24 dùng thêm `kevilo-web24-telegram.timer` nếu cần cảnh báo.
+Timer đọc tệp mốc mỗi phút ở giây 20. Chu kỳ đo vẫn là 5 phút. Dịch vụ gửi
+một tin ở mốc hiện tại khi bật, sau đó chỉ gửi khi thay đổi trạng thái hoặc
+đến mốc cuối (290 gồm 288 mốc chính và 2 mốc bổ sung). Việc khôi phục từ trạng
+thái lỗi cũng tạo tin. Một mốc trống hoặc chưa hoàn tất được chờ 90 giây
+trước khi báo. Không bật ChatOps hoặc Discord, không đọc lịch sử tin nhắn.
+
+**Cài lần đầu trên máy đã có gói Web24.** Không chạy lại installer của máy đo.
+Chép riêng `alerts/web24_telegram.py` và hai unit `kevilo-web24-telegram.*`
+từ cùng commit đã kiểm tra sang thư mục tạm riêng. Chạy từ thư mục chứa
+ba tệp đó trên Ubuntu. Kiểm tra trước để không ghi đè cấu hình đang chạy.
+
+```bash
+sudo install -d -m 0755 /opt/kevilo-web24-telegram
+sudo install -d -m 0700 /etc/kevilo-web24-telegram
+sudo install -m 0644 web24_telegram.py /opt/kevilo-web24-telegram/
+sudo install -m 0644 kevilo-web24-telegram.{service,timer} /etc/systemd/system/
+sudo systemd-analyze verify /etc/systemd/system/kevilo-web24-telegram.{service,timer}
+```
+
+Xác nhận đúng bot và nhóm thử. Dùng kênh riêng có xác thực để đưa JSON UTF-8
+chỉ chứa hai chuỗi `token` và `chat` vào stdin của
+`sudo -n systemd-creds encrypt --with-key=host --name=telegram - /etc/kevilo-web24-telegram/telegram.cred`.
+Không nhập token trên dòng lệnh, không đưa cả file .env lên máy, không commit
+credential. [LoadCredentialEncrypted](https://manpages.ubuntu.com/manpages/noble/man5/systemd.exec.5.html)
+giải mã khi chạy trên chính máy đó. Người có quyền root trên máy vẫn có thể
+truy cập bí mật. Bảo vệ máy và thu hồi thông tin bot nếu có dấu hiệu lộ.
+
+```bash
+sudo chmod 0600 /etc/kevilo-web24-telegram/telegram.cred
+sudo systemctl daemon-reload
+sudo systemctl enable --now kevilo-web24-telegram.timer
+systemctl list-timers 'kevilo-web24*' --no-pager
+sudo journalctl -u kevilo-web24-telegram.service -n 20 --utc --no-pager
+```
+
+Xác nhận một tin thực tế trong nhóm. Nếu nhóm bị tắt âm, kiểm tra trực tiếp
+trong Telegram. `alerts_enabled: false` và `alert_latency_seconds: null` trong
+`summary` mô tả phần gửi tích hợp của scanner. Đối chiếu journal dịch vụ
+Telegram và thời điểm nhận tin riêng để đo B11. Giờ in trên tin là giờ mốc đo.
+
+Tệp `/var/lib/kevilo-web24-telegram/cursor.json` lưu mốc kế tiếp cùng trạng thái
+đã xử lý, nằm ngoài dữ liệu đo. Nếu gửi lỗi, dịch vụ giữ mốc để thử lại phút
+sau, tối đa hai tin mỗi lượt chạy. Khi Telegram nhận tin nhưng máy chưa kịp
+lưu kết quả, tin có thể lặp. Nếu chính máy đo mất điện hoặc Internet, không
+thể báo ngay. Khi máy chạy lại, dịch vụ tiếp tục từ mốc đã lưu. Không dùng
+chung tệp này cho một đợt mới.
+
+**Kết thúc.** Sau khi đối chiếu tin cuối và xử lý xong lượt gửi chờ, chạy
+`sudo systemctl disable --now kevilo-web24-telegram.timer` riêng với bước dừng
+timer đo ở mục 3. Nếu cần ngừng gửi sớm, dùng cùng lệnh. Không xóa bằng chứng.
