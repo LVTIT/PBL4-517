@@ -1,4 +1,42 @@
-# KEVILO · Chuẩn bị B12 (Refs #86)
+# KEVILO · B12 trên EC2 riêng (Refs #86)
+
+## Hai lượt tự động đầu tiên · Kết quả tạm thời ngày 23/12/2026
+
+[Bản tổng hợp lúc 00:28 giờ Việt Nam](ec2-start.json) đã bỏ địa chỉ đích
+và thêm `audit_extract` chỉ giữ thời gian, sự kiện, mã thoát và số tin chờ.
+Nguồn là `summary`, audit và journal của dịch vụ trên EC2 ARM64 (aarch64).
+Python 3.12.3, Nmap 7.94SVN. Đồng hồ báo `NTPSynchronized=yes`.
+
+| Giờ Việt Nam | UTC ngày 22/12 | TCP 443 | HTTPS health | Sự kiện audit | Mã thoát |
+| --- | --- | --- | --- | --- | --- |
+| 00:20 | 17:20 | OPEN | ok | INITIAL_SCAN | 0 |
+| 00:25 | 17:25 | OPEN | ok | NO_CHANGE | 0 |
+
+Đã hoàn tất 2/2 mốc đến hạn trong 288 mốc dự kiến. Không có mốc trống,
+lỗi hay lượt bất định trong mẫu này. Một sự kiện khởi tạo, không có sự kiện
+thay đổi. State 217 byte, audit 648 byte. Timer `enabled` và `active`,
+service `Result=success`, `ExecMainStatus=0`. Thư mục dữ liệu có quyền 0700,
+baseline, audit và HTML mới nhất có quyền 0600.
+
+**Đối chiếu phiên bản.** EC2 chạy `a9d7e716dafba5ffe888d475d37f542929a0879c`.
+SHA-256 của gói lưu cục bộ là
+`5ade2e8bbf99e2ea59dfec430bd3fe5a6140f7013ad03bd6cf5243b364ea545c`.
+Đã đối chiếu nội dung gói với Git và SHA-256 của cả 15 tệp được cài
+(gồm REVISION và hai unit) trên EC2, tất cả khớp. Hai tệp còn lại là hướng dẫn
+và script cài đặt. Không có systemd drop-in cho hai unit. [CI lúc đóng gói](https://github.com/LVTIT/PBL4-517/actions/runs/51116239794/job/157849515977)
+đạt 72/72 kiểm thử scanner trên Ubuntu. Commit `59e7fab` sau đó chỉ sửa
+phụ thuộc backend và tài liệu để xử lý lỗi audit của PR. Không triển khai lại.
+
+**Bàn giao.** Cửa sổ chính kết thúc 00:20 ngày 24/12 giờ Việt Nam. Giữ nguyên
+gói và dữ liệu đang chạy. Không chạy service thủ công để bù mốc. Sau 00:30
+đối chiếu hai lượt bổ sung, thời lượng thực, số mốc trống và lưu bản sao theo
+[runbook](../../../scanner/systemd/WEB24.md). Người phụ trách #86 tổng hợp
+kết quả để #87 ghép vào Word. Ghi riêng các thử nghiệm bằng phiên bản #85.
+Chỉ quan sát một boot. Chưa kiểm chứng reboot hoặc 24 giờ liên tục.
+Gói tắt gửi tin. Kết quả loopback cũ trong Telegram không phải bằng chứng
+nhận cảnh báo của đợt này. Máy đo thuộc AWS nên tiêu chí ngoài AWS của #35 còn mở.
+
+## Kiểm tra trước triển khai
 
 Ngày 22/12/2026, máy phát triển Windows, Python 3.12. Nền `6a2e4af`.
 Đây là kiểm tra khi chuẩn bị gói, chưa phải kết quả từ EC2 giám sát.

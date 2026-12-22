@@ -1,11 +1,11 @@
 # Current Project Status
 
-**Đợt 2 · Vận hành 24 giờ (Refs #86, Related to #35, #83).** Đã bổ sung
-[gói cài Ubuntu và cách lấy báo cáo](../scanner/systemd/WEB24.md) cho EC2 đo riêng.
-Đã kiểm tra logic cục bộ và HTTPS health từ máy phát triển
-([phạm vi và kết quả](../evidence/MON-01/web24/README.md)). Chưa tạo EC2 đo,
-chưa có hồ sơ vận hành đủ 24 giờ, reboot hay độ trễ nhận cảnh báo.
-Máy đo trong AWS chưa đáp ứng tiêu chí ngoài AWS của #35.
+**23/12/2026 · Vận hành 24 giờ (Refs #86, Related to #35, #83).**
+EC2 ARM64 riêng chạy gói `a9d7e716`. [Đã xác nhận hai lượt đầu](../evidence/MON-01/web24/README.md)
+lúc 00:20 và 00:25 giờ Việt Nam. TCP 443 OPEN, HTTPS health ok cả hai lần.
+Giữ nguyên phiên bản đang đo, [xuất báo cáo](../scanner/systemd/WEB24.md)
+sau 00:30 ngày 24/12. Còn chờ đủ 24 giờ, kiểm chứng reboot và đo độ trễ
+nhận tin riêng do gói tắt cảnh báo. Tiêu chí máy ngoài AWS của #35 vẫn mở.
 
 **A09:2021 · Nhật ký đăng nhập (Refs #44).** Backend ghi lỗi xác thực ở mức `info` và lần đầu vượt ngưỡng ở mức `warn`. [Biên bản local](../evidence/OWASP-05/README.md) đối chiếu mã yêu cầu với log. Hai bản build và 41 kiểm tra backend đạt trong lượt kiểm chứng được ghi ngày 19/12/2026. Kiểm thử tích hợp bổ sung đối chiếu mã yêu cầu trên tuyến đăng nhập thật. [CI tại f629ff9](https://github.com/LVTIT/PBL4-517/actions/runs/50655827072) đạt 6/6. Xem [PR #82](https://github.com/LVTIT/PBL4-517/pull/82) để kiểm tra CI và review của revision mới nhất.
 

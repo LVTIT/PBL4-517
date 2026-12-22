@@ -10,7 +10,9 @@ Không cài đồng thời timer mẫu `pbl517-monitor` cho bài đo này.
 ## 1. Chuẩn bị EC2 và gói cài
 
 1. [Tạo EC2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/EC2_GetStarted.html)
-   tên `kevilo-web24`, region Singapore, Ubuntu Server 24.04 LTS x86_64.
+   tên `kevilo-web24`, region Singapore, Ubuntu Server 24.04 LTS.
+   Chọn ARM64 cho dòng T4g hoặc x86_64 cho T3. [Hai lượt đầu trên ARM64](../../evidence/MON-01/web24/README.md)
+   dùng gói `a9d7e716`. Không cài lại trên máy đang đo.
    Chọn máy nhỏ theo ngân sách, có đĩa EBS lưu qua reboot và đường ra Internet.
    Ghi mã máy, mạng, nguồn đo và giờ UTC trong hồ sơ riêng. Kiểm tra chi phí
    instance, đĩa và IPv4. Chỉ tắt máy sau khi đã sao lưu kết quả.
