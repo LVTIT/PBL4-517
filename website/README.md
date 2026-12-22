@@ -579,11 +579,12 @@ Phạm vi website hiện tại: Home, Products, ProductDetail, Reviews, Cart, Or
 
 Backend pin các dependency bắc cầu trong `overrides`. `@prisma/config@7.10.0`
 dùng `deepmerge-ts@8.0.2` và `effect@3.22.1`. `prisma@7.10.0` dùng
-`mysql2@3.24.4`. Các bản pin xử lý advisory
+`mysql2@3.25.0`. Các bản pin xử lý advisory
 [deepmerge-ts recursion](https://github.com/advisories/GHSA-ggr8-5vv4-36mx),
 [Effect ReDoS](https://github.com/advisories/GHSA-7589-6fvf-x4pw),
-[mysql2 auth downgrade](https://github.com/advisories/GHSA-3f6p-5ww8-9rcr)
-và [mysql2 decompression DoS](https://github.com/advisories/GHSA-rgwj-5xj2-c3m3).
+[mysql2 auth downgrade](https://github.com/advisories/GHSA-3f6p-5ww8-9rcr),
+[mysql2 decompression DoS](https://github.com/advisories/GHSA-rgwj-5xj2-c3m3)
+và [mysql2 với chế độ NO_BACKSLASH_ESCAPES](https://github.com/advisories/GHSA-f763-mv98-7rv9).
 Khi nâng Prisma, đối chiếu các phiên bản upstream rồi chạy lại `npm ci`, audit,
 generate/build, migrate/seed và integration test.
 
