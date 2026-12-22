@@ -15,9 +15,11 @@ Cục bộ Windows 11, Python 3.13.7, Nmap 7.993: `compileall` đạt;
 `python -m unittest discover -s scanner/tests -v` chạy **100 ca: 99 đạt, 1 bỏ
 qua** (`test_systemd_units`, yêu cầu Linux). Bộ mới gồm 66 ca cũ + 6 ca Web24 +
 28 ca `test_issue85.py`; không dùng lại số 72/72 của mốc cũ. [Minh chứng và Word
-bàn giao #87](../evidence/MON-01/issue-85/README.md). CI Linux và review người
-khác chưa có nên chưa đủ điều kiện đóng #85. Gói đo 24 giờ `a9d7e716` của #86
-được giữ nguyên, không gộp số liệu.
+bàn giao #87](../evidence/MON-01/issue-85/README.md). CI Linux trên PR #91
+([run 51143042928](https://github.com/LVTIT/PBL4-517/actions/runs/51143042928))
+đạt 6/6; job scanner báo 100/100 trên Ubuntu 24.04.5, Python 3.12.16, Nmap 7.94.
+Review người khác chưa có nên chưa đủ điều kiện đóng #85. Gói đo 24 giờ `a9d7e716`
+của #86 được giữ nguyên, không gộp số liệu.
 
 **23/12/2026 · Vận hành 24 giờ (Refs #86, Related to #35, #83).**
 EC2 ARM64 riêng chạy gói `a9d7e716`. [Đã xác nhận hai lượt đầu](../evidence/MON-01/web24/README.md)

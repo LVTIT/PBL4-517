@@ -232,3 +232,16 @@ python -m unittest discover -s scanner/tests -v
 
 Lưu ý khi đọc: log cục bộ trên Windows có 1 skip; không sửa log thành công trên
 Linux khi chưa có kết quả CI tương ứng.
+
+## 6. Đối chiếu CI Linux sau khi mở PR #91
+
+- Lần chạy [51143042928](https://github.com/LVTIT/PBL4-517/actions/runs/51143042928),
+  head `5f9fc90f7b62bd17312ee7700df96e43d190e8e8` (commit mã nguồn cần kiểm tra vẫn
+  là `a72b18dfd26ad9c5244829ef1d47470a3ea6fe1f`), 6/6 check đạt.
+- Job `python-check` ([157943549302](https://github.com/LVTIT/PBL4-517/actions/runs/51143042928/job/157943549302)):
+  Ubuntu 24.04.5, Python 3.12.16, Nmap 7.94+git20230807.3be01efb1+dfsg-3build2;
+  `python -m unittest discover -s scanner/tests -v` báo **Ran 100 tests in 1.114s — OK**,
+  không còn ca skip (ca `test_systemd_units` chạy đạt trên Linux).
+- Commit bổ sung ghi chú này chỉ thay đổi tài liệu/minh chứng; CI chạy lại trên
+  head mới nhất được theo dõi trực tiếp ở PR #91. Gói 24 giờ `a9d7e716` của #86
+  vẫn không bị thay đổi hay gộp số liệu.
