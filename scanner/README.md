@@ -1,5 +1,10 @@
 # External Security Scanner & Anomaly Detector — Issue #10 (SCAN-02)
 
+**Đợt 2 · B12, Refs #86.** [Gói đo KEVILO trong 24 giờ trên EC2 riêng](systemd/WEB24.md)
+chỉ theo dõi TCP 443 và HTTPS `/api/health`, tắt banner và thông báo, có
+báo cáo lịch chạy và khoảng trống sau reboot. Không dùng xếp hạng A/A+ để
+kết luận bảo mật website. Hướng dẫn bên dưới dành cho scanner tổng quát.
+
 Chương trình phân tích bề mặt tấn công bên ngoài (Attack Surface Management) và giám sát điểm yếu bảo mật theo chuẩn **OWASP Top 10 - A05: Security Misconfiguration**:
 - **Quét TCP bằng Nmap:** Đo danh sách cổng của một địa chỉ IPv4 bằng TCP Connect. Tên miền được phân giải trước khi quét.
 - **Thu thập Banner giao thức (Deep Banner Grabbing):** Thăm dò chi tiết phiên bản HTTP (`Server`, `X-Powered-By`), SSH handshake, PostgreSQL SSLRequest, MySQL packet, Redis PING.
