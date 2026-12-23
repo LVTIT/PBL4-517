@@ -79,10 +79,13 @@ def run(directory, info, now, boot_id):
     state = directory / "baseline.json"
     audit = directory / "baseline.json.audit.log"
     os.environ["PBL517_REPORTS_DIR"] = str(directory / "reports")
+    # This study is authorized for exactly one target; keep the shared scanner
+    # allowlist fail-closed for every other target.
+    os.environ["SCANNER_ALLOWED_TARGETS"] = HOST
     before = time.monotonic()
     code = scan.main([HOST, "--ports", "443", "--state-file", str(state),
                       "--no-banner", "--no-alert"])
-    record.update(scanner_exit=code, scanner_ms=round((time.monotonic() - before) * 1000))
+    record.update(scanner_exit=code, scanner_ms=round((time.monotonic() - before) * 1000))  # noqa: E501
     # Only this service writes this private baseline. Never reuse an old row on failure.
     if code in (0, 1):
         row = json.loads(audit.read_text(encoding="utf-8").splitlines()[-1])

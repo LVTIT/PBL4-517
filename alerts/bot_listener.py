@@ -16,9 +16,11 @@ import os
 import re
 import subprocess
 import sys
+import threading
 import time
 import urllib.error
 import urllib.request
+from collections import deque
 from pathlib import Path
 
 # Đảm bảo UTF-8 trên Windows console
@@ -35,7 +37,12 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from alerts.notifier import get_credentials, send_telegram_alert, send_telegram_document
-from scanner.config import setting, state_file, reports_dir
+from scanner.config import (allowed_targets, positive_setting, redact, reports_dir, setting,
+                            state_file)
+
+_SCAN_GATE = threading.Lock()
+_RATE_LOCK = threading.Lock()
+_SCAN_TIMESTAMPS: dict[tuple[str, str], deque] = {}
 
 
 def _setting(name: str, default: str = "") -> str:
@@ -53,15 +60,35 @@ def _authorized_sender(chat_id: str, user_id: str | int | None) -> bool:
 def _scan_target(target: str) -> str:
     # Only explicit IPv4 literals: no arbitrary hostnames or DNS rebinding.
     address = str(ipaddress.IPv4Address(target))
-    allowed = {str(ipaddress.IPv4Address(value.strip()))
-               for value in _setting("SCANNER_ALLOWED_TARGETS", "127.0.0.1").split(",") if value.strip()}
-    if address not in allowed:
+    if address not in allowed_targets():
         raise ValueError("Target is outside SCANNER_ALLOWED_TARGETS.")
     return address
 
 
 def _state_file() -> Path:
     return state_file()
+
+
+def _reset_scan_state() -> None:
+    """Clear in-memory rate-limit state between isolated test cases."""
+    with _RATE_LOCK:
+        _SCAN_TIMESTAMPS.clear()
+
+
+def _allow_scan_rate(chat_id: str, user_id: str | int | None) -> tuple[bool, int]:
+    limit = positive_setting("CHATOPS_SCAN_LIMIT", 3)
+    window = positive_setting("CHATOPS_SCAN_WINDOW_SECONDS", 60)
+    now = time.monotonic()
+    key = (str(chat_id), str(user_id))
+    with _RATE_LOCK:
+        timestamps = _SCAN_TIMESTAMPS.setdefault(key, deque())
+        while timestamps and now - timestamps[0] >= window:
+            timestamps.popleft()
+        if len(timestamps) >= limit:
+            retry = max(1, int(window - (now - timestamps[0])) + 1)
+            return False, retry
+        timestamps.append(now)
+        return True, 0
 
 
 def register_bot_commands(bot_token: str, chat_id: str | None = None) -> None:
@@ -93,7 +120,7 @@ def register_bot_commands(bot_token: str, chat_id: str | None = None) -> None:
             with urllib.request.urlopen(req, timeout=10) as resp:
                 pass
         except Exception as exc:
-            print(f"[-] Không thể đăng ký lệnh với scope {scope}: {exc}", file=sys.stderr)
+            print(f"[-] Không thể đăng ký lệnh với scope {scope}: {redact(str(exc), bot_token)}", file=sys.stderr)
 
     # Đăng ký nút Menu mở danh sách lệnh
     try:
@@ -106,7 +133,7 @@ def register_bot_commands(bot_token: str, chat_id: str | None = None) -> None:
         with urllib.request.urlopen(req_menu, timeout=10) as resp:
             pass
     except Exception as exc:
-        print(f"[-] Không thể thiết lập ChatMenuButton: {exc}", file=sys.stderr)
+        print(f"[-] Không thể thiết lập ChatMenuButton: {redact(str(exc), bot_token)}", file=sys.stderr)
 
 
 def answer_callback_query(bot_token: str, query_id: str, text: str = "") -> None:
@@ -171,28 +198,35 @@ def _short(value: object, limit: int = 80) -> str:
 
 def _format_status(state_data: dict) -> str:
     from alerts.notifier import format_port_label
-    from scanner.risk_matrix import calculate_system_posture
 
     lines = ["*Baseline hiện tại*"]
     hosts = list(state_data.items())
     for index, (host, info) in enumerate(hosts[:8]):
         if index:
             lines.append("")
-        ports = info.get("baseline_open_ports", [])
         uncertain = info.get("uncertain_ports", [])
         pending = info.get("pending_alerts", [])
         last_time = info.get("last_scan_at", "chưa có")
-        posture = calculate_system_posture(ports)
+        port_states = info.get("port_states", {})
+        ports = sorted(int(p) for p, item in port_states.items()
+                       if item.get("last_observed_state") == "open" and int(p) not in uncertain)
+        stale = sorted((int(port) for port, item in port_states.items() if item.get("stale")))
+        missing = sorted((int(port) for port, item in port_states.items()
+                           if item.get("last_observed_state") == "not_measured"))
         lines.append(f"\n*Mục tiêu:* `{_short(host)}`")
         lines.append(f"Quét lần cuối: `{_short(last_time, 40)}`")
-        lines.append(f"Đánh giá: {posture['grade']} · {posture['status'].capitalize()}")
+        lines.append("Đánh giá: chỉ mô tả thay đổi so với baseline, không xếp hạng an toàn")
         if ports:
-            lines.append("Cổng đang mở trong baseline:")
+            lines.append("Cổng đang mở (đã xác nhận):")
             lines.extend(f"  • {format_port_label(p)}" for p in ports)
         else:
-            lines.append("Cổng đang mở trong baseline: Không có")
+            lines.append("Cổng đang mở (đã xác nhận): Không có")
         if uncertain:
             lines.append(f"Timeout/filtered lần quét gần nhất: `{', '.join(str(p) for p in uncertain)}`")
+        if stale:
+            lines.append(f"Cổng cần xác nhận lại (xác nhận đã cũ): `{', '.join(str(p) for p in stale)}`")
+        if missing:
+            lines.append(f"Không đo lần này: `{', '.join(str(p) for p in missing)}`")
         if pending:
             lines.append(f"Cảnh báo chờ gửi: {len(pending)}")
     if len(hosts) > 8:
@@ -245,7 +279,8 @@ def _send_report(bot_token: str, chat_id: str) -> None:
         )
 
 
-def handle_command(bot_token: str, chat_id: str, command_text: str, *, user_id: str | int | None = None) -> None:
+def handle_command(bot_token: str, chat_id: str, command_text: str, *,
+                   user_id: str | int | None = None, background=False) -> None:
     """Xử lý các câu lệnh nhận được từ người dùng trên Telegram."""
     if not _authorized_sender(chat_id, user_id):
         return
@@ -293,160 +328,190 @@ def handle_command(bot_token: str, chat_id: str, command_text: str, *, user_id: 
             send_telegram_alert(
                 bot_token,
                 chat_id,
-                f"Không đọc được trạng thái: `{_short(exc)}`\n"
+                f"Không đọc được trạng thái: `{_short(redact(str(exc), bot_token))}`\n"
                 "Kiểm tra quyền đọc file state và chạy lại `/status`.",
                 buttons=_keyboard(),
             )
 
     elif cmd == "/scan":
-        target = _setting("SCANNER_TARGET", "127.0.0.1")
-        ports_arg = None
-
-        if len(args) == 1:
-            first = args[0].strip()
-            # Nếu người dùng truyền số hoặc chuỗi port (VD: 8080 hoặc 80,443)
-            if all(c.isdigit() or c in ",-" for c in first):
-                ports_arg = first
-            else:
-                target = first
-        elif len(args) >= 2:
-            target = args[0].strip()
-            ports_arg = args[1].strip()
-
-        try:
-            from scanner.scan import parse_ports
-            target = _scan_target(target)
-            if len(args) > 2:
-                raise ValueError("Use /scan [IPv4] [ports].")
-            if ports_arg:
-                requested_ports = parse_ports(ports_arg)
-                if len(requested_ports) > 32:
-                    raise ValueError("ChatOps scans are limited to 32 ports.")
-                ports_arg = ",".join(map(str, requested_ports))
-        except ValueError:
+        if not _SCAN_GATE.acquire(blocking=False):
             send_telegram_alert(
                 bot_token,
                 chat_id,
-                "*Mục tiêu hoặc cổng không hợp lệ.*\n"
-                "• Chỉ nhận IPv4 nằm trong `SCANNER_ALLOWED_TARGETS`.\n"
-                "• Tối đa 32 cổng/lần, ví dụ `/scan 80,443,8080`.\n"
-                "• Không nhận hostname, CIDR hoặc tham số thừa.",
+                "*Đang có lượt quét khác.* Vui lòng đợi hoàn tất rồi thử lại.",
                 buttons=_keyboard(),
             )
             return
+        def run_scan():
+            try:
+                _handle_scan_command(bot_token, chat_id, args)
+            finally:
+                _SCAN_GATE.release()
 
-        ports_desc = f"cổng `{ports_arg}`" if ports_arg else "6 cổng mặc định"
+        handed_off = False
+        try:
+            allowed, retry = _allow_scan_rate(chat_id, user_id)
+            if not allowed:
+                send_telegram_alert(
+                    bot_token,
+                    chat_id,
+                    f"*Thao tác quá nhanh.* Vui lòng thử lại sau khoảng {retry} giây.",
+                    buttons=_keyboard(),
+                )
+                return
+            if background:
+                threading.Thread(target=run_scan, name="chatops-scan").start()
+                handed_off = True
+            else:
+                _handle_scan_command(bot_token, chat_id, args)
+        finally:
+            if not handed_off:
+                _SCAN_GATE.release()
+
+
+def _handle_scan_command(bot_token: str, chat_id: str, args: list[str]) -> None:
+    target = _setting("SCANNER_TARGET", "127.0.0.1")
+    ports_arg = None
+
+    if len(args) == 1:
+        first = args[0].strip()
+        if all(c.isdigit() or c in ",-" for c in first):
+            ports_arg = first
+        else:
+            target = first
+    elif len(args) >= 2:
+        target = args[0].strip()
+        ports_arg = args[1].strip()
+
+    try:
+        from scanner.scan import parse_ports
+        target = _scan_target(target)
+        if len(args) > 2:
+            raise ValueError("Use /scan [IPv4] [ports].")
+        if ports_arg:
+            requested_ports = parse_ports(ports_arg)
+            if len(requested_ports) > 32:
+                raise ValueError("ChatOps scans are limited to 32 ports.")
+            ports_arg = ",".join(map(str, requested_ports))
+    except ValueError:
         send_telegram_alert(
             bot_token,
             chat_id,
-            f"Đang quét `{target}` ({ports_desc})…",
+            "*Mục tiêu hoặc cổng không hợp lệ.*\n"
+            "• Chỉ nhận IPv4 nằm trong `SCANNER_ALLOWED_TARGETS`.\n"
+            "• Tối đa 32 cổng/lần, ví dụ `/scan 80,443,8080`.\n"
+            "• Không nhận hostname, CIDR hoặc tham số thừa.",
+            buttons=_keyboard(),
         )
+        return
 
-        # Chạy scanner/scan.py dưới dạng subprocess
-        cmd_run = [sys.executable, str(ROOT_DIR / "scanner" / "scan.py"), target,
-                   "--state-file", str(_state_file()), "--no-banner"]
-        if ports_arg:
-            cmd_run.extend(["--ports", ports_arg])
+    ports_desc = f"cổng `{ports_arg}`" if ports_arg else "6 cổng mặc định"
+    send_telegram_alert(
+        bot_token,
+        chat_id,
+        f"Đang quét `{target}` ({ports_desc})…",
+    )
 
-        try:
-            proc = subprocess.run(
-                cmd_run,
-                cwd=str(ROOT_DIR),
-                capture_output=True,
-                text=True,
-                encoding="utf-8",
-                errors="replace",
-                timeout=60,
-            )
-            print(f"[+] Hoàn tất lệnh /scan {target} {ports_arg or ''} (Exit code: {proc.returncode})")
+    cmd_run = [sys.executable, str(ROOT_DIR / "scanner" / "scan.py"), target,
+               "--state-file", str(_state_file()), "--no-banner"]
+    if ports_arg:
+        cmd_run.extend(["--ports", ports_arg])
 
-            if proc.returncode in (0, 1):
-                duration_str = "N/A"
-                posture_str = "Chưa có dữ liệu đánh giá"
-                open_ports_str = "Không có"
-                uncertain_str = "Không có"
-                pending_str = "0"
+    try:
+        proc = subprocess.run(
+            cmd_run,
+            cwd=str(ROOT_DIR),
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=60,
+        )
+        print(f"[+] Hoàn tất lệnh /scan {target} {ports_arg or ''} (Exit code: {proc.returncode})")
 
-                for line in proc.stdout.splitlines():
-                    if "Thời gian quét" in line:
-                        parts_dur = line.split("|")
-                        duration_str = parts_dur[0].replace("Thời gian quét :", "").strip()
-                        if len(parts_dur) > 1:
-                            match = re.search(r"Cổng đang mở\s*\(\d+\):\s*(.*)", parts_dur[1])
-                            if match:
-                                open_ports_str = match.group(1).strip(" []") or "Không có"
-                    elif "Đánh giá rủi ro" in line:
-                        posture_str = line.replace("Đánh giá rủi ro :", "").strip()
-                        match = re.search(r"Xếp hạng (\[[^]]+\]) - (.*?) \(Max Risk score:", posture_str)
+        if proc.returncode in (0, 1):
+            duration_str = "N/A"
+            change_str = "Không xác định từ output"
+            open_ports_str = "Không có"
+            uncertain_str = "Không có"
+            pending_str = "0"
+
+            for line in proc.stdout.splitlines():
+                if "Thời gian quét" in line:
+                    parts_dur = line.split("|")
+                    duration_str = parts_dur[0].replace("Thời gian quét :", "").strip()
+                    if len(parts_dur) > 1:
+                        match = re.search(r"Cổng đang mở\s*\(\d+\):\s*(.*)", parts_dur[1])
                         if match:
-                            posture_str = f"{match.group(1).strip('[]')} · {match.group(2).capitalize()}"
-                    elif line.startswith("[EVENT:"):
-                        try:
-                            tail = line.split("uncertain=", 1)[1]
-                            uncertain_str = tail.split(";", 1)[0].strip(" []") or "Không có"
-                            pending_str = tail.split("pending_alerts=", 1)[1].strip()
-                        except (IndexError, ValueError):
-                            pass
+                            open_ports_str = match.group(1).strip(" []") or "Không có"
+                elif "Thay đổi so với baseline" in line:
+                    change_str = line.split(":", 1)[1].strip()
+                elif line.startswith("[EVENT:"):
+                    try:
+                        tail = line.split("uncertain=", 1)[1]
+                        uncertain_str = tail.split(";", 1)[0].strip(" []") or "Không có"
+                        pending_str = tail.split("pending_alerts=", 1)[1].strip()
+                    except (IndexError, ValueError):
+                        pass
 
-                is_no_change = "EVENT: NO_CHANGE" in proc.stdout
-                is_initial = "EVENT: INITIAL_SCAN" in proc.stdout
-                # Exit 1 can also mean pending alert delivery, not uncertain ports.
-                is_uncertain = uncertain_str != "Không có" or "EVENT: SCAN_UNCERTAIN" in proc.stdout
+            is_no_change = "EVENT: NO_CHANGE" in proc.stdout
+            is_initial = "EVENT: INITIAL_SCAN" in proc.stdout
+            is_uncertain = uncertain_str != "Không có" or "EVENT: SCAN_UNCERTAIN" in proc.stdout
 
-                summary_lines = [
-                    "*Quét xong*" if not is_uncertain else "*Quét xong, kết quả chưa đầy đủ*",
-                    f"Mục tiêu: `{target}`" + (f" (cổng `{ports_arg}`)" if ports_arg else ""),
-                    f"Thời gian: {duration_str}",
-                    f"Đánh giá: {posture_str}",
-                    f"Cổng đang mở: `{open_ports_str}`",
-                ]
-                if uncertain_str != "Không có":
-                    summary_lines.append(f"Timeout/filtered: `{uncertain_str}`")
-                if pending_str != "0":
-                    summary_lines.append(f"Cảnh báo chờ gửi: {pending_str}")
+            summary_lines = [
+                "*Quét xong*" if not is_uncertain else "*Quét xong, kết quả chưa đầy đủ*",
+                f"Mục tiêu: `{target}`" + (f" (cổng `{ports_arg}`)" if ports_arg else ""),
+                f"Thời gian: {duration_str}",
+                f"Thay đổi so với baseline: {change_str}",
+                f"Cổng đang mở: `{open_ports_str}`",
+            ]
+            if uncertain_str != "Không có":
+                summary_lines.append(f"Timeout/filtered: `{uncertain_str}`")
+            if pending_str != "0":
+                summary_lines.append(f"Cảnh báo chờ gửi: {pending_str}")
 
-                if is_uncertain:
-                    summary_lines.append(
-                        "\nCó cổng timeout/filtered, chưa thể coi là đã đóng. Xem báo cáo để biết chi tiết."
-                    )
-                elif is_no_change:
-                    summary_lines.append("\nKhông có thay đổi cổng đã xác nhận; không phải kết luận hết lỗ hổng.")
-                elif is_initial:
-                    summary_lines.append("\nĐã lưu baseline làm mốc so sánh.")
-                else:
-                    summary_lines.append("\nCó thay đổi cổng. Xem cảnh báo chi tiết; tin chưa gửi được sẽ được giữ để thử lại.")
-
-                summary_lines.append("Bấm Báo cáo hoặc dùng `/report` để nhận file.")
-                send_telegram_alert(
-                    bot_token,
-                    chat_id,
-                    "\n".join(summary_lines),
-                    buttons=_keyboard(),
+            if is_uncertain:
+                summary_lines.append(
+                    "\nCó cổng timeout/filtered, chưa thể coi là đã đóng. Xem báo cáo để biết chi tiết."
                 )
+            elif is_no_change:
+                summary_lines.append("\nKhông có thay đổi cổng đã xác nhận; không phải kết luận hết lỗ hổng.")
+            elif is_initial:
+                summary_lines.append("\nĐã lưu baseline làm mốc so sánh.")
             else:
-                output_lines = (proc.stderr or proc.stdout).splitlines()
-                errors = [line for line in output_lines if line.strip().startswith("[-]")]
-                err_text = errors[-1].removeprefix("[-]").strip() if errors else f"Mã lỗi: {proc.returncode}"
-                send_telegram_alert(
-                    bot_token,
-                    chat_id,
-                    "*Không quét được mục tiêu*\n"
-                    f"`{_short(err_text, 300)}`\n\n"
-                    "Kiểm tra mạng, allowlist và quyền ghi báo cáo. "
-                    "Nếu có trang lỗi, dùng `/report` để xem chi tiết.",
-                    buttons=_keyboard(),
-                )
-        except Exception as exc:
+                summary_lines.append("\nCó thay đổi cổng. Xem cảnh báo chi tiết; tin chưa gửi được sẽ được giữ để thử lại.")
+
+            summary_lines.append("Bấm Báo cáo hoặc dùng `/report` để nhận file.")
             send_telegram_alert(
                 bot_token,
                 chat_id,
-                f"Không chạy được scanner: `{_short(exc, 300)}`\n"
-                "Kiểm tra Python, quyền thư mục `.local/` và chạy `/scan` lại.",
+                "\n".join(summary_lines),
                 buttons=_keyboard(),
             )
+        else:
+            output_lines = (proc.stderr or proc.stdout).splitlines()
+            errors = [line for line in output_lines if line.strip().startswith("[-]")]
+            err_text = errors[-1].removeprefix("[-]").strip() if errors else f"Mã lỗi: {proc.returncode}"
+            send_telegram_alert(
+                bot_token,
+                chat_id,
+                "*Không quét được mục tiêu*\n"
+                f"`{_short(redact(err_text, bot_token), 300)}`\n\n"
+                "Kiểm tra mạng, allowlist và quyền ghi báo cáo. "
+                "Nếu có trang lỗi, dùng `/report` để xem chi tiết.",
+                buttons=_keyboard(),
+            )
+    except Exception as exc:
+        send_telegram_alert(
+            bot_token,
+            chat_id,
+            f"Không chạy được scanner: `{_short(redact(str(exc), bot_token), 300)}`\n"
+            "Kiểm tra Python, quyền thư mục `.local/` và chạy `/scan` lại.",
+            buttons=_keyboard(),
+        )
 
 
-def handle_callback_query(bot_token: str, callback: dict) -> None:
+def handle_callback_query(bot_token: str, callback: dict, *, background=False) -> None:
     """Xử lý tương tác khi người dùng bấm vào các nút Inline Keyboard."""
     query_id = callback.get("id", "")
     data = callback.get("data", "")
@@ -464,12 +529,11 @@ def handle_callback_query(bot_token: str, callback: dict) -> None:
     else:
         answer_callback_query(bot_token, query_id)
 
-    if data in ("scan_local", "scan_default"):
-        handle_command(bot_token, chat_id, "/scan", user_id=user_id)
-    elif data == "scan_web":
-        handle_command(bot_token, chat_id, "/scan 80,443,8080", user_id=user_id)
-    elif data == "scan_db":
-        handle_command(bot_token, chat_id, "/scan 5432,3306,6379", user_id=user_id)
+    scans = {"scan_local": "/scan", "scan_default": "/scan",
+             "scan_web": "/scan 80,443,8080", "scan_db": "/scan 5432,3306,6379"}
+    if data in scans:
+        options = {"background": True} if background else {}
+        handle_command(bot_token, chat_id, scans[data], user_id=user_id, **options)
     elif data == "status":
         handle_command(bot_token, chat_id, "/status", user_id=user_id)
     elif data == "report":
@@ -497,7 +561,7 @@ def verify_bot_credentials(bot_token: str) -> str | None:
     except urllib.error.HTTPError as exc:
         return f"Telegram từ chối token (HTTP {exc.code})."
     except (urllib.error.URLError, TimeoutError, ValueError) as exc:
-        return f"Không kết nối được Telegram: {exc}"
+        return redact(f"Không kết nối được Telegram: {exc}", bot_token)
 
 
 def run_listener() -> int:
@@ -515,7 +579,7 @@ def run_listener() -> int:
 
     credential_error = verify_bot_credentials(tele_token)
     if credential_error:
-        print(f"[-] {credential_error}", file=sys.stderr)
+        print(f"[-] {redact(credential_error, tele_token)}", file=sys.stderr)
         return 2
 
     print("[*] Đang đồng bộ danh sách lệnh và nút Menu với Telegram API...")
@@ -552,8 +616,7 @@ def run_listener() -> int:
                 # 1. Xử lý Callback Query (khi bấm nút inline)
                 callback = update.get("callback_query")
                 if callback:
-                    print(f"[+] Nhận nút bấm tương tác: '{callback.get('data')}'")
-                    handle_callback_query(tele_token, callback)
+                    handle_callback_query(tele_token, callback, background=True)
                     continue
 
                 # 2. Xử lý tin nhắn văn bản thường (/scan, /status, v.v.)
@@ -567,7 +630,7 @@ def run_listener() -> int:
                 sender = msg.get("from", {})
 
                 if text.startswith("/") and not sender.get("is_bot") and _authorized_sender(chat_id, sender.get("id")):
-                    handle_command(tele_token, chat_id, text, user_id=sender.get("id"))
+                    handle_command(tele_token, chat_id, text, user_id=sender.get("id"), background=True)
 
         except urllib.error.HTTPError as exc:
             if exc.code == 409:
@@ -575,13 +638,14 @@ def run_listener() -> int:
                 return 2
             print(f"[-] Telegram HTTP {exc.code}; thử lại sau 3 giây.", file=sys.stderr)
             time.sleep(3)
-        except urllib.error.URLError:
+        except urllib.error.URLError as exc:
+            print(f"[-] Lỗi kết nối Telegram: {redact(str(exc), tele_token)}", file=sys.stderr)
             time.sleep(3)
         except KeyboardInterrupt:
             print("\n[*] Đã dừng Telegram Bot Listener.")
             break
         except Exception as exc:
-            print(f"[-] Lỗi polling: {exc}", file=sys.stderr)
+            print(f"[-] Lỗi polling: {redact(str(exc), tele_token)}", file=sys.stderr)
             time.sleep(3)
     return 0
 

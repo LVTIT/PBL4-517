@@ -51,7 +51,7 @@ KNOWN_SERVICES: dict[int, str] = {
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
-from scanner.config import load_env
+from scanner.config import load_env, redact
 
 
 def get_credentials() -> tuple[str | None, str | None, str | None]:
@@ -149,7 +149,7 @@ def send_discord_alert(
         with urllib.request.urlopen(req, timeout=10) as resp:
             return resp.status in (200, 204)
     except Exception as exc:
-        print(f"[-] Discord Webhook error: {exc}", file=sys.stderr)
+        print(f"[-] Discord Webhook error: {redact(str(exc), webhook_url)}", file=sys.stderr)
         return False
 
 
@@ -188,7 +188,7 @@ def send_telegram_alert(
             data = json.loads(resp.read().decode("utf-8"))
             return bool(data.get("ok"))
     except Exception as exc:
-        print(f"[-] Telegram Bot error: {exc}", file=sys.stderr)
+        print(f"[-] Telegram Bot error: {redact(str(exc), bot_token)}", file=sys.stderr)
         return False
 
 
@@ -244,7 +244,7 @@ def send_telegram_document(
             data = json.loads(resp.read().decode("utf-8"))
             return bool(data.get("ok"))
     except Exception as exc:
-        print(f"[-] Telegram document error: {exc}", file=sys.stderr)
+        print(f"[-] Telegram document error: {redact(str(exc), bot_token)}", file=sys.stderr)
         return False
 
 
@@ -255,6 +255,7 @@ def notify_scan_event(
     new_ports: list[int] | None = None,
     closed_ports: list[int] | None = None,
     uncertain_ports: list[int] | None = None,
+    stale_ports: list[int] | None = None,
     scan_duration: float | None = None,
     banners: dict[int, str | None] | None = None,
     channels: list[str] | None = None,
@@ -270,12 +271,17 @@ def notify_scan_event(
     open_list_str = ", ".join(format_port_label(p, b_map.get(p)) for p in open_ports) if open_ports else "Không quan sát thấy cổng mở"
     uncertain = list(uncertain_ports or [])
     uncertain_list_str = ", ".join(f"`{p}/tcp`" for p in uncertain) if uncertain else "Không có"
-    try:
-        from scanner.risk_matrix import calculate_system_posture
-        posture = calculate_system_posture(open_ports)
-        posture_line = f"{posture['grade']} · {posture['status'].capitalize()}"
-    except Exception:
-        posture_line = "Chưa có dữ liệu đánh giá"
+    stale = list(stale_ports or [])
+    stale_list_str = ", ".join(f"`{p}/tcp`" for p in stale) if stale else "Không có"
+    change_lines = {
+        "INITIAL_SCAN": "Đã lưu baseline; chưa có mốc so sánh trước đó",
+        "NEW_PORT_DETECTED": "Có cổng mở mới so với baseline",
+        "PORT_CLOSED": "Có cổng đã xác nhận đóng so với baseline",
+        "SCAN_UNCERTAIN": "Quan sát chưa đầy đủ (timeout/filtered)",
+        "SCAN_RECOVERED": "Đã xác nhận lại trạng thái cổng",
+        "PORT_CONFIRMATION_STALE": "Cổng đã lâu chưa xác nhận lại",
+    }
+    change_line = change_lines.get(event_type, "Không có thay đổi đã xác nhận")
 
     # 1. Chuẩn bị nội dung theo sự kiện
     if event_type == "INITIAL_SCAN":
@@ -289,7 +295,7 @@ def notify_scan_event(
             {"name": "Mục tiêu", "value": f"`{target_host}`", "inline": True},
             {"name": "Thời gian quét", "value": duration_str, "inline": True},
             {"name": "Thời điểm", "value": now_str, "inline": True},
-            {"name": "Đánh giá", "value": posture_line, "inline": False},
+            {"name": "Thay đổi so với baseline", "value": change_line, "inline": False},
             {"name": "Cổng đang mở", "value": open_list_str, "inline": False},
             {"name": "Cổng chưa xác định", "value": uncertain_list_str, "inline": False},
         ]
@@ -297,7 +303,7 @@ def notify_scan_event(
         text_telegram = (
             f"*Đã lưu baseline cho* `{target_host}`\n"
             f"Quét lúc {now_str}, mất {duration_str}.\n"
-            f"Đánh giá: {posture_line}\n\n"
+            f"Thay đổi so với baseline: {change_line}\n\n"
             f"Cổng đang mở:\n"
             + ("\n".join(f"  • {format_port_label(p, b_map.get(p))}" for p in open_ports) if open_ports else "  • Không có")
             + f"\nChưa xác định: {uncertain_list_str}\n\n"
@@ -314,7 +320,7 @@ def notify_scan_event(
         )
         fields_discord = [
             {"name": "Mục tiêu", "value": f"`{target_host}`", "inline": True},
-            {"name": "Đánh giá", "value": posture_line, "inline": False},
+            {"name": "Thay đổi so với baseline", "value": change_line, "inline": False},
             {"name": "Cổng mới mở", "value": f"**{new_list_str}**", "inline": False},
             {"name": "Cổng đang mở", "value": open_list_str, "inline": False},
             {"name": "Cổng chưa xác định", "value": uncertain_list_str, "inline": False},
@@ -324,7 +330,7 @@ def notify_scan_event(
 
         text_telegram = (
             f"*Cổng mới mở trên* `{target_host}`\n"
-            f"Lúc {now_str}. Đánh giá: {posture_line}\n\n"
+            f"Lúc {now_str}. Thay đổi so với baseline: {change_line}\n\n"
             f"Cổng mới:\n"
             + ("\n".join(f"  • {format_port_label(p, b_map.get(p))}" for p in (new_ports or [])) or "  • Không xác định")
             + f"\nĐang mở: {', '.join(str(p) for p in open_ports) if open_ports else 'Không có'}\n"
@@ -342,7 +348,7 @@ def notify_scan_event(
         )
         fields_discord = [
             {"name": "Mục tiêu", "value": f"`{target_host}`", "inline": True},
-            {"name": "Đánh giá", "value": posture_line, "inline": False},
+            {"name": "Thay đổi so với baseline", "value": change_line, "inline": False},
             {"name": "Cổng vừa đóng", "value": closed_list_str, "inline": False},
             {"name": "Cổng còn mở", "value": open_list_str, "inline": False},
             {"name": "Cổng chưa xác định", "value": uncertain_list_str, "inline": False},
@@ -351,11 +357,32 @@ def notify_scan_event(
 
         text_telegram = (
             f"*Đã đóng cổng trên* `{target_host}`\n"
-            f"Lúc {now_str}. Đánh giá: {posture_line}\n"
+            f"Lúc {now_str}. Thay đổi so với baseline: {change_line}\n"
             f"Cổng vừa đóng: {closed_list_str}\n"
             f"Cổng còn mở: {open_list_str}\n"
             f"Chưa xác định: {uncertain_list_str}\n\n"
             "Chỉ xác nhận các cổng trên đã đóng. Không suy ra các dịch vụ còn lại đã an toàn."
+        )
+    elif event_type == "PORT_CONFIRMATION_STALE":
+        title_discord = f"Xác nhận cổng đã cũ · {target_host}"
+        color_discord = 0xF39C12
+        desc_discord = (
+            "Cổng từng xác nhận mở nhưng nhiều lượt gần đây chỉ thấy timeout/filtered. "
+            "Không kết luận cổng đang mở hoặc đã đóng; cần đo lại và đối chiếu cấu hình."
+        )
+        fields_discord = [
+            {"name": "Mục tiêu", "value": f"`{target_host}`", "inline": True},
+            {"name": "Thay đổi so với baseline", "value": change_line, "inline": False},
+            {"name": "Cổng cần xác nhận lại", "value": stale_list_str, "inline": False},
+            {"name": "Cổng chưa xác định", "value": uncertain_list_str, "inline": False},
+            {"name": "Thời điểm", "value": now_str, "inline": True},
+        ]
+        text_telegram = (
+            f"*Xác nhận cổng đã cũ* · `{target_host}`\n"
+            f"Lúc {now_str}. Thay đổi so với baseline: {change_line}\n"
+            f"Cổng cần xác nhận lại: {stale_list_str}\n"
+            f"Chưa xác định: {uncertain_list_str}\n\n"
+            f"{desc_discord}"
         )
     elif event_type in ("SCAN_UNCERTAIN", "SCAN_RECOVERED"):
         title_text = "Kết quả quét chưa đầy đủ" if event_type == "SCAN_UNCERTAIN" else "Giám sát đã phục hồi"
@@ -369,13 +396,13 @@ def notify_scan_event(
         )
         fields_discord = [
             {"name": "Mục tiêu", "value": f"`{target_host}`", "inline": True},
-            {"name": "Đánh giá", "value": posture_line, "inline": False},
+            {"name": "Thay đổi so với baseline", "value": change_line, "inline": False},
             {"name": "Cổng chưa xác định", "value": uncertain_list_str, "inline": False},
             {"name": "Thời điểm", "value": now_str, "inline": True},
         ]
         text_telegram = (
             f"*{title_text}* · `{target_host}`\n"
-            f"Lúc {now_str}. Đánh giá: {posture_line}\n"
+            f"Lúc {now_str}. Thay đổi so với baseline: {change_line}\n"
             f"Chưa xác định: {uncertain_list_str}\n\n"
             f"{desc_discord}"
         )

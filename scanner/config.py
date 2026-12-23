@@ -4,9 +4,33 @@ Relative configured paths always resolve from the repository, never the caller's
 working directory. Reading settings does not export credentials into os.environ.
 """
 import os
+import ipaddress
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
+
+
+def allowed_targets() -> set[str]:
+    return {str(ipaddress.IPv4Address(v.strip()))
+            for v in setting("SCANNER_ALLOWED_TARGETS", "127.0.0.1").split(",") if v.strip()}
+
+
+def positive_setting(name: str, default: int) -> int:
+    value = int(setting(name, str(default)))
+    if value < 1:
+        raise ValueError(f"{name} must be positive")
+    return value
+
+
+def redact(text: str, *secrets: str) -> str:
+    values = [value for value in secrets if value]
+    for name in ("TELEGRAM_BOT_TOKEN", "DISCORD_WEBHOOK_URL"):
+        secret = setting(name)
+        if secret:
+            values.append(secret)
+    for secret in values:
+        text = text.replace(secret, "[redacted]")
+    return text
 
 
 def load_env() -> dict[str, str]:

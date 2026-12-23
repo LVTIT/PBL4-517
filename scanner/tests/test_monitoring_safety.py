@@ -12,7 +12,7 @@ from scanner.scan import evaluate_diff_and_notify, main
 from scanner.state_store import load_state, save_state, write_audit
 from alerts import bot_listener
 from alerts.notifier import notify_scan_event
-from scanner.risk_matrix import calculate_system_posture
+from scanner.risk_matrix import assess_port
 
 
 class FailedAuditStream(io.StringIO):
@@ -25,6 +25,8 @@ class MonitoringSafetyTests(unittest.TestCase):
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
         self.state = Path(temporary.name) / 'monitor.state.json'
+        bot_listener._reset_scan_state()
+        self.addCleanup(bot_listener._reset_scan_state)
 
     def observe(self, ports, no_alert=True):
         return evaluate_diff_and_notify('127.0.0.1', {p: 'open' for p in ports}, 0.1, self.state, {},
@@ -135,32 +137,38 @@ class MonitoringSafetyTests(unittest.TestCase):
         self.state.write_text(json.dumps({'127.0.0.1': {'baseline_open_ports': [80]}}), encoding='utf-8')
         self.assertEqual(self.observe([80]), 'NO_CHANGE')
 
-    def test_watch_recovers_after_dns_failure_and_audits_both_runs(self):
-        with patch('scanner.scan.socket.gethostbyname', side_effect=[socket.gaierror('simulated'), '127.0.0.1']), \
+    def test_watch_recovers_after_dns_failure_and_audits_intent_to_commit(self):
+        resolved = [(socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', 0))]
+        with patch('scanner.scan.socket.getaddrinfo',
+                   side_effect=[socket.gaierror('simulated'), resolved]), \
              patch('scanner.scan.scan_tcp_ports', return_value={80: 'open'}), \
              patch('scanner.scan.generate_html_report', return_value=self.state.parent / 'latest.html'), \
              patch('scanner.scan.time.sleep', side_effect=[None, KeyboardInterrupt]):
             status = main(['owned-test.invalid', '--ports', '80', '--state-file', str(self.state),
                            '--no-alert', '--no-banner', '--watch', '1'])
         self.assertEqual(status, 0)
-        self.assertEqual(load_state(self.state)['owned-test.invalid']['baseline_open_ports'], [80])
+        self.assertEqual(load_state(self.state)['owned-test.invalid@127.0.0.1']['baseline_open_ports'], [80])
         rows = [json.loads(line) for line in Path(str(self.state) + '.audit.log').read_text().splitlines()]
-        self.assertEqual([row['event'] for row in rows], ['DNS_FAILED', 'INITIAL_SCAN'])
-        self.assertEqual([row['exit_status'] for row in rows], [2, 0])
+        self.assertEqual([row['phase'] for row in rows], ['failed', 'intent', 'committed'])
+        self.assertEqual([row['event'] for row in rows], ['DNS_FAILED', 'SCAN_PENDING', 'INITIAL_SCAN'])
+        self.assertEqual([row['exit_status'] for row in (rows[0], rows[2])], [2, 0])
+        self.assertEqual(rows[1]['scan_id'], rows[2]['scan_id'])
 
     def test_scan_returns_failure_when_audit_disk_write_fails(self):
-        with patch('scanner.scan.socket.gethostbyname', return_value='127.0.0.1'), \
+        with patch('scanner.scan.socket.getaddrinfo', return_value=[
+                 (socket.AF_INET, socket.SOCK_STREAM, 6, '', ('127.0.0.1', 0))]), \
              patch('scanner.scan.scan_tcp_ports', return_value={80: 'closed'}), \
              patch('scanner.scan.generate_html_report', return_value=self.state.parent / 'latest.html'), \
              patch('scanner.state_store.RotatingFileHandler._open', side_effect=FailedAuditStream):
             self.assertEqual(main(['127.0.0.1', '--ports', '80', '--state-file', str(self.state),
                                    '--no-alert', '--no-banner']), 2)
 
-    def test_unknown_port_is_not_reported_as_only_public_web_ports(self):
-        posture = calculate_system_posture([80, 23456])
-        self.assertEqual(posture['highest_severity'], 'LOW')
-        self.assertNotIn('80/443', posture['summary'])
-        self.assertNotIn('AN TOÀN', calculate_system_posture([])['status'])
+    def test_unknown_port_is_lookup_only_without_grade_or_score(self):
+        profile = assess_port(23456)
+        self.assertEqual(profile.severity, 'LOW')
+        self.assertFalse(hasattr(profile, 'cvss_score'))
+        self.assertNotIn('AN TOÀN', profile.severity)
+        self.assertIn('ss -tlpn', profile.recommendation)
 
     @patch('alerts.notifier.get_credentials', return_value=(None, 'unused-token', 'unused-chat'))
     @patch('alerts.notifier.send_telegram_alert', return_value=True)

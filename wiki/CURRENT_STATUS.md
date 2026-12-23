@@ -1,5 +1,34 @@
 # Current Project Status
 
+**23/12/2026 · Sau rà soát #85, PR #91.** `f5d9aa4` sửa trạng thái Telegram,
+phục hồi khi đo tập con, chuẩn hóa tên, lỗi báo cáo và audit muộn, reset có tin
+chờ và từ chối quét đồng thời trong vòng polling. Windows 106 đạt + 1 bỏ qua;
+[Linux 107/107](https://github.com/LVTIT/PBL4-517/actions/runs/51152179026/job/157975319897).
+[Word và bảng kiểm chứng mới](../evidence/MON-01/issue-85/README.md).
+Xem [PR #91](https://github.com/LVTIT/PBL4-517/pull/91) để kiểm tra CI của bản
+bàn giao và review. Gói EC2 #86 dùng phiên bản riêng.
+
+**23/12/2026 — Mốc trước rà soát (Refs #85, Related to #83, #86, #87).**
+Nhánh `feature/85-scanner-reliability`, commit mã nguồn
+[`a72b18d`](https://github.com/LVTIT/PBL4-517/commit/a72b18dfd26ad9c5244829ef1d47470a3ea6fe1f)
+trên `main` `7f18f0b`. Đã triển khai A2 (bỏ xếp hạng/điểm tổng hợp, giữ mức
+tra cứu theo cổng), A4 (tách quan sát/xác nhận theo cổng, `stale` ≥3 lượt hoặc
+≥24 giờ, `not_measured`), A5 (phân giải IPv4 tập trung, fail-closed DNS/đa bản
+ghi/ngoài allowlist/đổi danh tính, `--reset-baseline`), A6/B14 (state atomic +
+`.bak`, khóa single-writer, `--restore-backup`, audit intent/committed/failed,
+snapshot 10 bản kèm `snapshot_path`/`pruned_snapshots`), A7 (outbox
+at-least-once theo kênh, `event_id`, backoff, ghi rõ nguy cơ trùng), A8 (rate
+limit 3/60 giây mỗi `(chat,user)`, single-flight, chỉ IPv4 literal, che token).
+Cục bộ Windows 11, Python 3.13.7, Nmap 7.993: `compileall` đạt;
+`python -m unittest discover -s scanner/tests -v` chạy **100 ca: 99 đạt, 1 bỏ
+qua** (`test_systemd_units`, yêu cầu Linux). Bộ mới gồm 66 ca cũ + 6 ca Web24 +
+28 ca `test_issue85.py`; không dùng lại số 72/72 của mốc cũ. [Minh chứng và Word
+bàn giao #87](../evidence/MON-01/issue-85/README.md). CI Linux trên PR #91
+([run 51143042928](https://github.com/LVTIT/PBL4-517/actions/runs/51143042928))
+đạt 6/6; job scanner báo 100/100 trên Ubuntu 24.04.5, Python 3.12.16, Nmap 7.94.
+Review người khác chưa có nên chưa đủ điều kiện đóng #85. Gói đo 24 giờ `a9d7e716`
+của #86 được giữ nguyên, không gộp số liệu.
+
 **23/12/2026 · Vận hành 24 giờ (Refs #86, Related to #35, #83).**
 Đã bật [dịch vụ cảnh báo Telegram riêng](../scanner/systemd/WEB24.md#5-cảnh-báo-telegram-độc-lập)
 trên máy đo. Xác nhận nhận tin lúc 00:51 và một lượt timer không gửi lại
