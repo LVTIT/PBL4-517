@@ -1,5 +1,10 @@
 # Current Project Status
 
+**23/12/2026, 15:04 UTC+7 · Refs #86.** Đã đọc lại bản sao tạm ngoài Git
+và đối chiếu 177 tệp mốc với 177 dòng audit. [Thử Telegram trên Windows](../evidence/TEST-02/issue-86/B11.md)
+ghi nhận API xác nhận sau 1.701 ms kể từ khi gửi. Mẫu này dùng dữ liệu
+giả, không xác nhận độ trễ của một sự cố EC2.
+
 **23/12/2026, 14:55 UTC+7 · Refs #86, #42, #45.** [Biên bản và số liệu](../evidence/TEST-02/issue-86/README.md)
 đối chiếu 176/176 lượt đến hạn với journal, máy đo vẫn dùng a9d7e716.
 Relay Telegram riêng đã xử lý 176 lượt. Web dùng 601c237, đã tắt cờ demo

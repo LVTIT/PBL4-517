@@ -50,6 +50,13 @@ trên môi trường thử ghi trong [ma trận](../handoff.md).
 
 ## B12 và B11 — Kết quả tạm thời
 
+**15:04** — Bản sao lưu tạm lưu riêng tại máy phát triển, SHA-256
+`485c0b5e918da6ff4a54accef3b4cd26dd07741517bc2b2dd5ef93c7e3be4472`.
+Đọc lại trực tiếp từ tar.gz, xác nhận 177 tệp mốc hoàn tất liên tiếp
+và 177 dòng audit khớp detected_at, events, trạng thái cổng, mã thoát.
+Tất cả OPEN, health OK. Chưa có mốc bổ sung. Không commit bản sao gốc.
+[Thử riêng B11 với một tin Telegram](B11.md) lúc 15:00 trên Windows.
+
 **Cập nhật 14:55:22** — [176/176 lượt](snapshot-176.json), 176 dòng journal
 khớp, cả 176 TCP OPEN và HTTPS OK. Slot 174 (14:50) và 175 (14:55)
 đều có scanner_exit=0, health=ok, nằm hai phía của lần restart backend.
