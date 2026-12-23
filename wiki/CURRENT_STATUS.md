@@ -1,5 +1,13 @@
 # Current Project Status
 
+**23/12/2026, 14:55 UTC+7 · Refs #86, #42, #45.** [Biên bản và số liệu](../evidence/TEST-02/issue-86/README.md)
+đối chiếu 176/176 lượt đến hạn với journal, máy đo vẫn dùng a9d7e716.
+Relay Telegram riêng đã xử lý 176 lượt. Web dùng 601c237, đã tắt cờ demo
+quyền đơn hàng và kiểm tra lại backend theo phê duyệt lúc 14:53.
+Hai PR #90, #91 đã merge. Chưa đủ 24 giờ, chưa reboot máy đo, chưa đo
+độ trễ sự cố hay kiểm chứng hai kênh thực. [Việc nhóm và điều kiện còn mở](../evidence/TEST-02/handoff.md).
+Các bản ghi bên dưới phản ánh thời điểm ghi nhận riêng.
+
 **23/12/2026 · Sau rà soát #85, PR #91.** `f5d9aa4` sửa trạng thái Telegram,
 phục hồi khi đo tập con, chuẩn hóa tên, lỗi báo cáo và audit muộn, reset có tin
 chờ và từ chối quét đồng thời trong vòng polling. Windows 106 đạt + 1 bỏ qua;

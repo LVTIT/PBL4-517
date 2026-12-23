@@ -1,0 +1,122 @@
+{
+  "utc": "2026-12-23T07:50:42.593812+00:00",
+  "python": "3.12.10",
+  "os": "Windows",
+  "synthetic": true,
+  "observations": [
+    [
+      "service up",
+      "open",
+      "INITIAL_SCAN",
+      "INITIAL_SCAN",
+      "excluded"
+    ],
+    [
+      "stable up",
+      "open",
+      "NO_CHANGE",
+      "NO_CHANGE",
+      "tn"
+    ],
+    [
+      "service stopped",
+      "closed",
+      "PORT_CLOSED",
+      "PORT_CLOSED",
+      "tp"
+    ],
+    [
+      "stable down",
+      "closed",
+      "NO_CHANGE",
+      "NO_CHANGE",
+      "tn"
+    ],
+    [
+      "service started",
+      "open",
+      "NEW_PORT_DETECTED",
+      "NEW_PORT_DETECTED",
+      "tp"
+    ],
+    [
+      "silent drop",
+      "filtered",
+      "SCAN_UNCERTAIN",
+      "SCAN_UNCERTAIN",
+      "excluded"
+    ],
+    [
+      "network outage",
+      "filtered",
+      "NO_CHANGE",
+      "NO_CHANGE",
+      "excluded"
+    ],
+    [
+      "network restored",
+      "open",
+      "SCAN_RECOVERED",
+      "SCAN_RECOVERED",
+      "tn"
+    ],
+    [
+      "explicit refusal",
+      "closed",
+      "PORT_CLOSED",
+      "PORT_CLOSED",
+      "tp"
+    ],
+    [
+      "service restored",
+      "open",
+      "NEW_PORT_DETECTED",
+      "NEW_PORT_DETECTED",
+      "tp"
+    ]
+  ],
+  "confusion": {
+    "tp": 4,
+    "fp": 0,
+    "fn": 0,
+    "tn": 3,
+    "excluded": 3
+  },
+  "local_messages": [
+    "KEVILO · Đã bật cảnh báo tự động",
+    "KEVILO · Cảnh báo",
+    "KEVILO · Cảnh báo",
+    "KEVILO · Đã phục hồi"
+  ],
+  "changed_study_rejected": true,
+  "history_only": [
+    {
+      "input": 2,
+      "output": 2,
+      "wall_us": 1.782,
+      "cpu_us": 1.771,
+      "peak_python_bytes": 533
+    },
+    {
+      "input": 10,
+      "output": 10,
+      "wall_us": 6.72,
+      "cpu_us": 6.771,
+      "peak_python_bytes": 2263
+    },
+    {
+      "input": 100,
+      "output": 100,
+      "wall_us": 62.546,
+      "cpu_us": 62.5,
+      "peak_python_bytes": 21541
+    },
+    {
+      "input": 1000,
+      "output": 1000,
+      "wall_us": 623.659,
+      "cpu_us": 625.0,
+      "peak_python_bytes": 216679
+    }
+  ]
+}
