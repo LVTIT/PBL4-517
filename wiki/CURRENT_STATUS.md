@@ -1,5 +1,9 @@
 # Current Project Status
 
+**23/12/2026, 15:30 UTC+7 · Refs #86.** [Kiểm tra reboot riêng máy đo](../evidence/TEST-02/issue-86/reboot.md)
+đạt. Cả hai timer tự khởi động. Lượt 183 tự chạy, không lỡ mốc hoặc khởi
+tạo lại baseline. Đã đối chiếu journal và hai bản sao, chưa đủ 24 giờ.
+
 **23/12/2026, 15:15 UTC+7 · Refs #86, #44, #45.** [180/180 mốc](../evidence/TEST-02/issue-86/snapshot-180.json)
 khớp journal, không có lỗi đo. Chưa đủ 24 giờ.
 [Lab cô lập](../evidence/TEST-02/issue-86/lab.md) đã đối chiếu 33 lượt,

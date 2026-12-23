@@ -10,7 +10,7 @@ Không chuyển kết quả local sang AWS hay ghi nhận thay người trình b
 | #17 | [Mục lục triển khai và ảnh](../W02/README.md) | Ảnh lịch sử khác đợt tháng 12, cần người duyệt |
 | #33 | [Kiểm kê mạng](../AWS-04/README.md) và [đối chiếu hiện tại](issue-86/README.md) | Chưa có cặp đối chứng SSH hợp lệ từ hai nguồn cho web |
 | #34 | [Thiết kế ALB](../../docs/aws/alb-design.md), [kiến trúc](../../wiki/ARCHITECTURE.md) | Cả nhóm trình bày, chưa tạo ALB tính phí |
-| #86 | [AWS, log, máy đo](issue-86/README.md), [thử nghiệm có nhãn và hiệu năng](issue-86/lab.md), [B16](issue-86/web-release.md) | Đủ thời gian, B11 thực địa, reboot, xác nhận phần sau ghép |
+| #86 | [AWS, log, máy đo](issue-86/README.md), [thử nghiệm có nhãn và hiệu năng](issue-86/lab.md), [B16](issue-86/web-release.md), [reboot](issue-86/reboot.md) | Đủ thời gian, B11 thực địa, xác nhận phần sau ghép |
 | #36 | [Máy đo và Telegram](../MON-01/web24/README.md) | Chưa có cặp thay đổi và phục hồi xác nhận trên cả Telegram và Discord |
 | #41 | [SG và listener cuối cửa sổ kiểm tra](issue-86/README.md) | Không có đợt lab A05 được nghiệm thu. Thư mục OWASP-05 hiện chứa A09, không dùng thay A05 |
 | #42 | [Nhật ký đã lọc](../LINUX-03/README.md) | SSH hợp lệ trên máy đo, còn thiếu SSH của web |
@@ -37,7 +37,7 @@ Các hàng tháng 12 dùng [hồ sơ theo từng SHA](issue-86/README.md).
 | A05, mạng | Ảnh cũ và SG hiện tại không phải cặp trước và sau thay đổi | SG không cho vào 3000/5432/8080, hai listener nội bộ chỉ trên loopback | [Lab loopback](issue-86/lab.md) đối chiếu dịch vụ và chính sách. Chưa có cặp kiểm tra SG thật trước và sau |
 | Baseline | [Kiểm thử #85](../MON-01/issue-85/README.md) có dữ liệu lọc và mất xác nhận | [Phát lại 10 nhãn](issue-86/offline.json) | Mô phỏng. Giữ riêng A4 chuyển dữ liệu cũ, A8 che dữ liệu trong banner để Ninh rà tiếp |
 | Telegram, Discord | Tin khởi tạo Telegram và thử kênh giả | [Mẫu Telegram riêng](issue-86/B11.md) mất 1,701 giây từ gửi tới xác nhận API | Chưa có độ trễ sự cố, chưa cấu hình Discord |
-| Web và reboot | [Lần reboot 02/10](../LINUX-02/README.md) | Health, TLS, systemd được kiểm tra lại 23/12 | Dịch vụ đạt tại thời điểm lấy mẫu. Chưa reboot máy đo |
+| Web và reboot | [Lần reboot 02/10](../LINUX-02/README.md) | Health, TLS, systemd được kiểm tra lại 23/12 | [Máy đo tự nối tiếp](issue-86/reboot.md) giữa lượt 182 và 183. Không reboot web trong đợt này |
 | Lỗi còn mở | [#61](../BUG-61/), [#63](../BUG-63/), [#65](../BUG-65/) | Đối chiếu kho và mã lỗi, kiểm tra lại riêng | Không xác nhận các lỗi đã sửa từ kết quả health |
 
 ## Trình bày và phản biện

@@ -38,7 +38,8 @@ Nginx chuyển /api/ về Express trên loopback. nginx -t đạt. Máy web boot
 19/12 lúc 16:37:30 UTC, journal backend có bản ghi lúc 16:37:38 và 16:37:41.
 Nginx, pbl4-backend, postgresql đều active và enabled. Đối chiếu
 [lần kiểm tra reboot riêng tháng 10](../../LINUX-02/README.md).
-Chưa reboot máy đo. Lần khởi động backend dưới đây không phải reboot EC2.
+Máy đo khởi động lại riêng lúc 15:26:55 theo [biên bản B12](reboot.md).
+Lần khởi động backend dưới đây diễn ra trước đó trên máy web.
 
 ### Kiểm tra web và thay đổi giữa hai mốc
 
@@ -56,6 +57,11 @@ hợp lệ của phiên ẩn danh. Chưa thử đăng nhập, ngưỡng đăng n
 trên môi trường thử ghi trong [ma trận](../handoff.md).
 
 ## B12 và B11 — Kết quả tạm thời
+
+**15:30:31** — [183/183 mốc](snapshot-183.json) khớp journal.
+[Thử khởi động lại máy đo](reboot.md) đạt, hai timer tự hoạt động và
+không lỡ mốc nào. Kiểm tra hai bản sao trước và sau, xác nhận còn đủ
+182 tệp cũ và một tệp mới. Chưa đủ 24 giờ.
 
 **15:15:22** — [180/180 lượt](snapshot-180.json) khớp 180 dòng journal.
 TCP 443 OPEN và HTTPS OK 180 lần. Không lỗi, thiếu, dở dang hay bất định.
@@ -96,7 +102,17 @@ alerts_enabled=false chỉ thuộc scanner gốc. Dịch vụ Telegram riêng đ
 mốc, không đổi baseline. Nếu sự cố bắt đầu và kết thúc giữa hai lần đo,
 có thể bỏ sót hoàn toàn. Sau 00:30 ngày 24/12, dùng [quy trình xuất](../../../scanner/systemd/WEB24.md),
 đối chiếu đủ 288 lượt và hai lượt bổ sung riêng, kiểm tra khoảng thực ít nhất
-86.400 giây và sao lưu. Không chạy bù. Nhóm chưa quyết định kiểm tra reboot.
+86.400 giây và sao lưu. Không chạy bù.
+
+## Đối chiếu kiểm thử #85 và #90
+
+Ngày 23/12, [bản Ninh bàn giao](../../MON-01/issue-85/README.md) dùng
+f5d9aa4. Ubuntu đạt 107/107. Windows đạt 106, bỏ qua một ca systemd.
+So sánh scanner/tests từ f5d9aa4 đến 31909ae chỉ có thêm
+[bảy ca Telegram](../../../scanner/tests/test_web24_telegram.py).
+[CI trên 60854c6](https://github.com/LVTIT/PBL4-517/actions/runs/51284879522/job/158421252180)
+ghi 114/114 trên Ubuntu trong 1,121 giây. Đây là số ca thử mã nguồn,
+tách biệt với số lượt Web24 của a9d7e716.
 
 ## A3, B13, B15 — Đối chứng ngoại tuyến
 
