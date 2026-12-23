@@ -1,5 +1,31 @@
 # Current Project Status
 
+**23/12/2026, 15:30 UTC+7 · Refs #86.** [Kiểm tra reboot riêng máy đo](../evidence/TEST-02/issue-86/reboot.md)
+đạt. Cả hai timer tự khởi động. Lượt 183 tự chạy, không lỡ mốc hoặc khởi
+tạo lại baseline. Đã đối chiếu journal và hai bản sao, chưa đủ 24 giờ.
+
+**23/12/2026, 15:15 UTC+7 · Refs #86, #44, #45.** [180/180 mốc](../evidence/TEST-02/issue-86/snapshot-180.json)
+khớp journal, không có lỗi đo. Chưa đủ 24 giờ.
+[Lab cô lập](../evidence/TEST-02/issue-86/lab.md) đã đối chiếu 33 lượt,
+gồm 24 lượt đo chi phí Nmap và Python. Thay đổi khả năng kết nối TCP
+được nhận ra 5/5 lần, trong đó hai lần do chính sách mạng.
+[Kiểm chứng web 601c237](../evidence/TEST-02/issue-86/web-release.md)
+gồm phiên ẩn danh qua HTTPS trên AWS và 17/17 kết quả tích hợp trên
+Windows. [Bản Word sáu trang](../evidence/TEST-02/issue-86/Thuong-86.docx).
+
+**23/12/2026, 15:04 UTC+7 · Refs #86.** Đã đọc lại bản sao tạm ngoài Git
+và đối chiếu 177 tệp mốc với 177 dòng audit. [Thử Telegram trên Windows](../evidence/TEST-02/issue-86/B11.md)
+ghi nhận API xác nhận sau 1.701 ms kể từ khi gửi. Mẫu này dùng dữ liệu
+giả, không xác nhận độ trễ của một sự cố EC2.
+
+**23/12/2026, 14:55 UTC+7 · Refs #86, #42, #45.** [Biên bản và số liệu](../evidence/TEST-02/issue-86/README.md)
+đối chiếu 176/176 lượt đến hạn với journal, máy đo vẫn dùng a9d7e716.
+Relay Telegram riêng đã xử lý 176 lượt. Web dùng 601c237, đã tắt cờ demo
+quyền đơn hàng và kiểm tra lại backend theo phê duyệt lúc 14:53.
+Hai PR #90, #91 đã merge. Chưa đủ 24 giờ, chưa reboot máy đo, chưa đo
+độ trễ sự cố hay kiểm chứng hai kênh thực. [Việc nhóm và điều kiện còn mở](../evidence/TEST-02/handoff.md).
+Các bản ghi bên dưới phản ánh thời điểm ghi nhận riêng.
+
 **23/12/2026 · Sau rà soát #85, PR #91.** `f5d9aa4` sửa trạng thái Telegram,
 phục hồi khi đo tập con, chuẩn hóa tên, lỗi báo cáo và audit muộn, reset có tin
 chờ và từ chối quét đồng thời trong vòng polling. Windows 106 đạt + 1 bỏ qua;

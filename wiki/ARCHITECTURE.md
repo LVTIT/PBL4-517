@@ -36,6 +36,14 @@ flowchart LR
 
 Nginx phục vụ static frontend và reverse proxy API; SPA fallback chỉ áp dụng cho frontend. Backend chạy JavaScript đã compile bằng Node, không dùng `tsx` trong production. Database và backend bind loopback; frontend không cần thay URL API. Cookie Secure yêu cầu HTTPS; `trust proxy` phải khớp proxy thật sự kiểm soát. Chi tiết cấu hình triển khai thuộc các issue EC2/Linux tiếp theo.
 
+## KEVILO trên AWS ngày 23/12/2026 (Refs #33, #34, #86)
+
+EC2 web chạy Nginx → Express trên loopback → PostgreSQL trên loopback.
+EC2 giám sát riêng lấy mẫu HTTPS từ bên ngoài máy web nhưng vẫn trong AWS.
+Một timer độc lập đọc kết quả Web24 và ghi tiến độ Telegram vào thư mục riêng.
+[Cấu hình và phiên bản đã kiểm tra](../evidence/TEST-02/issue-86/README.md).
+[Thiết kế ALB](../docs/aws/alb-design.md) là phương án mở rộng, chưa triển khai.
+
 ## AWS network — control plane verified 2026-11-03 (Refs #33)
 
 EC2 `i-0ccfb2772f854e78b` was Stopped in the initial snapshot; the user later
