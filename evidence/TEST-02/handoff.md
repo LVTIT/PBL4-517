@@ -10,11 +10,11 @@ Không chuyển kết quả local sang AWS hay ghi nhận thay người trình b
 | #17 | [Mục lục triển khai và ảnh](../W02/README.md) | Ảnh lịch sử khác đợt tháng 12, cần người duyệt |
 | #33 | [Kiểm kê mạng](../AWS-04/README.md) và [đối chiếu hiện tại](issue-86/README.md) | Chưa có cặp đối chứng SSH hợp lệ từ hai nguồn cho web |
 | #34 | [Thiết kế ALB](../../docs/aws/alb-design.md), [kiến trúc](../../wiki/ARCHITECTURE.md) | Cả nhóm trình bày, chưa tạo ALB tính phí |
-| #86 | [AWS, log, máy đo, thử offline](issue-86/README.md) | Đủ thời gian, B11, reboot, thử nghiệm có nhãn và hiệu năng đầy đủ, kiểm tra báo cáo sau ghép |
+| #86 | [AWS, log, máy đo](issue-86/README.md), [thử nghiệm có nhãn và hiệu năng](issue-86/lab.md), [B16](issue-86/web-release.md) | Đủ thời gian, B11 thực địa, reboot, xác nhận phần sau ghép |
 | #36 | [Máy đo và Telegram](../MON-01/web24/README.md) | Chưa có cặp thay đổi và phục hồi xác nhận trên cả Telegram và Discord |
 | #41 | [SG và listener cuối cửa sổ kiểm tra](issue-86/README.md) | Không có đợt lab A05 được nghiệm thu. Thư mục OWASP-05 hiện chứa A09, không dùng thay A05 |
 | #42 | [Nhật ký đã lọc](../LINUX-03/README.md) | SSH hợp lệ trên máy đo, còn thiếu SSH của web |
-| #44 | Ma trận bên dưới | Cần kiểm chứng lại theo cùng phiên bản, riêng lab tách biệt. Không dùng dữ liệu người dùng |
+| #44 | Ma trận bên dưới và [17/17 kết quả trên mã web đã triển khai](issue-86/web-release.md) | Cần đối chiếu các hàng còn khác phiên bản trong lab tách biệt. Không dùng dữ liệu người dùng |
 | #45 | Liên kết minh chứng, phiên bản và giới hạn trong ma trận | Bổ sung kết quả thật còn thiếu, thành viên khác duyệt |
 | #18 | Luồng triển khai #17 và câu hỏi dưới đây | Thực hành đổi vai W1–W2 |
 | #39 | Đối chiếu mạng và thiết kế ALB | Demo W3 và hỏi chéo |
@@ -29,14 +29,14 @@ Các hàng tháng 12 dùng [hồ sơ theo từng SHA](issue-86/README.md).
 
 | Yêu cầu | Điều kiện và quan sát trước | Biện pháp và kiểm tra lại | Phạm vi |
 |---|---|---|---|
-| A01 | Hai người dùng giả, truy cập đơn chéo trả 200 | Xác minh chủ đơn, trả 403 và giữ dữ liệu | Đạt local. Đã tắt cờ demo ở EC2, chưa thử lại với hai tài khoản |
+| A01 | Hai người dùng giả, truy cập đơn chéo trả 200 | Xác minh chủ đơn, trả 403 và giữ dữ liệu | Đạt local. [Mã web 601c237](issue-86/web-release.md) đạt lại trên DB thử, chưa dùng hai tài khoản trên EC2 |
 | A03 SQL | Dữ liệu mẫu bị trả sai phạm vi | Xử lý như chuỗi tìm kiếm, không trả dữ liệu ngoài dự kiến | Đạt local |
 | A03 XSS | Dấu kiểm thử được thực thi khi hiển thị đánh giá | Hiển thị dạng văn bản, không thực thi | Đạt local |
 | A07 | Đăng nhập sai không bị giới hạn trong lab | Bật giới hạn, lượt 11 và 12 trả 429 | Đạt local |
 | A09 | [Log ứng dụng](../OWASP-05/README.md) | Phân biệt lỗi và vượt ngưỡng | Hồ sơ local riêng, không gán cho web 601c237 |
-| A05, mạng | Ảnh cũ và SG hiện tại không phải cặp trước và sau thay đổi | SG không cho vào 3000/5432/8080, hai listener nội bộ chỉ trên loopback | Đã kiểm tra cấu hình, thiếu lab và xác nhận từ ngoài sau lab |
+| A05, mạng | Ảnh cũ và SG hiện tại không phải cặp trước và sau thay đổi | SG không cho vào 3000/5432/8080, hai listener nội bộ chỉ trên loopback | [Lab loopback](issue-86/lab.md) đối chiếu dịch vụ và chính sách. Chưa có cặp kiểm tra SG thật trước và sau |
 | Baseline | [Kiểm thử #85](../MON-01/issue-85/README.md) có dữ liệu lọc và mất xác nhận | [Phát lại 10 nhãn](issue-86/offline.json) | Mô phỏng. Giữ riêng A4 chuyển dữ liệu cũ, A8 che dữ liệu trong banner để Ninh rà tiếp |
-| Telegram, Discord | Tin khởi tạo Telegram và thử kênh giả | Không phát lại cùng trạng thái trong thử nghiệm | Chưa có độ trễ sự cố, chưa xác minh Discord thật |
+| Telegram, Discord | Tin khởi tạo Telegram và thử kênh giả | [Mẫu Telegram riêng](issue-86/B11.md) mất 1,701 giây từ gửi tới xác nhận API | Chưa có độ trễ sự cố, chưa cấu hình Discord |
 | Web và reboot | [Lần reboot 02/10](../LINUX-02/README.md) | Health, TLS, systemd được kiểm tra lại 23/12 | Dịch vụ đạt tại thời điểm lấy mẫu. Chưa reboot máy đo |
 | Lỗi còn mở | [#61](../BUG-61/), [#63](../BUG-63/), [#65](../BUG-65/) | Đối chiếu kho và mã lỗi, kiểm tra lại riêng | Không xác nhận các lỗi đã sửa từ kết quả health |
 

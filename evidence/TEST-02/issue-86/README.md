@@ -4,6 +4,12 @@ Refs #86. Related to #17, #33, #36, #41, #42, #44, #45, #83, #87, #88.
 Phần của Lê Viết Thương. Giờ Việt Nam (UTC+7) trừ nơi ghi UTC.
 [Bản Word](Thuong-86.docx) · [Ma trận nhóm](../handoff.md) · [Đối chiếu log](../../LINUX-03/README.md).
 
+**Bổ sung sau bản 14:55.** [Kết quả lab cô lập A3, B13 và B15](lab.md)
+ghi 33 phép đo, trong đó 24 phép đo chi phí thực tế. [B16](web-release.md)
+đối chiếu phiên ẩn danh qua HTTPS trên AWS và chạy lại 17/17 kiểm thử
+trên Windows với mã web 601c237. [B11](B11.md) dùng đúng một tin thử.
+Số liệu ban đầu bên dưới được giữ để truy vết.
+
 ## A9, A10 và B16 — Phạm vi bản phát hành
 
 | Thành phần | Nguồn và thời điểm | Kết quả |
@@ -44,11 +50,19 @@ Chưa reboot máy đo. Lần khởi động backend dưới đây không phải 
 So với bản local, mã web 601c237 có middleware kiểm tra CSRF theo phiên và
 giới hạn đăng nhập 10 lần trong 15 phút, bỏ qua thành công. Bản main có
 thêm APP_PROFILE và ràng buộc cấu hình lab, thay đổi auth-service,
-order-service và login-audit. Chưa thử phiên đăng nhập, CSRF, ngưỡng đăng
-nhập hoặc quyền đọc/sửa đơn thật trên AWS. Chỉ khẳng định kết quả OWASP
+order-service và login-audit. [B16](web-release.md) xác nhận luồng CSRF
+hợp lệ của phiên ẩn danh. Chưa thử đăng nhập, ngưỡng đăng nhập hoặc quyền
+đọc/sửa đơn thật trên AWS. Chỉ khẳng định kết quả OWASP
 trên môi trường thử ghi trong [ma trận](../handoff.md).
 
 ## B12 và B11 — Kết quả tạm thời
+
+**15:15:22** — [180/180 lượt](snapshot-180.json) khớp 180 dòng journal.
+TCP 443 OPEN và HTTPS OK 180 lần. Không lỗi, thiếu, dở dang hay bất định.
+Relay Telegram đã xử lý đến hết chỉ số 179. State 217 byte, audit 49.954
+byte. Khoảng thực 53.700,037 giây. Trung vị và p95 của scanner là 69 và
+116 ms, của cả lượt là 136,985 và 208,67 ms. Hai mốc 15:10 và 15:15
+đều đạt. Không cộng dồn số liệu các bản chụp.
 
 **15:04** — Bản sao lưu tạm lưu riêng tại máy phát triển, SHA-256
 `485c0b5e918da6ff4a54accef3b4cd26dd07741517bc2b2dd5ef93c7e3be4472`.

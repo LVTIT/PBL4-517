@@ -1,0 +1,29 @@
+2026-12-23T08:11:05Z  Windows / Node 24.11.0 / PostgreSQL 16.15 (local)
+601c2374d3b2ca4b88e00cd33fcd925ee3fde5da
+node --test --test-reporter=tap tests/api.integration.test.mjs
+Filtered TAP output (subtest labels, parent, totals)
+
+ok 1 - health and security headers
+ok 2 - products match database rows with exact decimal money
+ok 3 - public catalog excludes deployment verification items
+ok 4 - anonymous user and rejected missing CSRF token
+ok 5 - wrong password and unknown email have same error
+ok 6 - strict input validation, malformed JSON and body size limit
+ok 7 - correct login rotates session and stores only password hash
+ok 8 - new client with existing cookie restores the session
+ok 9 - logout invalidates session including replayed cookie
+ok 10 - unknown API paths keep JSON error format
+ok 11 - user registration and duplicate detection
+ok 12 - product search and detail with reviews
+ok 13 - orders, server-side pricing, and IDOR protection
+ok 14 - admin authorization guard
+ok 15 - guest checkout without authentication
+ok 16 - role boundaries: admin cannot place orders or post reviews
+ok 1 - real PostgreSQL API and session authentication
+# tests 17
+# pass 17
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2760.6469

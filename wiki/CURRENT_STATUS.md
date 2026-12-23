@@ -1,5 +1,14 @@
 # Current Project Status
 
+**23/12/2026, 15:15 UTC+7 · Refs #86, #44, #45.** [180/180 mốc](../evidence/TEST-02/issue-86/snapshot-180.json)
+khớp journal, không có lỗi đo. Chưa đủ 24 giờ.
+[Lab cô lập](../evidence/TEST-02/issue-86/lab.md) đã đối chiếu 33 lượt,
+gồm 24 lượt đo chi phí Nmap và Python. Thay đổi khả năng kết nối TCP
+được nhận ra 5/5 lần, trong đó hai lần do chính sách mạng.
+[Kiểm chứng web 601c237](../evidence/TEST-02/issue-86/web-release.md)
+gồm phiên ẩn danh qua HTTPS trên AWS và 17/17 kết quả tích hợp trên
+Windows. [Bản Word sáu trang](../evidence/TEST-02/issue-86/Thuong-86.docx).
+
 **23/12/2026, 15:04 UTC+7 · Refs #86.** Đã đọc lại bản sao tạm ngoài Git
 và đối chiếu 177 tệp mốc với 177 dòng audit. [Thử Telegram trên Windows](../evidence/TEST-02/issue-86/B11.md)
 ghi nhận API xác nhận sau 1.701 ms kể từ khi gửi. Mẫu này dùng dữ liệu
