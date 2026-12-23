@@ -1,5 +1,11 @@
 # Current Project Status
 
+**24/12/2026, 00:30 UTC+7 · Refs #86.** [Web24 đã đủ 24 giờ](../evidence/TEST-02/issue-86/B12.md).
+Đã kiểm tra 288 mốc chính và 2 mốc bổ sung với journal, audit và bản sao riêng.
+Relay xử lý 290 mốc. [B11](../evidence/TEST-02/issue-86/B11.md) có hai lần
+API Telegram xác nhận thử nghiệm, chưa đo được độ trễ đến thiết bị.
+[Word cập nhật](../evidence/TEST-02/issue-86/Thuong-86.docx) chờ ghép và rà chéo.
+
 **23/12/2026, 15:30 UTC+7 · Refs #86.** [Kiểm tra reboot riêng máy đo](../evidence/TEST-02/issue-86/reboot.md)
 đạt. Cả hai timer tự khởi động. Lượt 183 tự chạy, không lỡ mốc hoặc khởi
 tạo lại baseline. Đã đối chiếu journal và hai bản sao, chưa đủ 24 giờ.

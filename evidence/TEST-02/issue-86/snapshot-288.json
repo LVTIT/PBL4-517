@@ -1,0 +1,74 @@
+{
+  "revision": "a9d7e716dafba5ffe888d475d37f542929a0879c",
+  "start": 1797960000,
+  "python": "3.12.3",
+  "nmap": "Nmap version 7.94SVN ( https://nmap.org )",
+  "generated_utc": "2026-12-23T17:30:06.764239+00:00",
+  "start_utc": "2026-12-22T17:20:00+00:00",
+  "end_utc": "2026-12-23T17:20:00+00:00",
+  "interval_seconds": 300,
+  "window_elapsed": true,
+  "expected_24h": 288,
+  "due": 288,
+  "started": 288,
+  "completed": 288,
+  "missing_slots": [],
+  "unfinished_slots": [],
+  "conclusive": 288,
+  "uncertain": 0,
+  "failed": 0,
+  "tcp_443": {
+    "open": 288
+  },
+  "https_health": {
+    "ok": 288
+  },
+  "events": {
+    "INITIAL_SCAN": 1
+  },
+  "state_bytes": 217,
+  "audit_bytes": 80424,
+  "extra_completed": 2,
+  "observation_span_seconds_including_extra": 86700.442,
+  "observations_span_24h": true,
+  "first_observation_per_boot_utc_including_extra": [
+    "2026-12-22T17:20:00.454999+00:00",
+    "2026-12-23T08:30:00.979005+00:00"
+  ],
+  "alert_latency_seconds": null,
+  "alerts_enabled": false,
+  "journal_matches": 288,
+  "journal_extra_matches": 2,
+  "extra_utc": [
+    "2026-12-23T17:20:00.898918+00:00",
+    "2026-12-23T17:25:00.896901+00:00"
+  ],
+  "telegram_service": {
+    "script_sha256": "60fd8bde8603c045ba83102d8aa5d1d5da4f597980324e1a2eb670f3babec22e",
+    "next_index": 290,
+    "last_result": "TCP 443 OPEN \u00b7 HTTPS health OK",
+    "accepted_utc": [
+      "2026-12-22T17:51:58+00:00",
+      "2026-12-23T17:25:21+00:00"
+    ]
+  },
+  "scanner_ms": {
+    "min": 53,
+    "median": 64.5,
+    "p95": 108,
+    "max": 171
+  },
+  "total_ms": {
+    "min": 107.83,
+    "median": 129.345,
+    "p95": 205.11,
+    "max": 314.06
+  },
+  "delay_ms": {
+    "min": 336.55,
+    "median": 493.245,
+    "p95": 951.2,
+    "max": 1114.78
+  },
+  "last_utc": "2026-12-23T17:15:00.906346+00:00"
+}
