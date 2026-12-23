@@ -8,6 +8,13 @@ chờ và từ chối quét đồng thời trong vòng polling. Windows 106 đ�
 Xem [PR #91](https://github.com/LVTIT/PBL4-517/pull/91) để kiểm tra CI của bản
 bàn giao và review. Gói EC2 #86 dùng phiên bản riêng.
 
+**23/12/2026 · Refs #45, #44, #86.** [Ma trận W1–W4 và log A10](../evidence/TEST-02/issue-45/README.md)
+đối chiếu 66 ca tại 6b8a7be với 114 ca tại 31909ae. CI 31909ae đạt
+41 kết quả tích hợp gồm A09 và 9 kết quả bảo mật. Đã xác minh giờ build
+của 601c237 và 70/70 tệp trong danh mục phát hành trên máy web.
+Trong môi trường mạng tạm, ngắt riêng loopback khi dịch vụ vẫn lắng nghe
+cho chuỗi OPEN, FILTERED, OPEN. Đây là phép đối chứng A3 độc lập với Web24.
+
 **23/12/2026 — Mốc trước rà soát (Refs #85, Related to #83, #86, #87).**
 Nhánh `feature/85-scanner-reliability`, commit mã nguồn
 [`a72b18d`](https://github.com/LVTIT/PBL4-517/commit/a72b18dfd26ad9c5244829ef1d47470a3ea6fe1f)
