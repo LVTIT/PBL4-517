@@ -12,7 +12,8 @@ Run this on the group's external Ubuntu VM, separate from the monitored EC2.
    and Telegram `/scan` use the same Nmap CLI.
 2. Create a dedicated system user/group `pbl517-monitor` with no login shell.
 3. Create `/etc/pbl517-monitor.env` owned by root, mode 0600. Set `SCANNER_TARGET`
-   to the authorized EC2 IP/hostname, `SCANNER_PORTS=22,80,443,3000,5432,8080`,
+   to the authorized EC2 IP/hostname, `SCANNER_ALLOWED_TARGETS` to the approved
+   literal IPv4 (otherwise only loopback is allowed), `SCANNER_PORTS=22,80,443,3000,5432,8080`,
    and optional Telegram/Discord variables from the root `.env.example`.
    Do not put credentials into units, command lines, screenshots or Git.
 4. Copy the two reviewed unit files into `/etc/systemd/system/`.

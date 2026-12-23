@@ -75,7 +75,9 @@ class ReportPageTests(unittest.TestCase):
         state = self.root / 'state.json'
         save_state(state, {'127.0.0.1': {'baseline_open_ports': [3000, 55432]}})
         self.assertEqual(scan.main(['127.0.0.1', '--ports', '3000,5173,55432', '--state-file', str(state), '--no-banner']), 1)
-        audit = json.loads(Path(f'{state}.audit.log').read_text(encoding='utf-8'))
+        audit_rows = [json.loads(line) for line in Path(f'{state}.audit.log').read_text(encoding='utf-8').splitlines()]
+        self.assertEqual([row['phase'] for row in audit_rows], ['intent', 'committed'])
+        audit = audit_rows[-1]
         self.assertEqual(
             [(event['event_type'], event['ports']) for event in audit['events']],
             [('NEW_PORT_DETECTED', [5173]), ('PORT_CLOSED', [3000]), ('SCAN_UNCERTAIN', [55432])],
@@ -94,12 +96,14 @@ class ReportPageTests(unittest.TestCase):
         for event in audit['events']:
             self.assertIn(event['event_id'], html)
             self.assertIn(event['event_id'], markdown)
+        self.assertEqual(notify.call_count, 2)
         for call, event in zip(notify.call_args_list, audit['events'][:2], strict=True):
             self.assertEqual(call.kwargs['event_id'], event['event_id'])
             self.assertEqual(call.kwargs['detected_at'], audit['detected_at'])
         persisted = json.loads(state.read_text(encoding='utf-8'))['127.0.0.1']
         self.assertEqual(persisted['baseline_open_ports'], [5173, 55432])
         self.assertEqual(persisted['pending_alerts'][0]['id'], audit['events'][2]['event_id'])
+        self.assertEqual(audit['event_ids'], [event['event_id'] for event in audit['events']])
 
     def test_success_report_escapes_host_and_banner(self):
         output = reporter.generate_html_report(
@@ -111,15 +115,17 @@ class ReportPageTests(unittest.TestCase):
         self.assertNotIn('<img src=x', html)
         self.assertIn('&lt;img src=x', html)
 
-    def test_html_keeps_scores_and_groups_identical_open_port_guidance(self):
+    def test_html_keeps_reference_level_and_groups_identical_open_port_guidance(self):
         output = reporter.generate_html_report(
             '127.0.0.1', '127.0.0.1', {3000: 'closed', 5173: 'open', 55432: 'open'}, {}, 0.07,
         )
         html = output.read_text(encoding='utf-8')
         markdown = (self.root / 'latest.md').read_text(encoding='utf-8')
         self.assertIn('<h3><code>5173/tcp</code>, <code>55432/tcp</code></h3>', html)
-        self.assertEqual(html.count('LOW · Điểm tham khảo 3.5/10'), 1)
-        self.assertEqual(markdown.count('LOW · Điểm tham khảo 3.5/10'), 2)
+        self.assertEqual(html.count('Mức tham khảo theo cổng: LOW'), 1)
+        self.assertEqual(markdown.count('Mức tham khảo theo cổng: LOW'), 2)
+        self.assertNotIn('Điểm tham khảo', html)
+        self.assertNotIn('Điểm tham khảo', markdown)
         self.assertIn('<code>ss -tlpn</code>', html)
         self.assertNotIn('Đã mở từ trước', html)
 
@@ -137,6 +143,8 @@ class ChatOpsUxTests(unittest.TestCase):
         )
         self.allow.start()
         self.addCleanup(self.allow.stop)
+        bot_listener._reset_scan_state()
+        self.addCleanup(bot_listener._reset_scan_state)
 
     def test_help_exposes_report_and_menu(self):
         text = bot_listener._help_text()
@@ -216,6 +224,8 @@ class ChatOpsUxTests(unittest.TestCase):
         bot_listener.handle_command('unused-token', 'trusted-chat', '/status', user_id=123)
         text = send.call_args.args[2]
         self.assertIn('Đánh giá', text)
+        self.assertIn('chỉ mô tả thay đổi', text)
+        self.assertNotIn('Xếp hạng', text)
         self.assertIn('Cổng đang mở', text)
         self.assertIn('Timeout/filtered', text)
         self.assertIn('443', text)
@@ -262,7 +272,7 @@ class ChatOpsUxTests(unittest.TestCase):
     def test_scan_summary_parses_count_and_list_without_stray_brackets(self):
         text = self._scan(
             'Thời gian quét : 0.02s | Cổng đang mở (3): [3000, 5173, 55432]\n'
-            'Đánh giá rủi ro : Xếp hạng [D] - RỦI RO ĐÁNG KỂ (HIGH) (Max Risk score: 7.5)\n'
+            'Thay đổi so với baseline : Không có thay đổi đã xác nhận so với baseline\n'
             '[EVENT: NO_CHANGE] uncertain=[]; pending_alerts=0\n'
         )
         self.assertIn('Cổng đang mở: `3000, 5173, 55432`', text)

@@ -2,6 +2,55 @@
 
 Chỉ ghi **Accepted** khi có yêu cầu/xác nhận hoặc quyết định đã được chấp nhận trong task; **Proposed** dành cho đề xuất chưa chốt. Khi thay đổi quyết định, thêm entry mới, đánh dấu entry cũ **Superseded** và dẫn tới entry thay thế; không xóa lý do/lịch sử cũ. Trạng thái triển khai/kiểm thử được duy trì riêng tại [CURRENT_STATUS.md](CURRENT_STATUS.md).
 
+## 2026-12-23 — Đối chiếu state và lỗi muộn (Refs #85, PR #91)
+
+**Accepted for implementation.** Thay một phần A4–A8 bên dưới sau rà soát:
+chỉ phục hồi sau khi xác nhận lại các cổng bất định, chuẩn hóa tên đích,
+không loại danh tính còn tin chờ. Ghi báo cáo trước mốc mới. Nếu state đã
+thay nhưng bước sau lỗi, thử ghi `partial` và đối chiếu theo mã lượt trong state.
+Không giả định giao dịch nguyên tử qua nhiều tệp và kênh ngoài. Listener nhận
+lệnh trong khi một lượt chạy nền, từ chối quét khi bận.
+
+## 2026-12-23 — Scanner fail-closed, lịch sử cổng và cảnh báo at-least-once (Refs #85)
+
+**Status: Superseded in part** bởi quyết định đối chiếu state và lỗi muộn ở trên; kết quả CI và
+review được theo dõi riêng ngoài quyết định này.
+
+- **A2:** Bỏ hoàn toàn xếp hạng tổng hợp A+/A/A-/B/D/F, `max_cvss` và “Risk score
+  x/10”. Báo cáo và cảnh báo chỉ nêu thay đổi so với baseline, số cổng
+  open/closed/filtered/không đo và mức tham khảo theo cổng như thứ tự tra cứu,
+  không phải CVSS hay kết luận lỗ hổng.
+- **A4:** Mỗi cổng lưu quan sát gần nhất và lần xác nhận gần nhất. `FILTERED`
+  không hiển thị là đang mở; cổng vắng mặt ghi `not_measured`. Cổng từng xác
+  nhận OPEN nay `FILTERED` ≥3 lượt liên tiếp hoặc ≥24 giờ chuyển `stale` và phát
+  `PORT_CONFIRMATION_STALE` một lần theo chuyển trạng thái; xác nhận lại xóa cờ.
+- **A5:** Phân giải IPv4 tập trung; DNS rỗng/lỗi → `DNS_FAILED`, nhiều A →
+  `TARGET_MULTIPLE_ADDRESSES`, ngoài `SCANNER_ALLOWED_TARGETS` →
+  `TARGET_OUT_OF_SCOPE`, đổi IPv4 của cùng hostname →
+  `TARGET_IDENTITY_CHANGED`. Tất cả fail-closed, giữ baseline; khóa `host@ipv4`
+  và cần `--reset-baseline` để chấp nhận danh tính mới. ChatOps chỉ nhận IPv4
+  literal trong allowlist.
+- **A6/B14:** State ghi atomic có `fsync`, giữ `.bak`, từ chối state hỏng rõ ràng,
+  khóa single-writer, `--restore-backup` tạo `.before-restore.bak`. Audit
+  JSON-lines theo `scan_id` và pha `intent`/`committed`/`failed`. Giữ 10 snapshot
+  mới nhất, ghi `snapshot_path` và `pruned_snapshots` vào audit.
+- **A7:** Hàng đợi cảnh báo là **at-least-once**, không tuyên bố exactly-once;
+  theo dõi từng kênh, backoff, giới hạn hàng đợi 100 và không nâng baseline khi
+  không đủ chỗ; mỗi sự kiện mang `event_id`. Gửi lại sau timeout/dừng đột ngột
+  có thể trùng ở kênh đã nhận nhưng chưa lưu xác nhận.
+- **A8:** ChatOps yêu cầu đồng thời đúng chat và người gửi, callback dùng chung
+  biên kiểm tra, quét tối đa 32 cổng, rate limit mặc định 3 lượt/60 giây mỗi
+  `(chat,user)`, chỉ một lượt quét đồng thời; token/webhook được che bằng
+  `[redacted]` trong log, lỗi, audit, báo cáo, state và phản hồi.
+
+**Reason:** Yêu cầu của thầy và Issue #85 về dữ liệu không đầy đủ, phục hồi sau
+sự cố, nguy cơ trùng cảnh báo và bảo vệ ChatOps.
+
+**Consequences:** Kỳ vọng kiểm thử cũ được cập nhật theo hợp đồng mới; thêm 28 ca
+trong `scanner/tests/test_issue85.py`. Không thay đổi gói đo 24 giờ `a9d7e716`
+của #86 và không đổi stack. [Scanner](../scanner/README.md) và
+[minh chứng](../evidence/MON-01/issue-85/README.md).
+
 ## 2026-11-27 — Nmap cho phép đo TCP (Refs #35, Related to #36 và #43)
 
 **Status: Accepted.** Người dùng duyệt dùng Nmap và bỏ bộ quét TCP tự viết.

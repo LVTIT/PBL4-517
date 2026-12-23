@@ -64,8 +64,9 @@ class NmapBackendTests(unittest.TestCase):
                 result = main(['127.0.0.1', '--ports', '80', '--state-file', str(state), '--no-alert', '--no-banner'])
             self.assertEqual(result, 2)
             self.assertEqual(state.read_bytes(), previous)
-            record = json.loads(Path(f'{state}.audit.log').read_text(encoding='utf-8'))
-            self.assertEqual((record['event'], record['exit_status']), ('SCAN_FAILED', 2))
+            audit = [json.loads(line) for line in Path(f'{state}.audit.log').read_text(encoding='utf-8').splitlines()]
+            self.assertEqual([row['phase'] for row in audit], ['intent', 'failed'])
+            self.assertEqual((audit[-1]['event'], audit[-1]['exit_status']), ('SCAN_FAILED', 2))
 
     @patch('alerts.notifier.get_credentials', return_value=('unused-webhook', 'unused-token', 'unused-chat'))
     @patch('alerts.notifier.send_discord_alert', return_value=True)
@@ -90,9 +91,12 @@ class NmapBackendTests(unittest.TestCase):
                 self.assertEqual(main(args), 0)
 
             audit = [json.loads(line) for line in Path(f'{state}.audit.log').read_text(encoding='utf-8').splitlines()]
-            self.assertEqual([row['event'] for row in audit],
+            committed = [row for row in audit if row['phase'] == 'committed']
+            self.assertEqual([row['event'] for row in committed],
                              ['INITIAL_SCAN', 'NO_CHANGE', 'NEW_PORT_DETECTED', 'NO_CHANGE'])
-            self.assertTrue(all(row['scanner'] == 'nmap' for row in audit))
+            self.assertTrue(all(row['scanner'] == 'nmap' for row in committed))
+            for intent, done in zip([row for row in audit if row['phase'] == 'intent'], committed, strict=True):
+                self.assertEqual(intent['scan_id'], done['scan_id'])
             self.assertEqual((discord.call_count, telegram.call_count), (2, 2))
             embed_fields = {field['name']: field['value'] for field in discord.call_args.kwargs['fields']}
             telegram_text = telegram.call_args.kwargs['markdown_text']

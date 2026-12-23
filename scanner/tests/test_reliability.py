@@ -82,8 +82,9 @@ class ReliabilityTests(unittest.TestCase):
 
     def test_corrupt_state_is_preserved_and_rejected(self):
         self.state.write_text('{broken', encoding='utf-8')
-        with self.assertRaises(json.JSONDecodeError):
+        with self.assertRaises(ValueError) as raised:
             self.scan({80: 'open'})
+        self.assertIn('restore its backup', str(raised.exception))
         self.assertEqual(self.state.read_text(), '{broken')
 
     def test_atomic_replace_failure_preserves_previous_baseline(self):
