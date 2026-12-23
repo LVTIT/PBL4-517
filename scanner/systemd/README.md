@@ -2,6 +2,8 @@
 
 For the independent EC2 study in #86, use [WEB24.md](WEB24.md) instead.
 It has its own units and data. The external-to-AWS requirement below is separate.
+The optional `kevilo-web24-telegram` units are for that study only.
+Install only the two `pbl517-monitor` units for the generic setup below.
 
 Status: templates implemented; actual Ubuntu VM install/reboot and EC2 acceptance
 are pending. Do not describe Docker/Windows unit checks as VM reboot evidence.

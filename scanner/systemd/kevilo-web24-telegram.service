@@ -1,0 +1,23 @@
+[Unit]
+Description=Report KEVILO Web24 health changes to Telegram
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=kevilo-web24
+Group=kevilo-web24
+WorkingDirectory=/opt/kevilo-web24
+Environment=PYTHONPATH=/opt/kevilo-web24
+ExecStart=/usr/bin/python3 -B -s /opt/kevilo-web24-telegram/web24_telegram.py
+LoadCredentialEncrypted=telegram:/etc/kevilo-web24-telegram/telegram.cred
+StateDirectory=kevilo-web24-telegram
+StateDirectoryMode=0700
+ReadOnlyPaths=/var/lib/kevilo-web24
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+NoNewPrivileges=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX AF_NETLINK
+TimeoutStartSec=40
+UMask=0077

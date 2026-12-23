@@ -1,0 +1,9 @@
+[Unit]
+Description=Check completed Web24 observations for Telegram alerts
+
+[Timer]
+OnCalendar=*-*-* *:*:20 UTC
+AccuracySec=1s
+
+[Install]
+WantedBy=timers.target

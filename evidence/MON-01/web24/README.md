@@ -1,5 +1,24 @@
 # KEVILO · B12 trên EC2 riêng (Refs #86)
 
+## Cảnh báo Telegram riêng · 23/12/2026 (giờ Việt Nam)
+
+Đã bổ sung dịch vụ `kevilo-web24-telegram` từ commit `39658a5` trên máy đo
+ARM64, đối chiếu SHA-256 của script và hai unit với Git. Giữ nguyên scanner
+`a9d7e716`, thư mục đo chỉ đọc đối với dịch vụ mới. Tệp thông tin Telegram
+được mã hóa theo máy, thuộc root, quyền 0600. Không lưu bí mật vào hồ sơ.
+
+| Mốc | Kết quả xác nhận |
+| --- | --- |
+| 00:50 | Mốc 7, 7/7 lượt đến hạn hoàn tất, 0 lỗi. TCP 443 OPEN, HTTPS health OK. |
+| 00:51:58 | Lần chạy khởi tạo trên EC2. Journal ghi Telegram chấp nhận tin cho slot 6 (mốc thứ 7). Đã thấy tin xác nhận bật cảnh báo trong nhóm Telegram lúc 00:51. |
+| 00:52:20 | Timer tự chạy lại thành công, cùng mốc đo, không ghi nhận gửi thêm. |
+
+Đã thử logic lỗi, phục hồi, chống lặp khi trạng thái không đổi, mốc thiếu,
+thử lại khi gửi thất bại và kết thúc lịch bằng dữ liệu giả. Chưa tạo sự cố thật
+trên website, chưa có độ trễ nhận tin khi xảy ra lỗi. Tin xác nhận bật chỉ
+chứng minh đường gửi Telegram. Không suy ra ChatOps, Discord hay nghiệm thu
+24 giờ. [Hướng dẫn vận hành](../../../scanner/systemd/WEB24.md#5-cảnh-báo-telegram-độc-lập).
+
 ## Hai lượt tự động đầu tiên · Kết quả tạm thời ngày 23/12/2026
 
 [Bản tổng hợp lúc 00:28 giờ Việt Nam](ec2-start.json) đã bỏ địa chỉ đích
