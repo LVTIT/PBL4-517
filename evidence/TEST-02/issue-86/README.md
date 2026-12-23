@@ -1,4 +1,9 @@
-# KEVILO trên AWS ngày 23/12/2026
+# KEVILO trên AWS ngày 23–24/12/2026
+
+**Kết quả cuối** · [B12 và hướng dẫn ghép báo cáo](B12.md) · [Dữ liệu 290 lượt](observations.csv)
+· [Tổng hợp](snapshot-288.json) · [Hai thử nghiệm Telegram](B11.md).
+Đã đối chiếu 288/288 mốc chính và 2/2 mốc bổ sung. Các bản tạm bên dưới
+ghi lại tiến độ ngày 23/12, không cộng dồn vào kết quả cuối.
 
 Refs #86. Related to #17, #33, #36, #41, #42, #44, #45, #83, #87, #88.
 Phần của Lê Viết Thương. Giờ Việt Nam (UTC+7) trừ nơi ghi UTC.
