@@ -1,5 +1,17 @@
 # Current Project Status
 
+**24/12/2026 · Rà soát PR #94, Refs #87, Related to #83.** Theo xác nhận
+của trưởng nhóm, giảng viên đã đồng ý tên “Xây dựng hệ thống giám sát thay đổi
+bề mặt mạng và cảnh báo trạng thái dịch vụ trên AWS”. [Word](../Bao-cao_PBL4.docx)
+và [PDF](../Bao-cao_PBL4.pdf) đã cập nhật bìa, phạm vi và phụ lục. Microsoft
+Word mở bình thường trên máy của Thương. Đối chiếu 70 trang, 148 đích điều
+hướng, 21 mục ở Phụ lục E và 290 dòng CSV với JSON của #86. Bảng 43 chỉ
+ghi đóng góp có minh chứng. Chưa xác nhận phần việc ngoài Git hay đọc chéo
+thay thành viên khác. Không gán SHA bản dựng cho phiên chạy local thiếu log
+định danh. Hai mẫu Telegram chỉ xác định được độ trễ tới API. Chưa có thời
+hạn lưu dài hạn theo ngày. Giữ riêng [hồ sơ A10](../evidence/TEST-02/issue-87/local-20261221/README.md)
+và [biên bản Web24](../evidence/TEST-02/issue-86/B12.md).
+
 **24/12/2026 · Refs #87.** Báo cáo ghép theo phản hồi của Thương ở PR #94
 đã có DOCX và PDF 70 trang, xuất từ bản mở lại bình thường trong Microsoft
 Word. Giữ đủ 21 mục đối chiếu, cập nhật B11/B12 theo #86 và dẫn
