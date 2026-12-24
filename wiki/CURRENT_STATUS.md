@@ -1,5 +1,12 @@
 # Current Project Status
 
+**24/12/2026 · Refs #87.** Báo cáo ghép theo phản hồi của Thương ở PR #94
+đã có DOCX và PDF 70 trang, xuất từ bản mở lại bình thường trong Microsoft
+Word. Giữ đủ 21 mục đối chiếu, cập nhật B11/B12 theo #86 và dẫn
+[hồ sơ hai bản dựng local A10](../evidence/TEST-02/issue-87/local-20261221/README.md).
+Tên đề tài, phần đóng góp ngoài Git và kiểm tra Word trên máy thứ hai
+còn chờ người phụ trách xác nhận.
+
 **24/12/2026, 00:30 UTC+7 · Refs #86.** [Web24 đã đủ 24 giờ](../evidence/TEST-02/issue-86/B12.md).
 Đã kiểm tra 288 mốc chính và 2 mốc bổ sung với journal, audit và bản sao riêng.
 Relay xử lý 290 mốc. [B11](../evidence/TEST-02/issue-86/B11.md) có hai lần
