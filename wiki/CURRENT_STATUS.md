@@ -1,7 +1,9 @@
 # Current Project Status
 
+**24/12/2026 · Kiểm chứng bổ sung, Refs #87.** Bản Word và PDF có 80 trang, 159 đích điều hướng khớp, 26 hình và 52 bảng. Bảng 43 trang 69 đối chiếu bảy mảng với issue, PR và commit. Chỉ ghi phần việc có minh chứng. Phụ lục F.8–F.9 và [nhật ký](../evidence/TEST-02/issue-87/kiem-chung-24-12/README.md) ghi ba lần dừng tiến trình ghi, ảnh FAT12 thiếu chỗ, hai định dạng thông báo qua HTTP cục bộ, độ trễ tới cửa sổ thử và 74/74 tệp dựng lại khớp. Phiên #45 chưa rõ SHA lúc chạy. Chưa đo trọn tuyến AWS tới Telegram hay Discord thật. Lưu bản sao 30 ngày là đề xuất.
+
 **24/12/2026 · Bản ghép từ tài liệu nhóm cung cấp, Refs #87, Related to #83.**
-[Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) hiện có 78 trang.
+[Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) ở bản PR #94 có 78 trang.
 Bản này thay thế bản 70 trang bên dưới. Mở bằng Word ở chế độ thường, xuất
 PDF và kiểm tra 157 đích điều hướng. Phụ lục E ở trang 70–71. Phụ lục F
 ở trang 72–78 giữ các minh họa và câu hỏi từ bản ngày 21/12, bổ sung đối

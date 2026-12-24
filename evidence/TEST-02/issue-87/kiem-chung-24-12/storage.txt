@@ -1,0 +1,6 @@
+2026-12-24T11:27:48.591746+07:00 3.12.10 Windows d99fc24da338e7f0004ed4a2fe5fece49d6f6717
+frontend 1444cb96e6956f893cc632021a28d57b2304cf1e False 28 36 {'assets/index-Cq-O6Vrx.js', 'assets/AdminPage-B6KRVmUR.js', 'index.html', 'assets/ProfilePage-CCLlBO2T.js', 'assets/OrderDetailPage-DqkODGGR.js', 'assets/OrdersPage-Bq98rngI.js', 'assets/RegisterPage-FUWusp5D.js', 'assets/ConfirmDialog-DxhVpUMi.js'}
+backend f629ff9e323e2a59ccfaf5d088a1ca2d15aed5a1 True 38 38 set()
+trial 1 locked; killed before fsync; old intact; audit attempt retained; orphan bytes [92] restart and backup restore OK
+trial 2 locked; killed before fsync; old intact; audit attempt retained; orphan bytes [92] restart and backup restore OK
+trial 3 locked; killed before fsync; old intact; audit attempt retained; orphan bytes [92] restart and backup restore OK

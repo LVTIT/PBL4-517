@@ -1,0 +1,7 @@
+2026-12-24T11:28:47.214250+07:00
+sectors 39 512
+fill 44 PyFATException Not enough free space to allocate 32768 bytes (11264 bytes free)
+report failure PyFATException Not enough free space to allocate 32768 bytes (11264 bytes free)
+image 1474560
+remount: state, backup and old report intact, partial file True 0
+retry after freeing 163840 bytes: OK
