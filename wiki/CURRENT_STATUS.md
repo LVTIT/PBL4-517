@@ -1,5 +1,36 @@
 # Current Project Status
 
+**24/12/2026 · Bản ghép từ tài liệu nhóm cung cấp, Refs #87, Related to #83.**
+[Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) hiện có 78 trang.
+Bản này thay thế bản 70 trang bên dưới. Mở bằng Word ở chế độ thường, xuất
+PDF và kiểm tra 157 đích điều hướng. Phụ lục E ở trang 70–71. Phụ lục F
+ở trang 72–78 giữ các minh họa và câu hỏi từ bản ngày 21/12, bổ sung đối
+chứng từ #85, #86 và [mẫu B11-87-T3](../evidence/TEST-02/issue-87/B11-87-T3.md).
+Thời gian từ lúc có dữ liệu giả đến khi thấy tin trong Telegram Desktop
+là 1.084–1.357 ms. Chưa đo từ lúc xảy ra sự cố thật trên AWS. Xem
+[đối chiếu chín ghi chú](../evidence/TEST-02/issue-87/report-review.md).
+Phần việc ngoài Git chưa được xác nhận nên không tính vào bảng phân công.
+Chưa ghi nhận phê duyệt của nhóm cho bản ghép.
+
+**24/12/2026 · Rà soát PR #94, Refs #87, Related to #83.** Theo xác nhận
+của trưởng nhóm, giảng viên đã đồng ý tên “Xây dựng hệ thống giám sát thay đổi
+bề mặt mạng và cảnh báo trạng thái dịch vụ trên AWS”. [Word](../Bao-cao_PBL4.docx)
+và [PDF](../Bao-cao_PBL4.pdf) đã cập nhật bìa, phạm vi và phụ lục. Microsoft
+Word mở bình thường trên máy của Thương. Đối chiếu 70 trang, 148 đích điều
+hướng, 21 mục ở Phụ lục E và 290 dòng CSV với JSON của #86. Bảng 43 chỉ
+ghi đóng góp có minh chứng. Chưa xác nhận phần việc ngoài Git hay đọc chéo
+thay thành viên khác. Không gán SHA bản dựng cho phiên chạy local thiếu log
+định danh. Hai mẫu Telegram chỉ xác định được độ trễ tới API. Chưa có thời
+hạn lưu dài hạn theo ngày. Giữ riêng [hồ sơ A10](../evidence/TEST-02/issue-87/local-20261221/README.md)
+và [biên bản Web24](../evidence/TEST-02/issue-86/B12.md).
+
+**24/12/2026 · Refs #87.** Báo cáo ghép theo phản hồi của Thương ở PR #94
+đã có DOCX và PDF 70 trang, xuất từ bản mở lại bình thường trong Microsoft
+Word. Giữ đủ 21 mục đối chiếu, cập nhật B11/B12 theo #86 và dẫn
+[hồ sơ hai bản dựng local A10](../evidence/TEST-02/issue-87/local-20261221/README.md).
+Tên đề tài, phần đóng góp ngoài Git và kiểm tra Word trên máy thứ hai
+còn chờ người phụ trách xác nhận.
+
 **24/12/2026, 00:30 UTC+7 · Refs #86.** [Web24 đã đủ 24 giờ](../evidence/TEST-02/issue-86/B12.md).
 Đã kiểm tra 288 mốc chính và 2 mốc bổ sung với journal, audit và bản sao riêng.
 Relay xử lý 290 mốc. [B11](../evidence/TEST-02/issue-86/B11.md) có hai lần
