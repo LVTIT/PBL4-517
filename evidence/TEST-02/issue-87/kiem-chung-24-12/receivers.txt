@@ -1,0 +1,5 @@
+2026-12-24T11:29:01.937711+07:00
+{'T': True, 'D': False} {'D': True} [('T', 200, 'test-0'), ('D', 503, 'test-0'), ('D', 204, 'test-0')] 0.0
+{'T': False, 'D': True} {'T': True} [('T', 503, 'test-1'), ('D', 204, 'test-1'), ('T', 200, 'test-1')] 0.016
+{'T': False, 'D': False} {'T': True, 'D': True} [('T', 503, 'test-2'), ('D', 503, 'test-2'), ('T', 200, 'test-2'), ('D', 204, 'test-2')] 0.0
+{'T': False, 'D': True} {'T': True} [('T', 'late', 'test-3'), ('D', 204, 'test-3'), ('T', 200, 'test-3')] 10.015
