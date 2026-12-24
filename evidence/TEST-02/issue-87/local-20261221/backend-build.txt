@@ -1,0 +1,10 @@
+Original npm log filename: 2026-12-20T17_57_35_112Z-debug-0.log
+Selected lines only, with the working directory made relative.
+verbose title npm run build
+verbose argv "run" "build"
+verbose cwd website/backend
+verbose node v24.19.0
+verbose npm  v11.17.0
+verbose exit 0
+dist/release.json LastWriteTime (Windows): 2026-12-21T00:57:45.777+07:00
+Manifest files verified on 2026-12-24: 38/38
