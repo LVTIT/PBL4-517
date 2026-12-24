@@ -20,11 +20,11 @@ chưa đủ căn cứ, sau khi bỏ nhận xét biên tập khỏi bản nộp.
 | 142 · Mã sự kiện thứ hai | Chỉ nêu sự kiện chính. Chưa xác nhận được mã thứ hai từ nhật ký lịch sử. |
 | 144 · Kết quả CI | Đối chiếu các lần chạy theo phiên bản ở bảng 26 và nguồn [36], [38], [39] của báo cáo. Không đếm ca được định nghĩa thành ca đã chạy. Không suy ra kết quả middleware độc lập 1/1 từ bộ tích hợp. |
 | 148 · Nhật ký A09 | Tách [hồ sơ A09](../../OWASP-05/) khỏi lần minh họa ngày 21/12. Chưa có log đã lọc gắn cùng phiên bản cho lần đó. |
-| 151 · Tin nhắn bot | Giữ biên nhận lịch sử riêng với [hai phép thử B11](../issue-86/B11.md). Không công bố ảnh nhóm riêng. Chưa đo giờ hiển thị đầu tiên trên thiết bị. |
+| 151 · Tin nhắn bot | Tách biên nhận cũ, [T1 và T2](../issue-86/B11.md) và [T3](B11-87-T3.md). Bảng 50 cho khoảng xuất hiện tin trên Telegram Desktop từ dữ liệu giả. Không công bố ảnh nhóm riêng hoặc suy ra độ trễ sự cố thật. |
 
 ## Kiểm tra bản ghép
 
-- Microsoft Word trên Windows mở ở chế độ thường, 75 trang, 0 nhận xét và 0 thay đổi chờ duyệt. PDF xuất từ DOCX này.
-- So sánh 156 trường PAGEREF trong DOCX với đích thực của liên kết PDF theo thứ tự mục lục, hình và bảng. Kiểm tra 21 dòng A1–A10, B11–B17 và IV.1–IV.4 ở trang 70–71.
+- Microsoft Word trên Windows mở ở chế độ thường, 78 trang, 0 nhận xét và 0 thay đổi chờ duyệt. PDF xuất từ DOCX này.
+- So sánh 157 trường PAGEREF trong DOCX với đích thực của liên kết PDF theo thứ tự mục lục, hình và bảng. Kiểm tra 21 dòng A1–A10, B11–B17 và IV.1–IV.4 ở trang 70–71. Phụ lục F.5–F.7 ở trang 76–78 bổ sung đối chứng và giới hạn của phép đo.
 - Mốc B12 gồm 288 lượt chính và 2 lượt bổ sung. [CSV](../issue-86/observations.csv) và [JSON](../issue-86/snapshot-288.json) khớp về kết quả và thống kê thời gian. Không coi độ trễ lịch là độ trễ người nhận.
 - Trưởng nhóm xác nhận tên đề tài mới đã được giảng viên đồng ý. Bảng 43 chỉ tổng hợp công việc có chứng cứ. Không xác nhận thay thành viên về đóng góp ngoài Git hoặc việc đọc chéo.

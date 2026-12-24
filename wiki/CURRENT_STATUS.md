@@ -1,10 +1,13 @@
 # Current Project Status
 
 **24/12/2026 · Bản ghép từ tài liệu nhóm cung cấp, Refs #87, Related to #83.**
-[Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) hiện có 75 trang.
+[Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) hiện có 78 trang.
 Bản này thay thế bản 70 trang bên dưới. Mở bằng Word ở chế độ thường, xuất
-PDF và kiểm tra 156 đích điều hướng. Phụ lục E ở trang 70–71. Phụ lục F
-ở trang 72–75 giữ các minh họa và câu hỏi từ bản ngày 21/12. Xem
+PDF và kiểm tra 157 đích điều hướng. Phụ lục E ở trang 70–71. Phụ lục F
+ở trang 72–78 giữ các minh họa và câu hỏi từ bản ngày 21/12, bổ sung đối
+chứng từ #85, #86 và [mẫu B11-87-T3](../evidence/TEST-02/issue-87/B11-87-T3.md).
+Thời gian từ lúc có dữ liệu giả đến khi thấy tin trong Telegram Desktop
+là 1.084–1.357 ms. Chưa đo từ lúc xảy ra sự cố thật trên AWS. Xem
 [đối chiếu chín ghi chú](../evidence/TEST-02/issue-87/report-review.md).
 Phần việc ngoài Git chưa được xác nhận nên không tính vào bảng phân công.
 Chưa ghi nhận phê duyệt của nhóm cho bản ghép.
