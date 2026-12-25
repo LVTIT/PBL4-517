@@ -173,7 +173,7 @@ AWS Security Group.
 Hệ thống tự động đồng bộ hóa hai dạng báo cáo tại thư mục báo cáo (mặc định `.local/reports/scanner/`, đổi bằng `PBL517_REPORTS_DIR`):
 1. **`latest.html`:** Báo cáo tự chứa, xem được khi offline. Đầu trang nêu thay đổi và số cổng theo từng kết quả TCP. Bảng phân biệt kết quả kết nối lần này với thay đổi so với mốc đã lưu; cổng `filtered` hiển thị kèm lần xác nhận gần nhất và cổng `not_measured` ghi rõ "Không đo" thay vì suy ra đóng/mở. Trên màn hình rộng, **Việc cần kiểm tra** và **Mã sự kiện** (khi có) nằm cạnh bảng. Trên điện thoại, các phần xếp dọc. **Chi tiết cổng mở** hiển thị mức tham khảo theo cổng, hướng dẫn và banner nếu đã thu thập. Dùng **In / Lưu PDF** để in A4.
 2. **`latest.md`:** Cùng trạng thái, thời điểm và mã sự kiện ở dạng văn bản để trích vào báo cáo đồ án.
-3. **Lưu trữ Snapshot:** Mỗi khi có sự kiện `NEW_PORT_DETECTED` hoặc `PORT_CLOSED`, hệ thống lưu `audit_<UTC>_<event>.html`, giữ tối đa 10 bản mới nhất; bản cũ bị xóa và tên chúng nằm trong `pruned_snapshots` của audit. Không có hạn theo thời gian ngoài giới hạn 10 bản. Audit `committed` ghi `snapshot_path` để truy vết.
+3. **Lưu trữ Snapshot:** Mỗi khi có sự kiện `NEW_PORT_DETECTED` hoặc `PORT_CLOSED`, hệ thống lưu `audit_<UTC>_<event>_<monotonic_ns>.html`, giữ tối đa 10 bản mới nhất; bản cũ bị xóa và tên chúng nằm trong `pruned_snapshots` của audit. Không có hạn theo thời gian ngoài giới hạn 10 bản. Audit `committed` ghi `snapshot_path` để truy vết.
 
 Mục **Mã sự kiện** trong HTML dùng để đối chiếu tin Discord, Telegram và trường
 `events` của audit. Một lượt có thể ghi cả cổng mới và cổng vừa đóng.

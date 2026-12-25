@@ -417,6 +417,20 @@ class DurabilityTests(unittest.TestCase):
             with self.assertRaises(OSError):
                 write_audit(state, event="TEST")
 
+    def test_frozen_wall_clock_does_not_overwrite_snapshots(self):
+        reports = self.root / "reports"
+        moment = reporter.datetime.datetime.now(reporter.datetime.timezone.utc)
+        names = []
+        with patch.object(reporter, "REPORTS_DIR", reports), patch.object(reporter, "datetime") as clock:
+            clock.datetime.now.return_value = moment
+            for _ in range(13):
+                meta = {}
+                reporter.generate_html_report("localhost", "127.0.0.1", {80: "open"}, {}, 0.1,
+                                              archive_snapshot=True, metadata=meta)
+                names.append(Path(meta["snapshot"]))
+        self.assertEqual(len(set(names)), 13)
+        self.assertEqual(set(reports.glob("audit_*.html")), set(names[-10:]))
+
     def test_snapshot_retention_keeps_twelve_to_ten_and_scan_audit_names_path(self):
         reports = self.root / "reports"
         with patch.object(reporter, "REPORTS_DIR", reports):

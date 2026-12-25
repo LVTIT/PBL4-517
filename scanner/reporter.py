@@ -6,6 +6,7 @@ from collections import Counter
 import datetime
 from html import escape
 from pathlib import Path
+import time
 
 from alerts.notifier import KNOWN_SERVICES
 from scanner.config import reports_dir
@@ -374,8 +375,18 @@ def generate_html_report(
         encoding="utf-8",
     )
     if archive_snapshot:
-        snapshot = directory / f"audit_{moment:%Y%m%d_%H%M%S_%f}_{event_type}.html"
-        snapshot.write_text(html, encoding="utf-8")
+        # UTC can repeat across fast writes. Keep each snapshot distinct even
+        # on a coarse clock and never overwrite one from a concurrent writer.
+        stem = f"audit_{moment:%Y%m%d_%H%M%S_%f}_{event_type}"
+        while True:
+            snapshot = directory / f"{stem}_{time.monotonic_ns():020d}.html"
+            try:
+                output = snapshot.open("x", encoding="utf-8")
+            except FileExistsError:
+                continue
+            with output:
+                output.write(html)
+            break
         pruned = clean_old_reports(directory)
         if metadata is not None:
             metadata["snapshot"] = str(snapshot)
