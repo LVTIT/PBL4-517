@@ -17,7 +17,9 @@ Chạy `python -B evidence/TEST-02/issue-87/round2/verify.py` từ thư mục g�
 
 ## Mốc nhận và đồng hồ
 
-[clock.txt](clock.txt) gồm bốn loạt 10 mẫu qua SSH. Ba cột đầu là thời gian laptop trước yêu cầu, thời gian máy đo và thời gian laptop sau phản hồi, tính theo ns Unix. Hai cột cuối là cận dưới và trên của độ lệch EC2 trừ laptop, tính bằng ms. Bỏ qua trượt đồng hồ trong khoảng ngắn, dùng 1,9 giây để ước lượng khi đối chiếu cửa sổ. Lúc kiểm tra xong 04:18:52,262 trên laptop, cả hai tin đã hiện diện. Trừ mốc thay đổi trên EC2 sau khi quy đổi cho cận trên xấp xỉ 405,2 và 135,2 giây. Cửa sổ thu nhỏ và gián đoạn truy cập khiến không có thời điểm xuất hiện đầu tiên. Thời gian từng pha của bảng 54 chỉ dùng một đồng hồ EC2.
+[clock.txt](clock.txt) gồm bốn loạt 10 mẫu qua SSH. Ba cột đầu là thời gian laptop trước yêu cầu, thời gian máy đo và thời gian laptop sau phản hồi, tính theo ns Unix. Hai cột cuối là cận dưới và trên của độ lệch EC2 trừ laptop, tính bằng ms. Với A, S, B lần lượt là ba cột đầu, mỗi mẫu giới hạn độ lệch trong [S − B, S − A]. Nếu độ lệch ổn định, giao 40 khoảng là [1,861069023, 1,883724768] giây. Lúc kiểm tra xong 04:18:52,262 trên laptop, cả hai tin đã hiện diện.
+
+Cận dưới lấy lúc bắt đầu gửi trừ lúc thay đổi. Không lấy thời điểm API trả lời vì tin có thể đến trước phản hồi. Cận trên lấy giờ kiểm tra trên laptop cộng độ lệch lớn nhất rồi trừ giờ thay đổi trên EC2. Làm tròn ra ngoài tới 0,1 giây cho khoảng 65,0–405,2 giây với sự cố và 95,0–135,2 giây với phục hồi. Đây là hai khoảng có điều kiện cho đúng hai tin thử. Cửa sổ thu nhỏ và gián đoạn truy cập khiến không có thời điểm xuất hiện đầu tiên. Thời gian từng pha của bảng 54 chỉ dùng một đồng hồ EC2.
 
 ## Mạng và giới hạn
 
