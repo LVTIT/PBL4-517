@@ -6,9 +6,10 @@ import json
 import os
 from pathlib import Path
 import time
+from uuid import uuid4
 
 from alerts.notifier import send_telegram_alert
-from scanner.state_store import save_state
+from scanner.state_store import save_state, write_audit
 from scanner.systemd.web24 import DATA, INTERVAL, TOTAL
 
 GRACE_SECONDS = 90  # The observation service has a 75-second timeout.
@@ -64,7 +65,8 @@ def forward(directory, cursor, now, send):
         save_state(cursor, state)
     budget = 2
     for slot in range(state["next"], due + 1):
-        status = observation(directory, study, slot, now)
+        pending = state.get("pending")
+        status = pending["status"] if pending else observation(directory, study, slot, now)
         if status is None:
             return
         final = slot == TOTAL - 1
@@ -84,8 +86,25 @@ def forward(directory, cursor, now, send):
                 message += "\nĐã đến cuối lịch đo. Kiểm tra báo cáo tổng hợp và các mốc thiếu."
             elif state["previous"] is None:
                 message += "\nBot sẽ báo khi trạng thái thay đổi và khi đến cuối lịch đo."
-            if not send(message):
+            # Freeze the observation across retries, even if a late slot arrives.
+            if not pending:
+                pending = {"id": uuid4().hex, "attempt": 0, "status": status}
+                state["pending"] = pending
+            pending["attempt"] += 1
+            save_state(cursor, state)
+            fields = dict(event_id=pending["id"], attempt=pending["attempt"],
+                          slot=slot, study_start=start, status=status)
+            write_audit(cursor, phase="sending", **fields)
+            message += f"\nID: {pending['id']}"
+            try:
+                accepted = send(message)
+            except Exception:
+                write_audit(cursor, phase="unconfirmed", **fields)
+                raise
+            write_audit(cursor, phase="ack" if accepted else "unconfirmed", **fields)
+            if not accepted:
                 raise RuntimeError("Telegram did not acknowledge the alert. Retry next tick.")
+            del state["pending"]
             print(f"Telegram accepted slot={slot} status={status}", flush=True)
             budget -= 1
         state.update(next=slot + 1, previous=status)
