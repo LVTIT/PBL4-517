@@ -1,0 +1,18 @@
+{"time": "2026-12-25T23:14:33.781951+00:00", "phase": "start", "epoch_ns": 1798240473781750881, "revision": "db8ac704488a3b863eb4be28c098375977bdcdc9f519263bfcaf786d11a1138f", "start": 1798240474, "interval": 300}
+{"time": "2026-12-25T23:14:34.017169+00:00", "phase": "history", "epoch_ns": 1798240474017025511, "event": "PBL4-R2B-26-0", "due": 1798240474, "begin_ns": 1798240474000146104, "end_ns": 1798240474013162592, "health": "ok"}
+{"time": "2026-12-25T23:14:34.017431+00:00", "phase": "read", "epoch_ns": 1798240474017327347, "event": "PBL4-R2B-26-0"}
+{"time": "2026-12-25T23:14:34.021497+00:00", "phase": "initial_local", "epoch_ns": 1798240474021385405, "event": "PBL4-R2B-26-0"}
+{"time": "2026-12-25T23:14:34.025546+00:00", "phase": "cursor", "epoch_ns": 1798240474025429810, "event": "PBL4-R2B-26-0", "next": 1}
+{"time": "2026-12-25T23:18:49.000393+00:00", "phase": "changed", "epoch_ns": 1798240729000189400, "event": "PBL4-R2B-26-1", "code": 503}
+{"time": "2026-12-25T23:19:34.012352+00:00", "phase": "history", "epoch_ns": 1798240774012216543, "event": "PBL4-R2B-26-1", "due": 1798240774, "begin_ns": 1798240774000144035, "end_ns": 1798240774007991316, "health": "http_503"}
+{"time": "2026-12-25T23:19:54.000384+00:00", "phase": "read", "epoch_ns": 1798240794000172925, "event": "PBL4-R2B-26-1"}
+{"time": "2026-12-25T23:19:54.001035+00:00", "phase": "sending", "epoch_ns": 1798240794000947735, "event": "PBL4-R2B-26-1", "attempt": 1, "text": "[TH\u1eec NGHI\u1ec6M] PBL4-R2B-26-1 \u00b7 C\u1ea3nh b\u00e1o \u00b7 HTTP 503\nD\u1ecbch v\u1ee5 HTTPS th\u1eed ri\u00eang tr\u00ean EC2. KEVILO kh\u00f4ng b\u1ecb t\u00e1c \u0111\u1ed9ng."}
+{"time": "2026-12-25T23:19:54.667310+00:00", "phase": "ack", "epoch_ns": 1798240794667134108, "event": "PBL4-R2B-26-1", "sent_ns": 1798240794001140503, "ok": true}
+{"time": "2026-12-25T23:19:54.671127+00:00", "phase": "cursor", "epoch_ns": 1798240794671016112, "event": "PBL4-R2B-26-1", "next": 2}
+{"time": "2026-12-25T23:23:19.000388+00:00", "phase": "changed", "epoch_ns": 1798240999000181344, "event": "PBL4-R2B-26-2", "code": 200}
+{"time": "2026-12-25T23:24:34.012549+00:00", "phase": "history", "epoch_ns": 1798241074012388995, "event": "PBL4-R2B-26-2", "due": 1798241074, "begin_ns": 1798241074000136430, "end_ns": 1798241074008169102, "health": "ok"}
+{"time": "2026-12-25T23:24:54.000392+00:00", "phase": "read", "epoch_ns": 1798241094000183638, "event": "PBL4-R2B-26-2"}
+{"time": "2026-12-25T23:24:54.001048+00:00", "phase": "sending", "epoch_ns": 1798241094000958835, "event": "PBL4-R2B-26-2", "attempt": 1, "text": "[TH\u1eec NGHI\u1ec6M] PBL4-R2B-26-2 \u00b7 \u0110\u00e3 ph\u1ee5c h\u1ed3i \u00b7 HTTP 200\nD\u1ecbch v\u1ee5 HTTPS th\u1eed ri\u00eang tr\u00ean EC2. KEVILO kh\u00f4ng b\u1ecb t\u00e1c \u0111\u1ed9ng."}
+{"time": "2026-12-25T23:24:54.658896+00:00", "phase": "ack", "epoch_ns": 1798241094658717002, "event": "PBL4-R2B-26-2", "sent_ns": 1798241094001158240, "ok": true}
+{"time": "2026-12-25T23:24:54.663024+00:00", "phase": "cursor", "epoch_ns": 1798241094662901900, "event": "PBL4-R2B-26-2", "next": 3}
+{"time": "2026-12-25T23:24:55.033133+00:00", "phase": "closed", "epoch_ns": 1798241095032964458}

@@ -2,6 +2,10 @@
 
 Refs #87, related to #83, #85, #86. Đầu mối đợt chỉnh sửa này là Lê Viết Thương. Phần việc trước đó theo bảng 43. Ngày 26/12/2026, giờ Việt Nam.
 
+## Hai đợt quan sát độc lập
+
+Bảng 53 ghi đợt A. Bảng 54 đối chiếu cả A và [đợt B với các lần đọc Telegram Desktop](receiver/README.md). Mỗi đợt gồm ba lần lấy mẫu HTTPS, hai tin và 18 dòng audit. Phần kiểm chứng bên dưới mô tả đợt A. Dùng [bộ kiểm tra đợt B](receiver/verify_receiver.py) để tính lại các khoảng ở G.2.
+
 ## Kiểm chứng độc lập
 
 Chạy `python -B evidence/TEST-02/issue-87/round2/verify.py` từ thư mục gốc với Python 3.12, không bật tối ưu hóa. Lệnh chỉ đọc bản ghi có sẵn. Trình kiểm tra so sánh mã bộ thử, tệp lịch sử, thứ tự các pha, định danh và nội dung Telegram đã chép từ giao diện. Đây là phép kiểm tra nhất quán của hồ sơ, không xác thực độc lập nguồn gốc tin nhắn. **Không chạy lại acceptance.py** vì đây là bộ thử đã dùng trên EC2 và có gửi tin thật.
@@ -23,7 +27,7 @@ Cận dưới lấy lúc bắt đầu gửi trừ lúc thay đổi. Không lấy
 
 ## Mạng và giới hạn
 
-AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../issue-86/README.md) và [lab có nhãn](../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Chưa có thử nghiệm thay SG thật, đo nhiều host qua mạng hay nhãn quá tải trên website thật. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
+AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../../issue-86/README.md) và [lab có nhãn](../../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Chưa có chuỗi ba trạng thái SG trên EC2 thử kèm phân loại và cảnh báo, đo nhiều host qua mạng hay nhãn quá tải trên website thật. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
 
 ## Lưu giữ
 
@@ -34,3 +38,12 @@ Lưu bản sao riêng ngoài EC2 qua SSH sau đợt đo. Chỉ sao chép dữ li
 [Máy chủ cục bộ](capacity.py) giới hạn một tác vụ bằng semaphore. [Ba chuỗi](capacity.txt) cho thấy lúc giữ chỗ thì health trả 503 và nhả chỗ thì trở lại 200. Chỉ dùng loopback. Không suy ra KEVILO bị quá tải.
 
 Với bản sao riêng 290 mốc, kiểm tra lại bằng python -B evidence/TEST-02/issue-87/round2/restore_check.py ARCHIVE SHA256. Thay hai đối số bằng đường dẫn bản lưu đáng tin cậy và mã SHA-256 ghi lúc lưu. Dùng Python 3.12. Lệnh giải nén vào thư mục tạm, kiểm tra đích, phiên bản, trạng thái và 290 hàng rồi tự dọn thư mục tạm. Không cần đăng nhập AWS. Bản kiểm tra đã qua với mã băm trong restore.txt.
+
+## Hồ sơ thay đổi SG đã có trong Git
+
+| Đợt độc lập | Chứng cứ cấu hình | Kết quả ở phía ngoài | Giới hạn |
+|---|---|---|---|
+| 21/09, 3817326 | [AWS-03](../../../AWS-03/08-security-group.md), người vận hành xác nhận nguồn quản trị được sửa. | Hết hạn chờ trước khi sửa và đăng nhập quản trị thành công sau đó. | Không có ảnh hoặc dữ liệu API xác minh luật ở cả hai thời điểm. |
+| 03/11, 359acee | [AWS-04](../../../AWS-04/security-group.md), đối chiếu Console trước và sau. Nguồn được phép thay đổi, mã luật giữ nguyên. | [Biên bản](../../../AWS-04/live-20261103/README.md) và [kết quả lưu sẵn](../../../AWS-04/live-20261103/results.json) ghi kết nối TCP từ nguồn đã cho phép lúc 23:56:36 giờ Việt Nam thành công 2/2, 32 và 47 ms. | Chưa có kết quả trước thay đổi từ cùng điểm đo. Không suy ra đăng nhập thành công. |
+
+Không ghép hai đợt thành một chuỗi kiểm thử. Cả hai đều thiếu phân loại của chương trình và cảnh báo tương ứng từng trạng thái SG. Dữ liệu lab và HTTP 503 độc lập với hai hồ sơ quản trị.
