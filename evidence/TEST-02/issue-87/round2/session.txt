@@ -1,0 +1,11 @@
+2026-12-26T04:10:56.197588+07:00 GET / 200 None
+TLS verified TLSv1.3 index.html 3cda55ceaf3412493e738b1231c18c21dde0c8fb07e70518d3e59fb0d78ca6a8
+2026-12-26T04:10:56.244064+07:00 GET /api/health 200 None
+healthy True True
+API headers present ['Content-Security-Policy', 'Referrer-Policy', 'Strict-Transport-Security', 'X-Content-Type-Options', 'X-Frame-Options']
+2026-12-26T04:10:56.304746+07:00 GET /api/auth/csrf 200 no-store
+Secure True HttpOnly True SameSite Lax path /api CSRF length 64
+2026-12-26T04:10:56.350283+07:00 GET /api/auth/me 200 no-store
+anonymous True
+2026-12-26T04:10:56.415890+07:00 POST /api/auth/logout 200 no-store
+logout cleared cookie True

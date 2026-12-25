@@ -1,5 +1,7 @@
 # Current Project Status
 
+**26/12/2026 · Refs #87, Related to #83, #85, #86.** [Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) có 88 trang, 168 đích điều hướng khớp. Phụ lục G trang 81–88 và [nhật ký](../evidence/TEST-02/issue-87/round2/README.md) đối chiếu ba lượt HTTPS 200 → 503 → 200 trên máy đo, hai tin Telegram đã thấy, thời gian đến API 65,661 và 96,012 giây. Không đo chính xác lúc tin xuất hiện lần đầu. Đã phục hồi 296 tệp ngoài máy và đối chiếu 290 mốc cũ. Bản nhánh bổ sung ID bền qua gửi lại và sửa lỗi snapshot trùng giờ. Chưa thay phần mềm đang chạy trên EC2. Chưa có kiểm chứng thay SG thật, tải nhiều máy, quá tải thật hoặc xác nhận lại HEAD backend ngày 26/12. Bản ngày 24/12 dưới đây là lịch sử.
+
 **24/12/2026 · Kiểm chứng bổ sung, Refs #87.** Bản Word và PDF có 80 trang, 159 đích điều hướng khớp, 26 hình và 52 bảng. Bảng 43 trang 69 đối chiếu bảy mảng với issue, PR và commit. Chỉ ghi phần việc có minh chứng. Phụ lục F.8–F.9 và [nhật ký](../evidence/TEST-02/issue-87/kiem-chung-24-12/README.md) ghi ba lần dừng tiến trình ghi, ảnh FAT12 thiếu chỗ, hai định dạng thông báo qua HTTP cục bộ, độ trễ tới cửa sổ thử và 74/74 tệp dựng lại khớp. Phiên #45 chưa rõ SHA lúc chạy. Chưa đo trọn tuyến AWS tới Telegram hay Discord thật. Lưu bản sao 30 ngày là đề xuất.
 
 **24/12/2026 · Bản ghép từ tài liệu nhóm cung cấp, Refs #87, Related to #83.**

@@ -1,0 +1,28 @@
+# Đối chiếu lần hai · Phụ lục G
+
+Refs #87, related to #83, #85, #86. Đầu mối đợt chỉnh sửa này là Lê Viết Thương. Phần việc trước đó theo bảng 43. Ngày 26/12/2026, giờ Việt Nam.
+
+## Kiểm chứng độc lập
+
+Chạy `python -B evidence/TEST-02/issue-87/round2/verify.py` từ thư mục gốc với Python 3.12, không bật tối ưu hóa. Lệnh chỉ đọc bản ghi có sẵn. Trình kiểm tra so sánh mã bộ thử, tệp lịch sử, thứ tự các pha, định danh và nội dung Telegram đã chép từ giao diện. Đây là phép kiểm tra nhất quán của hồ sơ, không xác thực độc lập nguồn gốc tin nhắn. **Không chạy lại acceptance.py** vì đây là bộ thử đã dùng trên EC2 và có gửi tin thật.
+
+| Môi trường | Chức năng và kịch bản | Kết quả, giới hạn và tệp |
+|---|---|---|
+| EC2 đo, Ubuntu ARM64 | [Bộ thử](acceptance.py) daeb6d5 thay trạng thái HTTPS vòng lặp. Dùng hàm health và notifier a9d7e71 cùng relay đã cài, đối chiếu 31909ae. | [18 dấu audit](trial.jsonl), [3 lượt và con trỏ](history.json). TLS dùng chứng chỉ riêng. Chuỗi 200 → 503 → 200. Trường TCP 443 trong cursor là nhãn có sẵn của relay, không phải phép đo TCP độc lập. Điểm thử dùng 18443, đã đóng. |
+| Telegram Desktop, Windows | Đối chiếu hai mục Messages của đúng nhóm và mã tin. | [Nội dung hiển thị](desktop.txt). Thời gian đến API 65,661 và 96,012 giây tính từ lúc đổi. Không lấy giờ hiển thị theo phút làm giờ nhận chính xác. |
+| EC2 web Singapore | Đọc trang, health, CSRF, phiên ẩn danh và đăng xuất hợp lệ từ laptop. | [Phiên thử](session.txt), [mã băm](versions.txt), [biên bản ngày 23/12](https://github.com/LVTIT/PBL4-517/blob/23eef19edd21742f3627b73874b4040c8ee37040/evidence/TEST-02/issue-45/release.md). Lấy 601c237 làm tham chiếu đã kiểm chứng tại máy ngày 23/12. Không dùng đối chiếu tài nguyên tĩnh để khẳng định HEAD backend ngày 26/12. |
+| Laptop, Windows | [Kiểm thử](offline.txt) tại 5464200 gồm các lớp test_issue85, test_web24_telegram và test_report_ux trong scanner/tests. | 73 đạt, một ca cần systemd bỏ qua. Các lỗi giả lập không phải sự cố AWS. [Đợt nhận trùng cục bộ](../kiem-chung-24-12/receivers.txt) và [dừng sau ACK](../kiem-chung-24-12/ack.txt) là thử nghiệm riêng. |
+| Ngoài máy đo | [Đối chiếu khôi phục](restore.txt) trên bản sao riêng ngày 26/12. | 296 tệp khớp SHA-256 trước và sau truyền. Đối chiếu 290 hàng audit với từng mốc theo thứ tự, kết quả TCP và sự kiện. Không công bố bản lưu riêng. |
+| Dữ liệu tổng hợp | [Bộ đo lưu trữ](storage_cost.py), Windows, Python 3.12.10 và psutil 7.2.2. | [Ba lần mỗi cấu hình](cost.jsonl), mỗi bộ ba là thời gian thực ms, CPU ms và peak working set MiB. Mỗi nhóm ghi một lần. Không có lưu lượng quét nhiều máy. |
+
+## Mốc nhận và đồng hồ
+
+[clock.txt](clock.txt) gồm bốn loạt 10 mẫu qua SSH. Ba cột đầu là thời gian laptop trước yêu cầu, thời gian máy đo và thời gian laptop sau phản hồi, tính theo ns Unix. Hai cột cuối là cận dưới và trên của độ lệch EC2 trừ laptop, tính bằng ms. Bỏ qua trượt đồng hồ trong khoảng ngắn, dùng 1,9 giây để ước lượng khi đối chiếu cửa sổ. Lúc kiểm tra xong 04:18:52,262 trên laptop, cả hai tin đã hiện diện. Trừ mốc thay đổi trên EC2 sau khi quy đổi cho cận trên xấp xỉ 405,2 và 135,2 giây. Cửa sổ thu nhỏ và gián đoạn truy cập khiến không có thời điểm xuất hiện đầu tiên. Thời gian từng pha của bảng 54 chỉ dùng một đồng hồ EC2.
+
+## Mạng và giới hạn
+
+AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../issue-86/README.md) và [lab có nhãn](../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Chưa có thử nghiệm thay SG thật, đo nhiều host qua mạng hay nhãn quá tải thực. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
+
+## Lưu giữ
+
+Lưu bản sao riêng ngoài EC2 qua SSH sau đợt đo. Chỉ sao chép dữ liệu Web24, không lấy thư mục thông tin bot. Bản thử khôi phục dùng thư mục mới, kiểm tra mã băm tất cả tệp với nguồn trước và sau. Chính sách đề xuất là lưu bản sao hằng ngày 30 ngày, xác minh hằng tuần, không xóa bản cuối còn phục hồi được, không áp dụng xóa tự động cho minh chứng nghiệm thu. Giới hạn 10 snapshot áp dụng theo sự kiện. Audit 1 MiB và hai bản xoay áp dụng cho bản có RotatingFileHandler, không mặc định cho mọi phiên bản.
