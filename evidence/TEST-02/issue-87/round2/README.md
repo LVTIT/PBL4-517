@@ -21,8 +21,14 @@ Chạy `python -B evidence/TEST-02/issue-87/round2/verify.py` từ thư mục g�
 
 ## Mạng và giới hạn
 
-AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../issue-86/README.md) và [lab có nhãn](../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Chưa có thử nghiệm thay SG thật, đo nhiều host qua mạng hay nhãn quá tải thực. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
+AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../issue-86/README.md) và [lab có nhãn](../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Chưa có thử nghiệm thay SG thật, đo nhiều host qua mạng hay nhãn quá tải trên website thật. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
 
 ## Lưu giữ
 
 Lưu bản sao riêng ngoài EC2 qua SSH sau đợt đo. Chỉ sao chép dữ liệu Web24, không lấy thư mục thông tin bot. Bản thử khôi phục dùng thư mục mới, kiểm tra mã băm tất cả tệp với nguồn trước và sau. Chính sách đề xuất là lưu bản sao hằng ngày 30 ngày, xác minh hằng tuần, không xóa bản cuối còn phục hồi được, không áp dụng xóa tự động cho minh chứng nghiệm thu. Giới hạn 10 snapshot áp dụng theo sự kiện. Audit 1 MiB và hai bản xoay áp dụng cho bản có RotatingFileHandler, không mặc định cho mọi phiên bản.
+
+### Đối chứng e8f5b1e
+
+[Máy chủ cục bộ](capacity.py) giới hạn một tác vụ bằng semaphore. [Ba chuỗi](capacity.txt) cho thấy lúc giữ chỗ thì health trả 503 và nhả chỗ thì trở lại 200. Chỉ dùng loopback. Không suy ra KEVILO bị quá tải.
+
+Với bản sao riêng 290 mốc, kiểm tra lại bằng python -B evidence/TEST-02/issue-87/round2/restore_check.py ARCHIVE SHA256. Thay hai đối số bằng đường dẫn bản lưu đáng tin cậy và mã SHA-256 ghi lúc lưu. Dùng Python 3.12. Lệnh giải nén vào thư mục tạm, kiểm tra đích, phiên bản, trạng thái và 290 hàng rồi tự dọn thư mục tạm. Không cần đăng nhập AWS. Bản kiểm tra đã qua với mã băm trong restore.txt.
