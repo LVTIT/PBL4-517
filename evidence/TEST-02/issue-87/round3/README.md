@@ -82,6 +82,23 @@ Bản ghi gốc lưu trường `summary.job_ms.median` bằng giá trị thứ b
 
 Thời gian cả nhóm ở mức 4 bằng 35,9–45,6% mức 1 theo bốn cặp đối chiếu. Trung vị một tác vụ cao hơn 6,95–64,73%. Mỗi tổ hợp chỉ đo một đợt. Không có số liệu để xác định tranh chấp CPU hay nguyên nhân chênh lệch.
 
+### Bảng 59b · CPU và RAM trên EC2 đo ngày 26/12
+
+[Bản trích EC2](multi-host/ec2-resources.txt) giữ giờ UTC từ journal của systemd và sysstat (sa26), đã bỏ tên máy, tên người dùng và tiền tố tiến trình. Bảng dưới đổi sang UTC+7. Đối chiếu với [24 tác vụ EC2](multi-host/measurement-ec2.jsonl) theo đồng hồ cùng máy.
+
+| Nhóm | Phiên | Tác vụ đầu bắt đầu | Tác vụ cuối kết thúc | Phiên kết thúc | CPU cả phiên (giây) |
+|---|---:|---:|---:|---:|---:|
+| web-c1 | 634 | 07:00:13,349 | 07:00:15,265 | 07:00:15,324 | 1,408 |
+| web-c4 | 635 | 07:00:37,790 | 07:00:38,664 | 07:00:38,723 | 1,483 |
+| measurement-c1 | 636 | 07:00:59,649 | 07:01:01,692 | 07:01:01,754 | 1,910 |
+| measurement-c4 | 637 | 07:01:24,410 | 07:01:25,269 | 07:01:25,328 | 1,416 |
+
+Mỗi phiên chứa trọn sáu khoảng chạy và kết thúc sau tác vụ cuối khoảng 59–62 ms. Đây là đối chiếu theo thời gian. Nhật ký không có khóa nối mã tác vụ với phiên. Tổng 6,217 giây CPU gồm cả tiến trình phụ trong bốn phiên. Không cộng thêm số liệu của nhóm người dùng bao ngoài vì sẽ đếm trùng.
+
+Từ 07:00 đến 07:10, sysstat ghi CPU toàn máy ở chế độ người dùng 0,67%, hệ thống 0,18%, chờ I/O 0,03%, steal 0,08% và nhàn rỗi 99,04%. Cửa sổ 600 giây chứa cả thời gian ngoài phép đo. RAM toàn máy tại 07:10 bằng 171.432 KiB / 1.024 ≈ 167,4 MiB (9,12%). Đây là một mẫu sau khi đo, không phải trung bình hay đỉnh RAM lúc chạy.
+
+Trên laptop, hồ sơ chỉ có số CPU và tổng RAM. Không thấy bộ thu trong `logman query` lúc rà soát và không có quyền đọc thư mục PerfLogs. Không dùng số liệu đo lưu trữ đợt 2 thay cho tài nguyên của tác vụ đợt 3.
+
 ### Giới hạn
 
 - Đợt này có hai máy đích và bảy cổng mỗi tác vụ. Chưa thực hiện đúng ba cấu hình 1 × 100, 10 × 10 và 100 × 1. Thử nghiệm chia 100 bản ghi ở đợt 2 chỉ đo lưu trữ.

@@ -9,6 +9,8 @@ send alerts or run Nmap.
 """
 from __future__ import annotations
 
+from datetime import datetime
+from decimal import Decimal
 import json
 from pathlib import Path
 import sys
@@ -28,7 +30,40 @@ def load_jsonl(path: Path) -> list[dict]:
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def check_resources() -> None:
+    """Validate the time correlation in Table 59b without inferring per-job CPU."""
+    lines = (MH / "ec2-resources.txt").read_text(encoding="utf-8").splitlines()
+    rows = load_jsonl(MH / "measurement-ec2.jsonl")
+    phases = ["web-c1", "web-c4", "measurement-c1", "measurement-c4"]
+    check([r["phase"] for r in rows] == phases, "EC2 resource order")
+    total = Decimal(0)
+    for i, expected in enumerate(["1.408", "1.483", "1.910", "1.416"]):
+        start, stop, usage = lines[i*3:i*3+3]
+        unit = f"session-{634+i}.scope"
+        check(all(unit in line for line in (start, stop, usage)), "session ID")
+        check("Started " in start and "Deactivated successfully" in stop, "session bounds")
+        begin, end = [round(datetime.fromisoformat(line.split()[0]).timestamp() * 1e9)
+                      for line in (start, stop)]
+        jobs = rows[i]["jobs"]
+        check(all(begin <= j["start_epoch_ns"] <= j["end_epoch_ns"] <= end for j in jobs),
+              "job outside corresponding session")
+        gap = (end - max(j["end_epoch_ns"] for j in jobs)) / 1e6
+        check(59 <= round(gap) <= 62, "session end offset")
+        seconds = usage.split("Consumed ")[1].split("s CPU time.")[0]
+        check(seconds == expected, "Table 59b session CPU")
+        total += Decimal(seconds)
+    check(total == Decimal("6.217"), "session CPU sum")
+    cpu = dict(zip(lines[13].split(";"), lines[14].split(";")))
+    ram = dict(zip(lines[15].split(";"), lines[16].split(";")))
+    check(cpu["timestamp"] == ram["timestamp"] == "2026-12-26 00:10:00 UTC"
+          and cpu["interval"] == "600" and cpu["CPU"] == "-1", "host sample window")
+    check(cpu["%user"] == "0.67" and cpu["%system"] == "0.18", "host CPU")
+    check(round(int(ram["kbmemused"]) / 1024, 1) == 167.4
+          and ram["%memused"] == "9.12", "host memory snapshot")
+
+
 def main() -> int:
+    check_resources()
     runs = load_jsonl(SG / "runs.jsonl")
     check([row["phase"] for row in runs] == ["allow", "block-1", "block-2", "block-3", "recovered"],
           "SG phase order")

@@ -1,0 +1,17 @@
+2026-12-25T23:59:57.885028+00:00 Started session-634.scope - Session 634.
+2026-12-26T00:00:15.323734+00:00 session-634.scope: Deactivated successfully.
+2026-12-26T00:00:15.324334+00:00 session-634.scope: Consumed 1.408s CPU time.
+2026-12-26T00:00:22.298082+00:00 Started session-635.scope - Session 635.
+2026-12-26T00:00:38.723098+00:00 session-635.scope: Deactivated successfully.
+2026-12-26T00:00:38.723592+00:00 session-635.scope: Consumed 1.483s CPU time.
+2026-12-26T00:00:44.191079+00:00 Started session-636.scope - Session 636.
+2026-12-26T00:01:01.754009+00:00 session-636.scope: Deactivated successfully.
+2026-12-26T00:01:01.754589+00:00 session-636.scope: Consumed 1.910s CPU time.
+2026-12-26T00:01:08.917099+00:00 Started session-637.scope - Session 637.
+2026-12-26T00:01:25.328393+00:00 session-637.scope: Deactivated successfully.
+2026-12-26T00:01:25.328604+00:00 session-637.scope: Consumed 1.416s CPU time.
+
+interval;timestamp;CPU;%user;%nice;%system;%iowait;%steal;%idle
+600;2026-12-26 00:10:00 UTC;-1;0.67;0.00;0.18;0.03;0.08;99.04
+interval;timestamp;kbmemfree;kbavail;kbmemused;%memused;kbbuffers;kbcached;kbcommit;%commit;kbactive;kbinact;kbdirty
+600;2026-12-26 00:10:00 UTC;783588;1493444;171432;9.12;68564;754052;518540;27.60;276764;608560;2200
