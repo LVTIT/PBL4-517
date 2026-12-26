@@ -1,0 +1,14 @@
+captured_utc: 2026-12-26T00:03:16Z
+region: ap-southeast-1
+url: https://ap-southeast-1.console.aws.amazon.com/cloudtrailv2/home?region=ap-southeast-1#/events?ReadOnly=false
+view: CloudTrail -> Event history, table also displayed in UTC+07:00 console time
+resource: AWS::EC2::SecurityGroup sg-0f7ff3c4099863db0
+note: CloudTrail is an independent AWS control-plane record of the console actions below. Times converted to UTC by subtracting 7 hours.
+
+Event name | Event time (UTC+07:00) | Event time (UTC) | User name | Event source | Resource type | Resource name
+RevokeSecurityGroupIngress | December 26, 2026, 07:02:51 | 2026-12-26T00:02:51Z | root | ec2.amazonaws.com | AWS::EC2::SecurityGroup | sg-0f7ff3c4099863db0
+AuthorizeSecurityGroupIngress | December 26, 2026, 06:58:14 | 2026-12-25T23:58:14Z | root | ec2.amazonaws.com | AWS::EC2::SecurityGroup | sg-0f7ff3c4099863db0
+AuthorizeSecurityGroupIngress | December 26, 2026, 06:57:35 | 2026-12-25T23:57:35Z | root | ec2.amazonaws.com | AWS::EC2::SecurityGroup | sg-0f7ff3c4099863db0
+RevokeSecurityGroupIngress | December 26, 2026, 06:56:56 | 2026-12-25T23:56:56Z | root | ec2.amazonaws.com | AWS::EC2::SecurityGroup | sg-0f7ff3c4099863db0
+AuthorizeSecurityGroupIngress | December 26, 2026, 06:55:30 | 2026-12-25T23:55:30Z | root | ec2.amazonaws.com | AWS::EC2::SecurityGroup | sg-0f7ff3c4099863db0
+Inbound rule IDs observed in the console: sgr-0d70064047b78b186 (first allow), sgr-0b46c6a6d4de44deb (restore), sgr-0fe65752ce8e96d19 (benchmark self source)

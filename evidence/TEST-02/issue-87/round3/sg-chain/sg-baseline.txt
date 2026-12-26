@@ -1,0 +1,87 @@
+captured_utc: 2026-12-25T23:52:09.002Z
+region: ap-southeast-1
+url: https://ap-southeast-1.console.aws.amazon.com/ec2/home?region=ap-southeast-1#SecurityGroup:group-id=sg-0f7ff3c4099863db0
+instance: PBL4-517-Scanner i-0e6343b1dba762f55 (EC2 console Instances list, captured 2026-12-25T23:49Z)
+view: EC2 Console -> Security Groups -> PBL4-Scanner-SG -> Inbound rules before adding the test rule
+text:
+sg-0f7ff3c4099863db0 - PBL4-Scanner-SG
+Actions
+Details
+Security group name
+PBL4-Scanner-SG
+Security group ID
+sg-0f7ff3c4099863db0
+Description
+Security group for PBL4 monitoring server
+VPC ID
+vpc-0ab08b95c1ba6251d
+Owner
+[account ID omitted]
+Inbound rules count
+1 Permission entry
+Outbound rules count
+1 Permission entry
+Max rules - new
+Disabled
+Inbound rules
+Outbound rules
+Sharing
+VPC associations
+Related resources - new
+Tags
+
+
+Inbound rules (1)
+Manage tags
+Edit inbound rules
+1
+
+Name
+
+Security group rule ID
+
+IP version
+
+Type
+
+Protocol
+
+Port range
+
+Source
+
+Description
+
+Name
+
+Security group rule ID
+
+IP version
+
+Type
+
+Protocol
+
+Port range
+
+Source
+
+Description
+
+
+
+–
+
+sgr-0f8b0289492341102
+
+IPv4
+
+SSH
+
+TCP
+
+22
+
+171.225.184.89/32
+
+–

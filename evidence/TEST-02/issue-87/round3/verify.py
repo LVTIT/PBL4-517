@@ -1,0 +1,131 @@
+"""Offline consistency checks for the Issue #87 round-3 AWS evidence.
+
+Run from the repository root:
+    python -B evidence/TEST-02/issue-87/round3/verify.py
+
+The script reads the saved console extracts, CloudTrail extract, scanner audit,
+state, stdout records and two-host benchmark records. It does not contact AWS,
+send alerts or run Nmap.
+"""
+from __future__ import annotations
+
+import json
+from pathlib import Path
+import sys
+
+BASE = Path(__file__).resolve().parent
+SG = BASE / "sg-chain"
+MH = BASE / "multi-host"
+FAILS: list[str] = []
+
+
+def check(condition: bool, message: str) -> None:
+    if not condition:
+        FAILS.append(message)
+
+
+def load_jsonl(path: Path) -> list[dict]:
+    return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+
+
+def main() -> int:
+    runs = load_jsonl(SG / "runs.jsonl")
+    check([row["phase"] for row in runs] == ["allow", "block-1", "block-2", "block-3", "recovered"],
+          "SG phase order")
+    check([row["exit_code"] for row in runs] == [0, 1, 1, 1, 0], "SG exit codes")
+    for row in runs:
+        check(row["target"] == "18.143.141.53" and row["ports"] == "18444", "SG target/port")
+        check(row["git_head"] == "e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1", "SG revision")
+        check((SG / row["stdout"]).is_file() and (SG / row["stderr"]).is_file(), "SG stdout/stderr")
+
+    audit = load_jsonl(SG / "state" / "scanner.state.json.audit.log")
+    committed = [row for row in audit if row.get("phase") == "committed"]
+    expected = [
+        ("INITIAL_SCAN", {"18444": "open"}),
+        ("SCAN_UNCERTAIN", {"18444": "filtered"}),
+        ("NO_CHANGE", {"18444": "filtered"}),
+        ("PORT_CONFIRMATION_STALE", {"18444": "filtered"}),
+        ("SCAN_RECOVERED", {"18444": "open"}),
+    ]
+    check(len(committed) == 5, "SG committed count")
+    for row, (event, results) in zip(committed, expected):
+        check(row.get("event") == event, f"SG event {event}")
+        check(row.get("results") == results, f"SG results {event}")
+        check(row.get("pending_alerts") == 0, f"SG alert pending {event}")
+        check(row.get("target") == "18.143.141.53", f"SG audit target {event}")
+    check(len({row["scan_id"] for row in audit if row.get("phase") == "intent"}) == 5, "SG scan ids")
+    check(len({event_id for row in committed for event_id in row.get("event_ids", [])}) == 4,
+          "SG event ids")
+
+    state = json.loads((SG / "state" / "scanner.state.json").read_text(encoding="utf-8"))
+    record = state["18.143.141.53"]
+    check(record["baseline_open_ports"] == [18444], "SG baseline")
+    check(record["unresolved_ports"] == [] and record["pending_alerts"] == [], "SG final queues")
+    check(record["port_states"]["18444"]["last_confirmed_state"] == "open", "SG final confirmation")
+    check(record["port_states"]["18444"]["stale"] is False, "SG final stale")
+
+    for name in ("sg-baseline.txt", "sg-allow.txt", "sg-block.txt", "sg-restore.txt",
+                 "sg-cleanup.txt", "sg-benchmark-allow-self.txt", "cloudtrail-sg-events.txt",
+                 "cleanup-probe.txt"):
+        check((SG / name).is_file(), f"missing {name}")
+    check("sgr-0d70064047b78b186" in (SG / "sg-allow.txt").read_text(encoding="utf-8"), "allow rule id")
+    check("sgr-0d70064047b78b186" in (SG / "sg-block.txt").read_text(encoding="utf-8"), "block rule id")
+    check("sgr-0b46c6a6d4de44deb" in (SG / "sg-restore.txt").read_text(encoding="utf-8"), "restore rule id")
+    check("22/open" in (SG / "cleanup-probe.txt").read_text(encoding="utf-8"), "cleanup SSH open")
+    check("18444/filtered" in (SG / "cleanup-probe.txt").read_text(encoding="utf-8"), "cleanup test filtered")
+    cloudtrail = (SG / "cloudtrail-sg-events.txt").read_text(encoding="utf-8")
+    for event in ("AuthorizeSecurityGroupIngress", "RevokeSecurityGroupIngress"):
+        check(event in cloudtrail, f"CloudTrail {event}")
+    for stamp in ("2026-12-25T23:55:30Z", "2026-12-25T23:56:56Z",
+                  "2026-12-25T23:57:35Z", "2026-12-26T00:02:51Z"):
+        check(stamp in cloudtrail, f"CloudTrail {stamp}")
+
+    records = load_jsonl(MH / "records.jsonl")
+    check(len(records) == 8, "benchmark record count")
+    phases = {"web-c1", "web-c4", "measurement-c1", "measurement-c4"}
+    check({row["phase"] for row in records} == phases, "benchmark phases")
+    check({row["host"]["role"] for row in records} == {"windows-laptop", "measurement-ec2"},
+          "benchmark hosts")
+    check({row["target_label"] for row in records} == {"web-ec2", "measurement-ec2"},
+          "benchmark targets")
+    total_jobs = 0
+    total_ports = 0
+    for row in records:
+        summary = row["summary"]
+        total_jobs += summary["ok"]
+        total_ports += summary["port_observations"]
+        check(summary["jobs"] == 6 and summary["ok"] == 6 and summary["failed"] == 0,
+              f"benchmark jobs {row['phase']} {row['host']['role']}")
+        check(summary["completion_rate"] == 1.0, "benchmark completion")
+        check(summary["port_observations"] == 42, "benchmark port observations")
+        check(summary["event_types"] == {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6},
+              "benchmark events")
+        check(row["sources"]["revision"] == "e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1", "benchmark revision")
+        expected_counts = {"open": 12, "closed": 0, "filtered": 30, "other": 0}
+        if row["host"]["role"] == "measurement-ec2" and row["target_label"] == "measurement-ec2":
+            expected_counts = {"open": 6, "closed": 0, "filtered": 36, "other": 0}
+        check(summary["class_totals"] == expected_counts, "benchmark classifications")
+    check(total_jobs == 48 and total_ports == 336, "benchmark totals")
+
+    for phase in phases:
+        starts = {row["scheduled_start_epoch_ns"] for row in records if row["phase"] == phase}
+        check(len(starts) == 1, f"benchmark synchronized start {phase}")
+    transcript = (MH / "matrix-transcript.txt").read_text(encoding="utf-8")
+    for phase in phases:
+        check(f"phase: {phase}" in transcript, f"transcript {phase}")
+    check("52.221.157.206" not in (MH / "records.jsonl").read_text(encoding="utf-8"),
+          "target IP should not be stored in records")
+
+    if FAILS:
+        print("FAIL")
+        for item in FAILS:
+            print("-", item)
+        return 1
+    print("PASS")
+    print(f"SG phases: {len(runs)}, committed events: {len(committed)}, alert backlogs: 0/5")
+    print(f"Benchmark: {total_jobs} jobs, {total_ports} port observations, 4 phases, 2 hosts, 2 targets")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

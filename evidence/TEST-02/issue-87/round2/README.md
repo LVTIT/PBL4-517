@@ -27,7 +27,7 @@ Cận dưới lấy lúc bắt đầu gửi trừ lúc thay đổi. Không lấy
 
 ## Mạng và giới hạn
 
-AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../../issue-86/README.md) và [lab có nhãn](../../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Chưa có chuỗi ba trạng thái SG trên EC2 thử kèm phân loại và cảnh báo, đo nhiều host qua mạng hay nhãn quá tải trên website thật. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
+AWS Console hiển thị hai máy đang chạy trong cùng VPC ở Singapore. Máy đo ở ap-southeast-1a, subnet kết thúc d0e3a, máy web ở ap-southeast-1c, subnet kết thúc dbd89. Đường đi từ hệ điều hành máy đo dùng ens5 qua cổng mặc định. [Cấu hình đối chiếu cũ](../../issue-86/README.md) và [lab có nhãn](../../issue-86/lab.md) không chứng minh đã thay SG ngày 26/12. Đợt 3 tại [round3](../round3/README.md) bổ sung chuỗi SG thật trên EC2 thử và 48 job quét từ hai máy; các số liệu trong tệp này vẫn chỉ thuộc đợt 2. Việc quy trách nhiệm thay đổi cho firewall cần chứng cứ quản trị độc lập.
 
 ## Lưu giữ
 

@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo cáo quét cổng — 18.143.141.53</title>
+  <style>:root {
+  color-scheme: light;
+  --page: #eff4f8;
+  --paper: #fff;
+  --ink: #14253a;
+  --muted: #485b71;
+  --line: #d5e0eb;
+  --navy: #102943;
+  --accent: #15518a;
+  --accent-bg: #edf5ff;
+  --open: #116044;
+  --open-bg: #e5f4eb;
+  --closed: #394a61;
+  --closed-bg: #edf1f6;
+  --uncertain: #744600;
+  --uncertain-bg: #fff4d8;
+  --error: #993048;
+  --error-bg: #fff3f5;
+  --radius: 12px;
+  --gap: clamp(12px, 1.5vw, 24px);
+  --inset: clamp(12px, 1.45vw, 24px);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background: var(--page);
+  font: 1rem / 1.5 system-ui, "Segoe UI", sans-serif;
+}
+
+main {
+  min-block-size: 100vh;
+  padding: clamp(12px, 2vw, 32px);
+}
+
+h1, h2, h3, p, dl { margin: 0; }
+h1 { font-size: clamp(1.55rem, 2.6vw, 2.5rem); line-height: 1.16; }
+h2 { font-size: 1.16rem; line-height: 1.3; }
+h3 { font-size: 1rem; }
+code {
+  font: 0.92em ui-monospace, Consolas, monospace;
+  overflow-wrap: anywhere;
+}
+
+.report-header {
+  margin-bottom: var(--gap);
+  padding: var(--inset);
+  border-radius: var(--radius);
+  color: var(--paper);
+  background: var(--navy);
+}
+
+.heading {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px 20px;
+}
+
+button {
+  min-height: 44px;
+  padding: 0.5em 0.85em;
+  border: 1px solid #9eb6cd;
+  border-radius: 7px;
+  color: var(--navy);
+  background: var(--paper);
+  font: inherit;
+  font-weight: 650;
+  cursor: pointer;
+}
+button:hover { background: #e8f2ff; }
+button:active { background: #d4e7fb; }
+button:focus-visible { outline: 3px solid #aed8ff; outline-offset: 3px; }
+
+.metadata {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px clamp(16px, 3vw, 52px);
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid #54708b;
+  font-size: 0.95rem;
+}
+.metadata div { min-width: 0; }
+.metadata dt { color: #cfdfef; font-size: 0.88rem; }
+dd { margin: 1px 0 0; overflow-wrap: anywhere; }
+
+.outcome, .panel {
+  min-width: 0;
+  margin-bottom: var(--gap);
+  padding: var(--inset);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--paper);
+}
+.outcome {
+  display: grid;
+  gap: 12px 24px;
+  border-inline-start: 4px solid var(--accent);
+  align-items: center;
+}
+.outcome h2 { font-size: clamp(1.25rem, 2vw, 1.7rem); }
+.outcome p { margin-top: 6px; max-width: 70ch; }
+.outcome .scan-count {
+  margin: 0 0 4px;
+  color: var(--accent);
+  font-size: 0.93rem;
+  font-weight: 650;
+}
+.partial { border-inline-start-color: var(--uncertain); }
+.error { border-inline-start-color: var(--error); background: var(--error-bg); }
+.reason { overflow-wrap: anywhere; }
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.metrics div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 8px;
+}
+.metrics dt { font-size: 0.875rem; font-weight: 600; overflow-wrap: anywhere; }
+.metrics dd { order: -1; font-size: 1.6rem; font-weight: 750; line-height: 1.1; }
+
+.report-grid, .side-column { min-width: 0; }
+.results h2 + p, .next-step h2 + p, .help { margin-top: 8px; }
+.next-step p { max-width: 64ch; }
+.next-step strong { color: var(--accent); }
+
+table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  margin-top: 12px;
+  font-size: 0.91rem;
+}
+.port-col { width: 29%; }
+.state-col { width: 33%; }
+th, td {
+  padding: 9px 5px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+thead { background: var(--closed-bg); }
+tbody tr:last-child > * { border-bottom: 0; }
+tbody tr.changed-row { background: var(--accent-bg); }
+tbody th small {
+  display: block;
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 400;
+}
+.state {
+  display: inline-block;
+  padding: 3px 5px;
+  border-radius: 5px;
+  font-weight: 650;
+  line-height: 1.35;
+}
+.open { color: var(--open); background: var(--open-bg); }
+.closed { color: var(--closed); background: var(--closed-bg); }
+.filtered, .not_measured { color: var(--uncertain); background: var(--uncertain-bg); }
+
+.entries { list-style: none; margin: 4px 0 0; padding: 0; }
+.entries li { padding-top: 10px; overflow-wrap: anywhere; }
+.entries li + li { margin-top: 10px; border-top: 1px solid var(--line); }
+.entries p, .entries h3 + p { margin-top: 4px; }
+.entries h3 code { font-weight: 700; }
+.events span, .events code { display: block; }
+.events code { margin-top: 4px; color: var(--muted); }
+.help, .score { color: var(--muted); }
+.score { font-size: 0.9rem; }
+.limits {
+  padding: 12px 2px;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.limits h2 { color: var(--ink); }
+ul:not(.entries) { margin: 8px 0; padding-inline-start: 20px; }
+
+@media screen and (max-width: 37.99rem) {
+  .heading { gap: 8px; }
+  .heading button { font-size: 0.875rem; }
+  tbody th small { text-wrap: balance; }
+}
+
+@media screen and (min-width: 38rem) {
+  .metrics { gap: 10px; }
+  .metrics div { padding: 10px 12px; }
+  table { font-size: 0.975rem; }
+  th, td { padding: 10px 12px; }
+  .state { padding: 3px 8px; }
+}
+
+@media screen and (min-width: 60rem) {
+  .outcome:has(.metrics) { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+  .report-grid {
+    display: grid;
+    align-items: start;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    column-gap: var(--gap);
+  }
+  .port-details .entries {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 27rem), 1fr));
+    gap: 10px 24px;
+  }
+  .port-details .entries li { border-top: 1px solid var(--line); margin-top: 8px; }
+}
+
+@page { size: A4; margin: 13mm; }
+@media print {
+  :root {
+    --paper: #fff;
+    --page: #fff;
+    --ink: #000;
+    --muted: #222;
+    --line: #aaa;
+    --accent: #000;
+    --gap: 10px;
+    --inset: 0;
+  }
+  body { font-size: 10pt; }
+  main { min-block-size: 0; padding: 0; }
+  button { display: none; }
+  h1 { font-size: 18pt; }
+  h2, .outcome h2 { font-size: 12pt; }
+  h3 { font-size: 10pt; }
+  .report-header, .outcome, thead, tbody tr.changed-row, .open, .closed, .filtered {
+    color: var(--ink);
+    background: var(--paper);
+  }
+  .metadata { margin-top: 6px; padding-top: 6px; border-color: var(--line); }
+  .metadata dt { color: var(--muted); }
+  .metadata, .metadata dt, table, .metrics dt, tbody th small, .limits, .score, .outcome .scan-count {
+    font-size: 9pt;
+  }
+  .outcome, .panel { display: block; border: 0; border-top: 1px solid var(--line); }
+  .outcome, .panel, .limits { border-radius: 0; padding: 7px 0 0; }
+  .metrics { margin-top: 5px; }
+  .metrics div { padding: 4px 0; }
+  .metrics dd { font-size: 13pt; }
+  table { margin-top: 6px; }
+  th, td { padding: 4px 6px; }
+  .state { padding: 0; }
+  .entries li { padding-top: 4px; }
+  .entries li + li { margin-top: 5px; }
+  thead { display: table-header-group; }
+  tr, .outcome, .next-step, .entries li { break-inside: avoid; }
+  h2 { break-after: avoid; }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="report-header">
+      <div class="heading">
+        <h1>Báo cáo quét cổng</h1>
+        <button type="button" onclick="window.print()">In / Lưu PDF</button>
+      </div>
+      <dl class="metadata">
+        <div><dt>Địa chỉ quét</dt><dd><code>18.143.141.53</code></dd></div>
+        <div><dt>Lúc quét</dt><dd><time datetime="2026-12-25T23:57:45.391042+00:00">26/12/2026 06:57:45 (UTC+07:00)</time></dd></div>
+        <div><dt>Cách quét</dt><dd>Nmap TCP Connect</dd></div><div><dt>Thời gian quét</dt><dd>0.21 giây</dd></div>
+      </dl>
+    </header>
+    <section class="outcome" aria-labelledby="outcome-title">
+      <div>
+        <p class="scan-count">Đã quét 1 cổng</p>
+        <h2 id="outcome-title">Đã xác định lại trạng thái các cổng</h2>
+
+      </div>
+      <dl class="metrics" aria-label="Tổng hợp kết quả TCP"><div class="open"><dt>Kết nối được</dt><dd>1</dd></div><div class="closed"><dt>Kết nối bị từ chối</dt><dd>0</dd></div><div class="filtered"><dt>Chưa xác định</dt><dd>0</dd></div></dl>
+    </section>
+    <div class="report-grid">
+      <section class="panel results" aria-labelledby="ports-title">
+      <h2 id="ports-title">Kết quả theo cổng</h2>
+      <table aria-labelledby="ports-title">
+        <colgroup><col class="port-col"><col class="state-col"><col></colgroup>
+        <thead><tr><th scope="col">Cổng</th><th scope="col">Kết quả TCP</th>
+          <th scope="col">So với mốc đã lưu</th></tr></thead>
+        <tbody><tr><th scope="row"><code>18444/tcp</code><small>Chưa rõ dịch vụ</small></th><td><span class="state open">Kết nối được</span></td><td>Đã mở từ trước</td></tr></tbody>
+      </table>
+    </section>
+      <div class="side-column">
+        <section class="panel next-step" aria-labelledby="next-title">
+          <h2 id="next-title">Việc cần kiểm tra</h2>
+          <p>Đối chiếu các cổng kết nối được với danh sách dịch vụ dự kiến trên máy đích.</p>
+        </section>
+        <section class="panel" aria-labelledby="events-title">
+        <h2 id="events-title">Mã sự kiện</h2>
+        <ul class="entries events"><li><span>Đã xác định lại trạng thái cổng</span><code>38faa18d602b425b8cc8f99c22f56adf</code></li></ul>
+      </section>
+      </div>
+    </div>
+    <section class="panel port-details" aria-labelledby="details-title">
+      <h2 id="details-title">Chi tiết cổng mở</h2>
+      <p class="help">Mức tham khảo là bảng tra cứu của nhóm, không phải CVSS hay kết luận lỗ hổng. Quét TCP chỉ xác nhận khả năng kết nối.</p>
+      <ul class="entries"><li><h3><code>18444/tcp</code></h3><p class="score">Mức tham khảo theo cổng: LOW</p><p>Đối chiếu tiến trình bằng <code>netstat -tlpn</code> hoặc <code>ss -tlpn</code> trên máy chủ.</p></li></ul>
+    </section>
+    <section class="limits" aria-labelledby="limits-title">
+      <h2 id="limits-title">Cách đọc kết quả</h2>
+      <ul><li>Trạng thái cổng phản ánh kết nối từ máy quét vào thời điểm ghi nhận.</li><li>Chưa xác định (timeout/filtered) nghĩa là phép đo chưa xác nhận được cổng mở hay đóng; không suy ra là đang mở hoặc đã đóng.</li><li>Mức tham khảo theo cổng là bảng tra cứu của nhóm, không phải CVSS và không kết luận lỗ hổng.</li><li>Tên dịch vụ trong bảng là gợi ý theo số cổng. Chi tiết có banner nếu đã thu thập.</li><li>Đây không phải kiểm thử toàn diện ứng dụng, TLS hay quyền truy cập.</li><li>Không đưa báo cáo này lên Internet nếu có thông tin hạ tầng nhạy cảm.</li></ul>
+    </section>
+  </main>
+</body>
+</html>
