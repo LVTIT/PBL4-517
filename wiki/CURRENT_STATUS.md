@@ -120,6 +120,8 @@ Tiêu chí máy ngoài AWS của #35 vẫn mở.
 
 **Giai đoạn 2 · Minh chứng chuyển tiếp cho đợt demo bản triển khai (chưa hoàn thành)**
 
+[Issue #83](https://github.com/LVTIT/PBL4-517/issues/83) điều phối demo AWS và tổng hợp kết quả. Mỗi thành viên nhận phần trên Issue, lưu một bản riêng từ [mẫu báo cáo Word](../evidence/83-aws-demo/Mau-bao-cao-KEVILO.docx) và nhân bản trang thứ hai cho từng ca. Chỉ chia sẻ bản đã che thông tin nhạy cảm. Mẫu trống chưa xác nhận phiên bản đang chạy hay kết quả nghiệm thu.
+
 Ghi riêng kết quả của bản triển khai và đối chứng từ lab cô lập. Giữ website công khai ở cấu hình an toàn.
 
 - [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác sửa đơn.
