@@ -1,0 +1,74 @@
+2026-11-30T13:44:17.4854578Z ##[group]Run python -m unittest discover -s scanner/tests -v
+2026-11-30T13:44:19.3282596Z test_cli_and_bot_use_dotenv_paths_outside_repository_cwd (test_config.ConfigurationTests.test_cli_and_bot_use_dotenv_paths_outside_repository_cwd) ... ok
+2026-11-30T13:44:19.3290162Z test_env_precedence_empty_disable_bom_quotes_and_no_export (test_config.ConfigurationTests.test_env_precedence_empty_disable_bom_quotes_and_no_export) ... ok
+2026-11-30T13:44:19.3297731Z test_existing_legacy_baseline_is_selected_without_reset (test_config.ConfigurationTests.test_existing_legacy_baseline_is_selected_without_reset) ... ok
+2026-11-30T13:44:19.3310782Z test_uncertain_scan_still_reports_output_without_claiming_failure (test_config.ConfigurationTests.test_uncertain_scan_still_reports_output_without_claiming_failure) ... ok
+2026-11-30T13:44:19.3315755Z test_audit_write_failure_is_not_silently_successful (test_monitoring_safety.MonitoringSafetyTests.test_audit_write_failure_is_not_silently_successful) ... ok
+2026-11-30T13:44:19.3351415Z test_backoff_events_do_not_block_a_new_due_alert (test_monitoring_safety.MonitoringSafetyTests.test_backoff_events_do_not_block_a_new_due_alert) ... ok
+2026-11-30T13:44:19.3362513Z test_callbacks_use_the_same_sender_boundary (test_monitoring_safety.MonitoringSafetyTests.test_callbacks_use_the_same_sender_boundary) ... ok
+2026-11-30T13:44:19.3367754Z test_closed_port_alert_does_not_claim_remaining_database_is_safe (test_monitoring_safety.MonitoringSafetyTests.test_closed_port_alert_does_not_claim_remaining_database_is_safe) ... ok
+2026-11-30T13:44:19.3371578Z test_command_without_authenticated_sender_is_rejected (test_monitoring_safety.MonitoringSafetyTests.test_command_without_authenticated_sender_is_rejected) ... ok
+2026-11-30T13:44:19.3379413Z test_invalid_retry_metadata_preserves_entire_state (test_monitoring_safety.MonitoringSafetyTests.test_invalid_retry_metadata_preserves_entire_state) ... ok
+2026-11-30T13:44:19.3386840Z test_legacy_baseline_without_outbox_still_loads (test_monitoring_safety.MonitoringSafetyTests.test_legacy_baseline_without_outbox_still_loads) ... ok
+2026-11-30T13:44:19.3391417Z test_listener_missing_sender_allowlist_fails_before_any_network_call (test_monitoring_safety.MonitoringSafetyTests.test_listener_missing_sender_allowlist_fails_before_any_network_call) ... [output removed]
+2026-11-30T13:44:19.3392536Z ok
+2026-11-30T13:44:19.3399354Z test_malformed_pending_state_is_rejected_without_advancing_baseline (test_monitoring_safety.MonitoringSafetyTests.test_malformed_pending_state_is_rejected_without_advancing_baseline) ... ok
+2026-11-30T13:44:19.3412370Z test_only_allowed_chat_and_sender_can_scan (test_monitoring_safety.MonitoringSafetyTests.test_only_allowed_chat_and_sender_can_scan) ... ok
+2026-11-30T13:44:19.3459538Z test_remote_targets_hostnames_and_large_scans_are_rejected (test_monitoring_safety.MonitoringSafetyTests.test_remote_targets_hostnames_and_large_scans_are_rejected) ... ok
+2026-11-30T13:44:19.3478936Z test_scan_returns_failure_when_audit_disk_write_fails (test_monitoring_safety.MonitoringSafetyTests.test_scan_returns_failure_when_audit_disk_write_fails) ... [output removed]
+2026-11-30T13:44:19.3480139Z ok
+2026-11-30T13:44:19.3480921Z test_unknown_port_is_not_reported_as_only_public_web_ports (test_monitoring_safety.MonitoringSafetyTests.test_unknown_port_is_not_reported_as_only_public_web_ports) ... ok
+2026-11-30T13:44:19.3492509Z test_watch_recovers_after_dns_failure_and_audits_both_runs (test_monitoring_safety.MonitoringSafetyTests.test_watch_recovers_after_dns_failure_and_audits_both_runs) ... [output removed]
+2026-11-30T13:44:19.3501836Z ok
+2026-11-30T13:44:19.4166886Z test_failed_nmap_preserves_state_and_records_failure (test_nmap_backend.NmapBackendTests.test_failed_nmap_preserves_state_and_records_failure) ... [output removed]
+2026-11-30T13:44:19.4168119Z ok
+2026-11-30T13:44:19.4171060Z test_incomplete_or_ambiguous_results_remain_uncertain (test_nmap_backend.NmapBackendTests.test_incomplete_or_ambiguous_results_remain_uncertain) ... ok
+2026-11-30T13:44:19.4172561Z test_invalid_output_cannot_be_applied_to_baseline (test_nmap_backend.NmapBackendTests.test_invalid_output_cannot_be_applied_to_baseline) ... ok
+2026-11-30T13:44:19.5099033Z test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels (test_nmap_backend.NmapBackendTests.test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels) ... ok
+2026-11-30T13:44:19.5102227Z test_runner_uses_one_tcp_target_compact_ports_and_bounded_timeout (test_nmap_backend.NmapBackendTests.test_runner_uses_one_tcp_target_compact_ports_and_bounded_timeout) ... ok
+2026-11-30T13:44:19.5103184Z test_single_aggregate_identifies_all_omitted_ports (test_nmap_backend.NmapBackendTests.test_single_aggregate_identifies_all_omitted_ports) ... ok
+2026-11-30T13:44:19.5117036Z test_atomic_replace_failure_preserves_previous_baseline (test_reliability.ReliabilityTests.test_atomic_replace_failure_preserves_previous_baseline) ... ok
+2026-11-30T13:44:19.5128218Z test_confirmed_refusal_removes_port (test_reliability.ReliabilityTests.test_confirmed_refusal_removes_port) ... ok
+2026-11-30T13:44:19.5130211Z test_corrupt_state_is_preserved_and_rejected (test_reliability.ReliabilityTests.test_corrupt_state_is_preserved_and_rejected) ... ok
+2026-11-30T13:44:19.5159766Z test_failed_channel_persists_across_restart_without_resending_success (test_reliability.ReliabilityTests.test_failed_channel_persists_across_restart_without_resending_success) ... ok
+2026-11-30T13:44:19.5241243Z test_full_outbox_does_not_advance_baseline (test_reliability.ReliabilityTests.test_full_outbox_does_not_advance_baseline) ... ok
+2026-11-30T13:44:19.5346832Z test_full_outbox_recovers_without_losing_new_change (test_reliability.ReliabilityTests.test_full_outbox_recovers_without_losing_new_change) ... ok
+2026-11-30T13:44:19.5358336Z test_initial_outage_does_not_establish_false_empty_baseline (test_reliability.ReliabilityTests.test_initial_outage_does_not_establish_false_empty_baseline) ... ok
+2026-11-30T13:44:19.5369545Z test_new_port_and_unscanned_ports (test_reliability.ReliabilityTests.test_new_port_and_unscanned_ports) ... ok
+2026-11-30T13:44:19.5986978Z test_real_listener_lifecycle (test_reliability.ReliabilityTests.test_real_listener_lifecycle) ... ok
+2026-11-30T13:44:19.5991762Z test_retry_format_preserves_discovery_time_and_sends_only_selected_channel (test_reliability.ReliabilityTests.test_retry_format_preserves_discovery_time_and_sends_only_selected_channel) ... ok
+2026-11-30T13:44:19.6014299Z test_simultaneous_open_close_delivers_both_events (test_reliability.ReliabilityTests.test_simultaneous_open_close_delivers_both_events) ... ok
+2026-11-30T13:44:19.6016379Z test_single_writer_lock_releases_after_failure (test_reliability.ReliabilityTests.test_single_writer_lock_releases_after_failure) ... ok
+2026-11-30T13:44:19.6034912Z test_timeout_is_uncertain_not_closed_and_recovery_is_not_new_port (test_reliability.ReliabilityTests.test_timeout_is_uncertain_not_closed_and_recovery_is_not_new_port) ... ok
+2026-11-30T13:44:19.6038650Z test_discord_embed_reports_uncertain_ports (test_report_ux.AlertPayloadTests.test_discord_embed_reports_uncertain_ports) ... ok
+2026-11-30T13:44:19.6048364Z test_discord_enables_link_buttons_preserves_thread_and_disables_mentions (test_report_ux.AlertPayloadTests.test_discord_enables_link_buttons_preserves_thread_and_disables_mentions) ... ok
+2026-11-30T13:44:19.6050689Z test_uncertain_alert_lists_filtered_ports_and_actions (test_report_ux.AlertPayloadTests.test_uncertain_alert_lists_filtered_ports_and_actions) ... ok
+2026-11-30T13:44:19.6059175Z test_all_action_buttons_dispatch_to_existing_commands (test_report_ux.ChatOpsUxTests.test_all_action_buttons_dispatch_to_existing_commands) ... ok
+2026-11-30T13:44:19.6067606Z test_exit_one_with_filtered_ports_is_a_result_not_a_failure (test_report_ux.ChatOpsUxTests.test_exit_one_with_filtered_ports_is_a_result_not_a_failure) ... ok
+2026-11-30T13:44:19.6073889Z test_exit_one_with_pending_delivery_does_not_invent_filtered_ports (test_report_ux.ChatOpsUxTests.test_exit_one_with_pending_delivery_does_not_invent_filtered_ports) ... ok
+2026-11-30T13:44:19.6079344Z test_failed_scan_sends_last_error_not_raw_stdout (test_report_ux.ChatOpsUxTests.test_failed_scan_sends_last_error_not_raw_stdout) ... ok
+2026-11-30T13:44:19.6080255Z test_help_exposes_report_and_menu (test_report_ux.ChatOpsUxTests.test_help_exposes_report_and_menu) ... ok
+2026-11-30T13:44:19.6086690Z test_invalid_token_stops_before_menu_sync_or_ready_message (test_report_ux.ChatOpsUxTests.test_invalid_token_stops_before_menu_sync_or_ready_message) ... [output removed]
+2026-11-30T13:44:19.6087496Z ok
+2026-11-30T13:44:19.6087978Z test_keyboard_offers_status_and_report (test_report_ux.ChatOpsUxTests.test_keyboard_offers_status_and_report) ... ok
+2026-11-30T13:44:19.6091275Z test_report_callback_reuses_command_boundary (test_report_ux.ChatOpsUxTests.test_report_callback_reuses_command_boundary) ... ok
+2026-11-30T13:44:19.6096888Z test_report_delivery_failure_points_at_local_file (test_report_ux.ChatOpsUxTests.test_report_delivery_failure_points_at_local_file) ... ok
+2026-11-30T13:44:19.6101247Z test_report_names_the_missing_file_when_only_one_is_available (test_report_ux.ChatOpsUxTests.test_report_names_the_missing_file_when_only_one_is_available) ... ok
+2026-11-30T13:44:19.6106867Z test_report_reports_partial_delivery_in_both_directions (test_report_ux.ChatOpsUxTests.test_report_reports_partial_delivery_in_both_directions) ... ok
+2026-11-30T13:44:19.6110397Z test_report_sends_both_latest_files (test_report_ux.ChatOpsUxTests.test_report_sends_both_latest_files) ... ok
+2026-11-30T13:44:19.6114654Z test_report_without_files_explains_next_step (test_report_ux.ChatOpsUxTests.test_report_without_files_explains_next_step) ... ok
+2026-11-30T13:44:19.6121997Z test_scan_summary_parses_count_and_list_without_stray_brackets (test_report_ux.ChatOpsUxTests.test_scan_summary_parses_count_and_list_without_stray_brackets) ... ok
+2026-11-30T13:44:19.6128169Z test_scan_with_no_open_ports_displays_no_ports (test_report_ux.ChatOpsUxTests.test_scan_with_no_open_ports_displays_no_ports) ... ok
+2026-11-30T13:44:19.6132374Z test_status_summarizes_risk_and_uncertain_ports (test_report_ux.ChatOpsUxTests.test_status_summarizes_risk_and_uncertain_ports) ... ok
+2026-11-30T13:44:19.6139704Z test_verify_bot_credentials_rejects_bad_json_without_raising (test_report_ux.ChatOpsUxTests.test_verify_bot_credentials_rejects_bad_json_without_raising) ... ok
+2026-11-30T13:44:19.6538688Z test_document_upload_uses_multipart_and_reports_ok (test_report_ux.DocumentDeliveryTests.test_document_upload_uses_multipart_and_reports_ok) ... ok
+2026-11-30T13:44:19.6539757Z test_missing_document_is_rejected_without_network (test_report_ux.DocumentDeliveryTests.test_missing_document_is_rejected_without_network) ... ok
+2026-11-30T13:44:19.6544401Z test_clean_scan_keeps_a_limitations_section (test_report_ux.ReportPageTests.test_clean_scan_keeps_a_limitations_section) ... ok
+2026-11-30T13:44:19.6547366Z test_error_report_escapes_hostile_text (test_report_ux.ReportPageTests.test_error_report_escapes_hostile_text) ... ok
+2026-11-30T13:44:19.6552314Z test_error_report_replaces_latest_and_never_claims_safety (test_report_ux.ReportPageTests.test_error_report_replaces_latest_and_never_claims_safety) ... ok
+2026-11-30T13:44:19.6556464Z test_html_keeps_scores_and_groups_identical_open_port_guidance (test_report_ux.ReportPageTests.test_html_keeps_scores_and_groups_identical_open_port_guidance) ... ok
+2026-11-30T13:44:19.6593966Z test_same_changes_and_ids_reach_alert_report_and_audit (test_report_ux.ReportPageTests.test_same_changes_and_ids_reach_alert_report_and_audit) ... ok
+2026-11-30T13:44:19.6597645Z test_success_report_escapes_host_and_banner (test_report_ux.ReportPageTests.test_success_report_escapes_host_and_banner) ... ok
+2026-11-30T13:44:19.6600789Z test_uncertain_scan_is_not_reported_as_no_open_ports (test_report_ux.ReportPageTests.test_uncertain_scan_is_not_reported_as_no_open_ports) ... ok
+2026-11-30T13:44:19.6601986Z Ran 66 tests in 0.415s
+2026-11-30T13:44:19.6602246Z OK
