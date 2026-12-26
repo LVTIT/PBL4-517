@@ -38,7 +38,7 @@ def main() -> int:
         check(row["git_head"] == "e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1", "SG revision")
         check((SG / row["stdout"]).is_file() and (SG / row["stderr"]).is_file(), "SG stdout/stderr")
 
-    audit = load_jsonl(SG / "state" / "scanner.state.json.audit.log")
+    audit = load_jsonl(SG / "audit.jsonl")
     committed = [row for row in audit if row.get("phase") == "committed"]
     expected = [
         ("INITIAL_SCAN", {"18444": "open"}),
@@ -57,8 +57,26 @@ def main() -> int:
     check(len({event_id for row in committed for event_id in row.get("event_ids", [])}) == 4,
           "SG event ids")
 
-    state = json.loads((SG / "state" / "scanner.state.json").read_text(encoding="utf-8"))
+    check(len(audit) == 10 and [r["phase"] for r in audit] == ["intent", "committed"] * 5,
+          "intent/committed order")
+    for intent, saved, run in zip(audit[::2], committed, runs):
+        check(intent["scan_id"] == saved["scan_id"], "audit scan id mismatch")
+        check(saved["exit_status"] == run["exit_code"], "audit exit code mismatch")
+    messages = (SG / "telegram.txt").read_text(encoding="utf-8").splitlines()
+    messages = [line for line in messages if line.startswith("PBL4 Security Bot ")]
+    events = [row for row in committed if row["event_ids"]]
+    titles = ["Đã lưu baseline", "Kết quả quét chưa đầy đủ", "Xác nhận cổng đã cũ",
+              "Giám sát đã phục hồi"]
+    check(len(messages) == len(events) == 4, "Telegram message count")
+    for msg, row, title in zip(messages, events, titles):
+        check("Mã sự kiện: " + row["event_ids"][0] + " Received at " in msg
+              and row["detected_at"] in msg and msg.startswith("PBL4 Security Bot " + title),
+              "Telegram transcript mismatch")
+
+    state = json.loads((SG / "final-state.json").read_text(encoding="utf-8"))
     record = state["18.143.141.53"]
+    check(record["last_scan_id"] == committed[-1]["scan_id"]
+          and record["last_events"] == committed[-1]["events"], "last state vs audit")
     check(record["baseline_open_ports"] == [18444], "SG baseline")
     check(record["unresolved_ports"] == [] and record["pending_alerts"] == [], "SG final queues")
     check(record["port_states"]["18444"]["last_confirmed_state"] == "open", "SG final confirmation")
@@ -81,6 +99,8 @@ def main() -> int:
         check(stamp in cloudtrail, f"CloudTrail {stamp}")
 
     records = load_jsonl(MH / "records.jsonl")
+    check(records == load_jsonl(MH / "windows-laptop.jsonl") + load_jsonl(MH / "measurement-ec2.jsonl"),
+          "merged records vs original files")
     check(len(records) == 8, "benchmark record count")
     phases = {"web-c1", "web-c4", "measurement-c1", "measurement-c4"}
     check({row["phase"] for row in records} == phases, "benchmark phases")
@@ -90,7 +110,17 @@ def main() -> int:
           "benchmark targets")
     total_jobs = 0
     total_ports = 0
-    for row in records:
+    medians = [683.3875, 766.4485, 740.768, 792.249, 316.568, 521.481, 335.041, 516.767]
+    for index, row in enumerate(records):
+        jobs = row["jobs"]
+        times = sorted(job["total_ms"] for job in jobs)
+        check(len(jobs) == 6 and all(job["exit_code"] == 1 and job["ok"] for job in jobs),
+              "completion vs inconclusive status")
+        if len(times) == 6 and index < len(medians):
+            check(abs((times[2] + times[3]) / 2 - medians[index]) < 1e-6, "Table 59a median")
+        span = max(j["end_epoch_ns"] for j in jobs) - min(j["start_epoch_ns"] for j in jobs)
+        check(round(span / 1e6, 3) == row["summary"]["wall_span_ms"] and 0 < span < 300_000_000_000,
+              "Table 59a duration")
         summary = row["summary"]
         total_jobs += summary["ok"]
         total_ports += summary["port_observations"]
@@ -104,6 +134,8 @@ def main() -> int:
         expected_counts = {"open": 12, "closed": 0, "filtered": 30, "other": 0}
         if row["host"]["role"] == "measurement-ec2" and row["target_label"] == "measurement-ec2":
             expected_counts = {"open": 6, "closed": 0, "filtered": 36, "other": 0}
+        check(all(sum(j["class_counts"][k] for j in jobs) == v for k, v in expected_counts.items()),
+              "observations vs totals")
         check(summary["class_totals"] == expected_counts, "benchmark classifications")
     check(total_jobs == 48 and total_ports == 336, "benchmark totals")
 
@@ -122,7 +154,7 @@ def main() -> int:
             print("-", item)
         return 1
     print("PASS")
-    print(f"SG phases: {len(runs)}, committed events: {len(committed)}, alert backlogs: 0/5")
+    print(f"SG phases: {len(runs)}, committed rows: {len(committed)}, matching Telegram entries: {len(messages)}")
     print(f"Benchmark: {total_jobs} jobs, {total_ports} port observations, 4 phases, 2 hosts, 2 targets")
     return 0
 

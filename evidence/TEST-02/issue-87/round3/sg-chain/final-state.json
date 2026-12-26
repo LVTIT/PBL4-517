@@ -1,0 +1,36 @@
+{
+  "18.143.141.53": {
+    "baseline_open_ports": [
+      18444
+    ],
+    "baseline_initialized": true,
+    "port_states": {
+      "18444": {
+        "last_observed_state": "open",
+        "last_observed_at": "2026-12-25T23:57:45.391042+00:00",
+        "last_confirmed_state": "open",
+        "last_confirmed_at": "2026-12-25T23:57:45.391042+00:00",
+        "uncertain_since": null,
+        "consecutive_uncertain": 0,
+        "consecutive_missing": 0,
+        "stale": false
+      }
+    },
+    "pending_alerts": [],
+    "unresolved_ports": [],
+    "uncertain_ports": [],
+    "last_scan_at": "2026-12-25T23:57:45.391042+00:00",
+    "target_host": "18.143.141.53",
+    "target_ip": "18.143.141.53",
+    "last_scan_id": "528aba67a5c6444686d82b6628a0785d",
+    "last_events": [
+      {
+        "event_type": "SCAN_RECOVERED",
+        "ports": [
+          18444
+        ],
+        "event_id": "38faa18d602b425b8cc8f99c22f56adf"
+      }
+    ]
+  }
+}

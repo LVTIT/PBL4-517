@@ -10,7 +10,7 @@ Refs #87, Related to #83, #85, #86. Ngày 26/12/2026, giờ Việt Nam (UTC+7). 
 - Security Group `sg-0f7ff3c4099863db0` / `PBL4-Scanner-SG`. Trước thử nghiệm chỉ có một luật vào: SSH TCP 22 từ `171.225.184.89/32` (`sgr-0f8b0289492341102`).
 - Nguồn quét là laptop ngoài AWS, IPv4 công cộng `171.225.184.89`, dùng Nmap 7.92 và scanner tại commit `e5d66e3`.
 - Dịch vụ thử là một HTTP server tạm trên EC2, chỉ mở TCP `18444`, chạy bằng unit tạm `pbl4-sg-chain-18444`. Không đổi website, Web24, dữ liệu hay cổng SSH.
-- Luật thử chỉ cho `171.225.184.89/32` vào TCP `18444`. Khi luật bị thu hồi, gói bị SG bỏ im lặng nên scanner phải phân loại `FILTERED`, không phải `CLOSED`.
+- Luật thử chỉ cho `171.225.184.89/32` vào TCP `18444`. Sau khi luật bị thu hồi, ba lượt quan sát đều ghi `FILTERED`. Không có dữ liệu bắt gói để xác định nơi gói bị loại.
 - Các bản trích console giữ nguyên mã tài nguyên và thời gian; mã tài khoản AWS đã được thay bằng `[account ID omitted]`.
 
 ### Kết quả
@@ -30,7 +30,7 @@ Bảng 1. Chuỗi SG thật trên cùng EC2 thử
 | 07:02:51 | Dọn cấu hình: thu hồi cả luật thử của chuỗi và luật nguồn EC2 dùng cho phép đo nhiều máy. | — | — | — |
 | 07:03:01–07:03:04 | Dừng unit tạm; cổng 18444 không còn lắng nghe. | Từ laptop: `22/open`, `18444/filtered`. | — | — |
 
-Mỗi lượt dùng cùng một tệp state. Audit ghi `intent` rồi `committed`; sau mỗi lượt trường `pending_alerts` bằng 0, tức notifier đã nhận thành công cả hai kênh đã cấu hình (Discord và Telegram). Không có bằng chứng thời điểm hiển thị trên thiết bị hay nội dung Telegram Desktop trong đợt này; chỉ có kết quả gửi và hàng đợi rỗng. Đợt 2 vẫn là nguồn cho độ trễ tới Telegram Desktop.
+Mỗi lượt dùng cùng một tệp state. [Audit](sg-chain/audit.jsonl) có năm cặp intent/committed và bốn mã sự kiện. Mỗi mã cùng giờ phát hiện UTC khớp một mục trong [bản chép Telegram Desktop](sg-chain/telegram.txt) của nhóm PBL4-517 Alerts. Các tin lần lượt ghi nhận lưu baseline, kết quả chưa đầy đủ, xác nhận cũ và giám sát phục hồi. Lượt NO_CHANGE không tạo mã mới. Hàng đợi sau mỗi lượt bằng 0, riêng dữ kiện này không chứng minh việc giao tin. Chưa có bằng chứng phía nhận trên Discord. Giờ hiển thị tới phút không dùng để đo độ trễ. Xem đợt 2 cho các khoảng tới giao diện.
 
 ### Bằng chứng AWS độc lập
 
@@ -60,27 +60,32 @@ Hai sự kiện `Authorize` đầu và giữa là luật thử của chuỗi; s�
 - Hai máy quét: laptop Windows 11, AMD64, 16 CPU, 16.069 MiB, Python 3.12.10, Nmap 7.92; EC2 đo Ubuntu ARM64, 2 vCPU, 1.835 MiB, Python 3.12.3, Nmap 7.94.
 - Hai đích thật: EC2 web `52.221.157.206` và EC2 đo `18.143.141.53`. Cùng bảy cổng: `22,80,443,3000,5432,8080,18444`.
 - Mỗi lượt là một tiến trình scanner mới, state riêng, `--no-alert`, timeout 1 giây. Không dùng lại state giữa các job.
-- Mỗi tổ hợp đích × mức đồng thời có 6 job trên mỗi máy. Mức đồng thời 1 chạy tuần tự; mức 4 chạy tối đa 4 job cùng lúc nên 6 job thành hai đợt 4 + 2.
+- Mỗi tổ hợp đích × mức đồng thời có 6 job trên mỗi máy. Mức 1 là tuần tự. Mức 4 giới hạn tối đa bốn tác vụ cùng lúc trên từng máy. Không quy đổi mức này thành số kết nối TCP đồng thời.
 - Hai máy nhận cùng một mốc `start-at` cho mỗi tổ hợp. Đây là đo tải quét trên hai máy, không phải đo độ trễ giữa hai máy.
 
 Bảng 2. Tổng hợp 48 job, 336 quan sát cổng
 
-| Tổ hợp | Máy quét | Đích | Job đạt | Thời gian tường (ms) | Job/giây | Trung vị job (ms) | OPEN / FILTERED |
+| Tổ hợp | Máy quét | Đích | Job hoàn tất | Thời gian tường (ms) | Job/giây | Trung vị job (ms) | OPEN / FILTERED |
 | --- | --- | --- | ---: | ---: | ---: | ---: | ---: |
-| web-c1 | laptop | web EC2 | 6/6 | 4.159,109 | 1,443 | 680,622 | 12 / 30 |
-| web-c1 | EC2 đo | web EC2 | 6/6 | 1.915,662 | 3,132 | 313,316 | 12 / 30 |
-| web-c4 | laptop | web EC2 | 6/6 | 1.558,863 | 3,849 | 766,285 | 12 / 30 |
-| web-c4 | EC2 đo | web EC2 | 6/6 | 873,999 | 6,865 | 507,841 | 12 / 30 |
-| measurement-c1 | laptop | EC2 đo | 6/6 | 4.475,554 | 1,341 | 733,607 | 12 / 30 |
-| measurement-c1 | EC2 đo | EC2 đo | 6/6 | 2.042,819 | 2,937 | 332,924 | 6 / 36 |
-| measurement-c4 | laptop | EC2 đo | 6/6 | 1.607,229 | 3,733 | 789,461 | 12 / 30 |
-| measurement-c4 | EC2 đo | EC2 đo | 6/6 | 858,188 | 6,991 | 507,532 | 6 / 36 |
+| web-c1 | laptop | web EC2 | 6/6 | 4.159,109 | 1,443 | 683,388 | 12 / 30 |
+| web-c1 | EC2 đo | web EC2 | 6/6 | 1.915,662 | 3,132 | 316,568 | 12 / 30 |
+| web-c4 | laptop | web EC2 | 6/6 | 1.558,863 | 3,849 | 766,449 | 12 / 30 |
+| web-c4 | EC2 đo | web EC2 | 6/6 | 873,999 | 6,865 | 521,481 | 12 / 30 |
+| measurement-c1 | laptop | EC2 đo | 6/6 | 4.475,554 | 1,341 | 740,768 | 12 / 30 |
+| measurement-c1 | EC2 đo | EC2 đo | 6/6 | 2.042,819 | 2,937 | 335,041 | 6 / 36 |
+| measurement-c4 | laptop | EC2 đo | 6/6 | 1.607,229 | 3,733 | 792,249 | 12 / 30 |
+| measurement-c4 | EC2 đo | EC2 đo | 6/6 | 858,188 | 6,991 | 516,767 | 6 / 36 |
 
-Tất cả 48/48 job hoàn tất, 336/336 quan sát cổng có kết quả. Không có `CLOSED` vì SG bỏ gói im lặng. Với đích web, hai máy đều thấy 80 và 443 mở, các cổng còn lại bị lọc. Với đích EC2 đo, laptop thấy 22 và 18444 mở; EC2 đo thấy 18444 mở nhưng 22 bị lọc do luật nguồn khác nhau. Đây là khác biệt chính sách, không phải lỗi scanner.
+Cả 48 tác vụ đều hoàn tất nhưng đều có mã thoát 1 và SCAN_UNCERTAIN. Tám nhóm đều dưới 300 giây. Trong 336 quan sát có 84 OPEN (25%) và 252 FILTERED (75%). Không suy ra số lần hết hạn chờ từ số quan sát FILTERED. Kết quả không cho biết nguyên nhân của từng trường hợp chưa xác định.
 
-Khi tăng mức đồng thời từ 1 lên 4, thời gian tường giảm còn khoảng 35–38% và thông lượng tăng khoảng 2,2–2,8 lần. Trung vị một job tăng 12–62%; mức tăng lớn hơn ở EC2 2 vCPU, cho thấy tranh chấp tài nguyên khi bốn job cùng chạy. Không suy ra năng lực chịu tải của website KEVILO từ phép đo TCP này.
+Bản ghi gốc lưu trường `summary.job_ms.median` bằng giá trị thứ ba trong sáu mẫu đã sắp xếp. Để khớp định nghĩa trung vị với cỡ mẫu chẵn, bảng trên và bảng 59a dùng trung bình của hai giá trị giữa trong `jobs[].total_ms`, làm tròn 0,001 ms (nửa đơn vị làm tròn lên). Giữ nguyên tệp gốc. Thời gian cả nhóm bằng thời điểm kết thúc cuối trừ thời điểm bắt đầu đầu tiên trên cùng một máy.
+
+Thời gian cả nhóm ở mức 4 bằng 35,9–45,6% mức 1 theo bốn cặp đối chiếu. Trung vị một tác vụ cao hơn 6,95–64,73%. Mỗi tổ hợp chỉ đo một đợt. Không có số liệu để xác định tranh chấp CPU hay nguyên nhân chênh lệch.
 
 ### Giới hạn
+
+- Đợt này có hai máy đích và bảy cổng mỗi tác vụ. Chưa thực hiện đúng ba cấu hình 1 × 100, 10 × 10 và 100 × 1. Thử nghiệm chia 100 bản ghi ở đợt 2 chỉ đo lưu trữ.
+- Số CPU và dung lượng RAM là thông tin phần cứng. Chưa có mức sử dụng CPU, RAM của các tác vụ, số kết nối đồng thời thực tế và số timeout. Không coi tỷ lệ hoàn tất 8/8 nhóm này là kết quả cho ba cấu hình thầy đề xuất.
 
 - Chỉ một region, một VPC, hai máy quét và hai đích; không phải cụm quét phân tán nhiều region hay nhiều nhà cung cấp.
 - Chỉ đo TCP Connect bằng Nmap và thời gian hoàn tất tiến trình; không đo băng thông, mất gói, độ trễ từng gói, số kết nối đồng thời tối đa hay tải ứng dụng.
@@ -96,7 +101,7 @@ Chạy kiểm tra chỉ đọc, không cần AWS, Nmap hay mạng:
 python -B evidence/TEST-02/issue-87/round3/verify.py
 ```
 
-Kết quả đã chạy: `PASS`; 5 lượt SG, 5 dòng committed, 0 hàng đợi cảnh báo; 48 job, 336 quan sát, 4 tổ hợp, 2 máy quét, 2 đích.
+Kết quả `PASS` với năm cặp audit, bốn mục Telegram khớp và 48 tác vụ. Các tệp audit.jsonl và final-state.json là bản lưu của hai tệp trong thư mục state cục bộ, chỉ đổi tên và chuẩn hóa xuống dòng. Trình kiểm tra chỉ đối chiếu tính nhất quán, không xác thực nguồn gốc các bản trích.
 
 | Tệp | Nội dung |
 | --- | --- |
@@ -109,8 +114,9 @@ Kết quả đã chạy: `PASS`; 5 lượt SG, 5 dòng committed, 0 hàng đợi
 | [sg-chain/cleanup-probe.txt](sg-chain/cleanup-probe.txt) | Kiểm tra cuối: SSH mở, 18444 bị lọc, unit đã dừng. |
 | [sg-chain/allow.stdout.txt](sg-chain/allow.stdout.txt) và các tệp `block-*.stdout.txt`, `recovered.stdout.txt` | Kết quả từng lượt scanner. |
 | [sg-chain/runs.jsonl](sg-chain/runs.jsonl) | Mã thoát, thời gian, commit và tệp stdout của 5 lượt. |
-| [sg-chain/state/scanner.state.json.audit.log](sg-chain/state/scanner.state.json.audit.log) | Chuỗi intent/committed, sự kiện, mã sự kiện, hàng đợi. |
-| [sg-chain/state/scanner.state.json](sg-chain/state/scanner.state.json) | State cuối sau phục hồi. |
+| [sg-chain/audit.jsonl](sg-chain/audit.jsonl) | Chuỗi intent/committed, sự kiện, mã sự kiện, hàng đợi. |
+| [sg-chain/final-state.json](sg-chain/final-state.json) | State cuối sau phục hồi. |
+| [sg-chain/telegram.txt](sg-chain/telegram.txt) | Bốn tin đã đối chiếu mã và thời điểm, ẩn IP đích. |
 | [sg-chain/run_sg_phase.py](sg-chain/run_sg_phase.py) | Lệnh chạy một pha; không chạy lại vì có gửi cảnh báo thật. |
 | [multi-host/bench.py](multi-host/bench.py) | Bộ chạy một tổ hợp job, state riêng và `--no-alert`. |
 | [multi-host/run_matrix.py](multi-host/run_matrix.py) | Chạy 4 tổ hợp trên hai máy và gộp kết quả. |
