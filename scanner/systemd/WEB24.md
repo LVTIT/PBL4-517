@@ -184,3 +184,21 @@ chung tệp này cho một đợt mới.
 **Kết thúc.** Sau khi đối chiếu tin cuối và xử lý xong lượt gửi chờ, chạy
 `sudo systemctl disable --now kevilo-web24-telegram.timer` riêng với bước dừng
 timer đo ở mục 3. Nếu cần ngừng gửi sớm, dùng cùng lệnh. Không xóa bằng chứng.
+
+### Đối chiếu gửi lại sau PR #96 (Refs #87)
+
+Bản mã mới của relay ghi ID sự kiện UUID vào cursor trước khi gọi Telegram.
+Mỗi lần thử ghi `sending` rồi `ack` hoặc `unconfirmed` vào
+`cursor.json.audit.log` cùng ID, số lần, mốc và trạng thái. Khi gửi lại, giữ
+nguyên nội dung kể cả khi tệp mốc đến trễ. Chỉ tiến con trỏ sau xác nhận.
+Một lần thử bị ngắt có thể chỉ còn `sending`. Nếu đã có `ack` nhưng chưa
+ghi cursor, lần chạy tiếp vẫn có thể gửi trùng. Đối chiếu theo ID, không
+dùng số tin để đếm sự cố. Khi dịch vụ tiếp tục chạy, dữ liệu còn nguyên
+và kênh hồi phục, cơ chế thử lại có ngữ nghĩa at-least-once. Không bảo đảm
+tin đến thiết bị hoặc được đọc. Không chạy hai relay trên cùng một cursor.
+
+Phiên thử 26/12 dùng bản đã cài 31909ae và ID do bộ thử cấp. Thay đổi này
+chưa được cài lên EC2. Trước khi nâng cấp cần sao lưu riêng thư mục cursor
+và kiểm tra cùng phiên bản state_store có write_audit. Không chép thông tin
+xác thực vào thư mục báo cáo. Lịch đo cũ dừng thu mẫu sau mốc 290 kể cả
+khi timer vẫn active.

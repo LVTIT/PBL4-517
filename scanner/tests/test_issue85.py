@@ -69,6 +69,25 @@ class PortHistoryTests(unittest.TestCase):
             self.assertNotIn("SCAN_RECOVERED", [e.event_type for e in self.observe(ports, now).events])
         self.assertIn("SCAN_RECOVERED", [e.event_type for e in self.observe({81: "closed"}, 20).events])
 
+    def test_failed_cycle_preserves_counter_but_missing_port_resets_it(self):
+        self.observe({80: "open"}, 1000)
+        for now in (1300, 1600):
+            self.observe({80: "filtered"}, now)
+        previous = self.state.read_bytes()
+        with patch.object(scan, "scan_tcp_ports", side_effect=RuntimeError("lab failure")):
+            self.assertEqual(main(["127.0.0.1", "--ports", "80", "--state-file",
+                                   str(self.state), "--no-alert"]), 2)
+        self.assertEqual(previous, self.state.read_bytes())
+        self.assertEqual(self.observe({80: "filtered"}, 2200).event_type, "PORT_CONFIRMATION_STALE")
+        self.observe({80: "open"}, 2500)
+        for now in (2800, 3100):
+            self.observe({80: "filtered"}, now)
+        self.observe({81: "closed"}, 3400)
+        self.observe({80: "filtered"}, 3700)
+        item = load_state(self.state)["127.0.0.1"]["port_states"]["80"]
+        self.assertEqual(item["consecutive_uncertain"], 1)
+        self.assertFalse(item["stale"])
+
     def test_stale_after_three_uncertain_runs_alerts_once_then_recovers(self):
         self.observe({80: "open"}, 1000)
         self.assertEqual(self.observe({80: "filtered"}, 1010).event_type, "SCAN_UNCERTAIN")
@@ -397,6 +416,20 @@ class DurabilityTests(unittest.TestCase):
                    side_effect=OSError(errno.ENOSPC, "No space left")):
             with self.assertRaises(OSError):
                 write_audit(state, event="TEST")
+
+    def test_frozen_wall_clock_does_not_overwrite_snapshots(self):
+        reports = self.root / "reports"
+        moment = reporter.datetime.datetime.now(reporter.datetime.timezone.utc)
+        names = []
+        with patch.object(reporter, "REPORTS_DIR", reports), patch.object(reporter, "datetime") as clock:
+            clock.datetime.now.return_value = moment
+            for _ in range(13):
+                meta = {}
+                reporter.generate_html_report("localhost", "127.0.0.1", {80: "open"}, {}, 0.1,
+                                              archive_snapshot=True, metadata=meta)
+                names.append(Path(meta["snapshot"]))
+        self.assertEqual(len(set(names)), 13)
+        self.assertEqual(set(reports.glob("audit_*.html")), set(names[-10:]))
 
     def test_snapshot_retention_keeps_twelve_to_ten_and_scan_audit_names_path(self):
         reports = self.root / "reports"

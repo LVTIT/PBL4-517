@@ -1,0 +1,44 @@
+{
+  "cursor.json": {
+    "study": {
+      "start": 1798232874,
+      "revision": "3c7b371b5ca306d178cfccd06079b4b43cdcaf6e6030c55b28240103f697a1f6"
+    },
+    "next": 3,
+    "previous": "TCP 443 OPEN \u00b7 HTTPS health OK"
+  },
+  "slot-000.json": {
+    "slot": 0,
+    "revision": "3c7b371b5ca306d178cfccd06079b4b43cdcaf6e6030c55b28240103f697a1f6",
+    "tcp": "open",
+    "scanner_exit": 0,
+    "health": "ok",
+    "finished": 1798232874.0095286,
+    "source": "HTTPS only",
+    "event": "PBL4-R2-26-0"
+  },
+  "slot-001.json": {
+    "slot": 1,
+    "revision": "3c7b371b5ca306d178cfccd06079b4b43cdcaf6e6030c55b28240103f697a1f6",
+    "tcp": "open",
+    "scanner_exit": 0,
+    "health": "http_503",
+    "finished": 1798233174.008168,
+    "source": "HTTPS only",
+    "event": "PBL4-R2-26-1"
+  },
+  "slot-002.json": {
+    "slot": 2,
+    "revision": "3c7b371b5ca306d178cfccd06079b4b43cdcaf6e6030c55b28240103f697a1f6",
+    "tcp": "open",
+    "scanner_exit": 0,
+    "health": "ok",
+    "finished": 1798233474.0080917,
+    "source": "HTTPS only",
+    "event": "PBL4-R2-26-2"
+  },
+  "study.json": {
+    "start": 1798232874,
+    "revision": "3c7b371b5ca306d178cfccd06079b4b43cdcaf6e6030c55b28240103f697a1f6"
+  }
+}

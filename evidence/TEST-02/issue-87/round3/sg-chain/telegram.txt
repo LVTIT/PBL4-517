@@ -1,0 +1,10 @@
+PBL4-517 Alerts · Telegram Desktop · 26/12/2026 (UTC+7)
+Bản chép bốn mục Messages của PBL4 Security Bot. Địa chỉ máy đã thay bằng [EC2 thử]. Các giờ Received at chỉ chính xác đến phút, không dùng để tính độ trễ.
+
+PBL4 Security Bot Đã lưu baseline cho [EC2 thử] Quét lúc 2026-12-25T23:56:27.187112+00:00, mất 0.20s. Thay đổi so với baseline: Đã lưu baseline; chưa có mốc so sánh trước đó Cổng đang mở: • 18444/tcp (Dịch vụ mạng khác) Chưa xác định: Không có Kết quả này là mốc so sánh cho các lần quét sau. Mã sự kiện: 2dbd172f7c1e47cdb082d77035cd748c Received at 6:56 AM
+
+PBL4 Security Bot Kết quả quét chưa đầy đủ · [EC2 thử] Lúc 2026-12-25T23:57:07.810131+00:00. Thay đổi so với baseline: Quan sát chưa đầy đủ (timeout/filtered) Chưa xác định: 18444/tcp Có cổng timeout/filtered nên kết quả chưa đầy đủ. Không suy ra cổng đã đóng hay hệ thống đã an toàn; đối chiếu báo cáo và cấu hình mạng. Mã sự kiện: 3646612204be4ec186be08cbc7cc3376 Received at 6:57 AM
+
+PBL4 Security Bot Xác nhận cổng đã cũ · [EC2 thử] Lúc 2026-12-25T23:57:18.795550+00:00. Thay đổi so với baseline: Cổng đã lâu chưa xác nhận lại Cổng cần xác nhận lại: 18444/tcp Chưa xác định: 18444/tcp Cổng từng xác nhận mở nhưng nhiều lượt gần đây chỉ thấy timeout/filtered. Không kết luận cổng đang mở hoặc đã đóng; cần đo lại và đối chiếu cấu hình. Mã sự kiện: 4c5bbe39296e4acb9c5a25332435b443 Received at 6:57 AM
+
+PBL4 Security Bot Giám sát đã phục hồi · [EC2 thử] Lúc 2026-12-25T23:57:45.391042+00:00. Thay đổi so với baseline: Đã xác nhận lại trạng thái cổng Chưa xác định: Không có Kết nối giám sát đã hoạt động lại. Không suy ra hệ thống đã an toàn; đối chiếu báo cáo và cấu hình mạng. Mã sự kiện: 38faa18d602b425b8cc8f99c22f56adf Received at 6:57 AM

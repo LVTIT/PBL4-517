@@ -1,0 +1,14 @@
+captured_utc: 2026-12-26T00:03:04.628Z
+scanner_host: Windows laptop, public address 171.225.184.89
+target: measurement EC2 PBL4-517-Scanner i-0e6343b1dba762f55, public IPv4 18.143.141.53
+local_nmap: D:\PBL4-517\.local\nmap-win\nmap-7.92\nmap.exe
+command: nmap -sT -Pn -n --max-retries 0 --initial-rtt-timeout 1s --max-rtt-timeout 1s -p 22,18444 -oG - 18.143.141.53
+
+result:
+Host: 18.143.141.53 ()	Status: Up
+Host: 18.143.141.53 ()	Ports: 22/open/tcp//ssh///, 18444/filtered/tcp///
+
+remote_listener_check_utc: 2026-12-26T00:03:01Z
+systemctl is-active pbl4-sg-chain-18444: inactive
+ss -ltnp sport = :18444: no listener
+temporary directories /tmp/pbl4-empty and /tmp/pbl4-r3-bench removed from the measurement EC2.

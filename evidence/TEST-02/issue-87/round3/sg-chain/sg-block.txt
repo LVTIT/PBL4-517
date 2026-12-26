@@ -1,0 +1,94 @@
+captured_utc: 2026-12-25T23:56:56.709Z
+region: ap-southeast-1
+security_group: sg-0f7ff3c4099863db0 PBL4-Scanner-SG
+instance: PBL4-517-Scanner i-0e6343b1dba762f55
+action: revoked inbound TCP 18444 from 171.225.184.89/32 (rule sgr-0d70064047b78b186)
+console_message: Inbound security group rules successfully modified on security group (sg-0f7ff3c4099863db0 | PBL4-Scanner-SG)
+preview_action: Revoke sgr-0d70064047b78b186 IPv4 Custom TCP TCP 18444 171.225.184.89/32 "PBL4 #87 SG chain test TCP 18444"
+view: EC2 Console -> Security Groups -> PBL4-Scanner-SG -> Inbound rules after revoking the test rule
+text:
+Inbound security group rules successfully modified on security group (sg-0f7ff3c4099863db0 | PBL4-Scanner-SG)
+Details
+Revoke
+TCP : 18444 : 171.225.184.89/32 (PBL4 #87 SG chain test TCP 18444)
+sg-0f7ff3c4099863db0 - PBL4-Scanner-SG
+Actions
+Details
+Security group name
+PBL4-Scanner-SG
+Security group ID
+sg-0f7ff3c4099863db0
+Description
+Security group for PBL4 monitoring server
+VPC ID
+vpc-0ab08b95c1ba6251d
+Owner
+[account ID omitted]
+Inbound rules count
+1 Permission entry
+Outbound rules count
+1 Permission entry
+Max rules - new
+Disabled
+Inbound rules
+Outbound rules
+Sharing
+VPC associations
+Related resources - new
+Tags
+
+
+Inbound rules (1)
+Manage tags
+Edit inbound rules
+1
+
+Name
+
+Security group rule ID
+
+IP version
+
+Type
+
+Protocol
+
+Port range
+
+Source
+
+Description
+
+Name
+
+Security group rule ID
+
+IP version
+
+Type
+
+Protocol
+
+Port range
+
+Source
+
+Description
+
+
+
+–
+
+sgr-0f8b0289492341102
+
+IPv4
+
+SSH
+
+TCP
+
+22
+
+171.225.184.89/32
+
+–

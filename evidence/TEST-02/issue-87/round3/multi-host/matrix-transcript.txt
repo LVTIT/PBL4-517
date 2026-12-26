@@ -1,0 +1,45 @@
+repo_revision: e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1
+local_nmap: D:\PBL4-517\.local\nmap-win\nmap-7.92\nmap.exe
+remote_host: ubuntu@18.143.141.53
+ports: 22,80,443,3000,5432,8080,18444
+jobs_per_phase_per_host: 6
+
+phase: web-c1
+local_command: C:\Users\ADMIN\AppData\Local\Programs\Python\Python312\python.exe -B D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\bench.py --phase web-c1 --host-label windows-laptop --target-label web-ec2 --target 52.221.157.206 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 1 --jobs 6 --start-at 1798243213.341 --nmap D:\PBL4-517\.local\nmap-win\nmap-7.92\nmap.exe --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --output D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\windows-laptop.jsonl
+remote_command: cd /tmp/pbl4-r3-bench && python3 -B /tmp/pbl4-r3-bench/evidence/TEST-02/issue-87/round3/multi-host/bench.py --phase web-c1 --host-label measurement-ec2 --target-label web-ec2 --target 52.221.157.206 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 1 --jobs 6 --start-at 1798243213.341 --nmap /usr/bin/nmap --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --repo-root /tmp/pbl4-r3-bench --output /tmp/pbl4-r3-bench/measurement.jsonl
+local_exit: 0
+local_stdout: {"phase": "web-c1", "host": "windows-laptop", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 4159.109, "throughput_jobs_per_s": 1.443, "job_ms": {"min": 661.953, "median": 680.622, "p95": 710.25, "max": 710.25}, "port_observations": 42, "class_totals": {"open": 12, "closed": 0, "filtered": 30, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+local_stderr:
+remote_exit: 0
+remote_stdout: {"phase": "web-c1", "host": "measurement-ec2", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 1915.662, "throughput_jobs_per_s": 3.132, "job_ms": {"min": 312.707, "median": 313.316, "p95": 326.501, "max": 326.501}, "port_observations": 42, "class_totals": {"open": 12, "closed": 0, "filtered": 30, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+remote_stderr:
+
+phase: web-c4
+local_command: C:\Users\ADMIN\AppData\Local\Programs\Python\Python312\python.exe -B D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\bench.py --phase web-c4 --host-label windows-laptop --target-label web-ec2 --target 52.221.157.206 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 4 --jobs 6 --start-at 1798243237.78 --nmap D:\PBL4-517\.local\nmap-win\nmap-7.92\nmap.exe --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --output D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\windows-laptop.jsonl
+remote_command: cd /tmp/pbl4-r3-bench && python3 -B /tmp/pbl4-r3-bench/evidence/TEST-02/issue-87/round3/multi-host/bench.py --phase web-c4 --host-label measurement-ec2 --target-label web-ec2 --target 52.221.157.206 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 4 --jobs 6 --start-at 1798243237.78 --nmap /usr/bin/nmap --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --repo-root /tmp/pbl4-r3-bench --output /tmp/pbl4-r3-bench/measurement.jsonl
+local_exit: 0
+local_stdout: {"phase": "web-c4", "host": "windows-laptop", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 1558.863, "throughput_jobs_per_s": 3.849, "job_ms": {"min": 749.278, "median": 766.285, "p95": 781.615, "max": 781.615}, "port_observations": 42, "class_totals": {"open": 12, "closed": 0, "filtered": 30, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+local_stderr:
+remote_exit: 0
+remote_stdout: {"phase": "web-c4", "host": "measurement-ec2", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 873.999, "throughput_jobs_per_s": 6.865, "job_ms": {"min": 308.554, "median": 507.841, "p95": 545.586, "max": 545.586}, "port_observations": 42, "class_totals": {"open": 12, "closed": 0, "filtered": 30, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+remote_stderr:
+
+phase: measurement-c1
+local_command: C:\Users\ADMIN\AppData\Local\Programs\Python\Python312\python.exe -B D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\bench.py --phase measurement-c1 --host-label windows-laptop --target-label measurement-ec2 --target 18.143.141.53 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 1 --jobs 6 --start-at 1798243259.641 --nmap D:\PBL4-517\.local\nmap-win\nmap-7.92\nmap.exe --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --output D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\windows-laptop.jsonl
+remote_command: cd /tmp/pbl4-r3-bench && python3 -B /tmp/pbl4-r3-bench/evidence/TEST-02/issue-87/round3/multi-host/bench.py --phase measurement-c1 --host-label measurement-ec2 --target-label measurement-ec2 --target 18.143.141.53 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 1 --jobs 6 --start-at 1798243259.641 --nmap /usr/bin/nmap --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --repo-root /tmp/pbl4-r3-bench --output /tmp/pbl4-r3-bench/measurement.jsonl
+local_exit: 0
+local_stdout: {"phase": "measurement-c1", "host": "windows-laptop", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 4475.554, "throughput_jobs_per_s": 1.341, "job_ms": {"min": 705.637, "median": 733.607, "p95": 768.718, "max": 768.718}, "port_observations": 42, "class_totals": {"open": 12, "closed": 0, "filtered": 30, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+local_stderr:
+remote_exit: 0
+remote_stdout: {"phase": "measurement-c1", "host": "measurement-ec2", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 2042.819, "throughput_jobs_per_s": 2.937, "job_ms": {"min": 310.33, "median": 332.924, "p95": 400.899, "max": 400.899}, "port_observations": 42, "class_totals": {"open": 6, "closed": 0, "filtered": 36, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+remote_stderr:
+
+phase: measurement-c4
+local_command: C:\Users\ADMIN\AppData\Local\Programs\Python\Python312\python.exe -B D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\bench.py --phase measurement-c4 --host-label windows-laptop --target-label measurement-ec2 --target 18.143.141.53 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 4 --jobs 6 --start-at 1798243284.401 --nmap D:\PBL4-517\.local\nmap-win\nmap-7.92\nmap.exe --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --output D:\PBL4-517\evidence\TEST-02\issue-87\round3\multi-host\windows-laptop.jsonl
+remote_command: cd /tmp/pbl4-r3-bench && python3 -B /tmp/pbl4-r3-bench/evidence/TEST-02/issue-87/round3/multi-host/bench.py --phase measurement-c4 --host-label measurement-ec2 --target-label measurement-ec2 --target 18.143.141.53 --ports 22,80,443,3000,5432,8080,18444 --timeout 1 --concurrency 4 --jobs 6 --start-at 1798243284.401 --nmap /usr/bin/nmap --revision e5d66e31a4976f2aa28e7b57dc62e42f1c46fbf1 --repo-root /tmp/pbl4-r3-bench --output /tmp/pbl4-r3-bench/measurement.jsonl
+local_exit: 0
+local_stdout: {"phase": "measurement-c4", "host": "windows-laptop", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 1607.229, "throughput_jobs_per_s": 3.733, "job_ms": {"min": 739.86, "median": 789.461, "p95": 798.259, "max": 798.259}, "port_observations": 42, "class_totals": {"open": 12, "closed": 0, "filtered": 30, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+local_stderr:
+remote_exit: 0
+remote_stdout: {"phase": "measurement-c4", "host": "measurement-ec2", "summary": {"jobs": 6, "ok": 6, "failed": 0, "completion_rate": 1.0, "wall_span_ms": 858.188, "throughput_jobs_per_s": 6.991, "job_ms": {"min": 319.187, "median": 507.532, "p95": 536.031, "max": 536.031}, "port_observations": 42, "class_totals": {"open": 6, "closed": 0, "filtered": 36, "other": 0}, "event_types": {"INITIAL_SCAN": 6, "SCAN_UNCERTAIN": 6}}}
+remote_stderr:

@@ -1,0 +1,10 @@
+
+[>] Nmap TCP Connect: 18.143.141.53 (18.143.141.53), 1 cổng
+-----------------------------------------------------------------
+  18444/tcp  OPEN     [] [mức tham khảo: LOW]
+-----------------------------------------------------------------
+Thời gian quét : 0.21s | Cổng đang mở (1): [18444]
+Kết quả TCP : OPEN 1 · CLOSED 0 · FILTERED 0 · Không đo 0
+[EVENT: SCAN_RECOVERED] uncertain=[]; pending_alerts=0
+Thay đổi so với baseline : Đã xác nhận lại trạng thái cổng
+[+] Báo cáo HTML đã cập nhật: D:\PBL4-517\evidence\TEST-02\issue-87\round3\sg-chain\reports\latest.html

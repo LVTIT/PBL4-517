@@ -1,0 +1,22 @@
+AWS Systems Manager, Run Command, ap-southeast-1, pbl4-517-web
+26/12/2026 (UTC+7). Transcription desensitized. Times below in UTC.
+First request 10eecd65: exit 1 before manifest verification. HEAD and tracked files confirmed only.
+Second request 52ef430f: Success. Output from the web instance:
+
+Fri Dec 25 21:31:20 UTC 2026
+WorkingDirectory=/var/www/pbl4-517/website/backend
+ActiveState=active
+ActiveEnterTimestamp=Wed 2026-12-23 07:53:38 UTC
+601c2374d3b2ca4b88e00cd33fcd925ee3fde5da
+tracked_website_clean
+f3eedff0da4caaae54c367c75395af8af7c71f98c2d35d2a98ad872e24a5a2f3
+70
+34
+36
+manifest_verified
+
+Checks in order: systemctl show pbl4-backend.service, git rev-parse HEAD,
+git diff --quiet HEAD -- website, release manifest SHA-256 pinned in
+evidence/UI-01/ec2-checkout-phone-20261019/activate.sh, total line count,
+backend/dist entries, frontend/dist entries, sha256sum --check --strict --status
+from the application root. Only listed files are covered.

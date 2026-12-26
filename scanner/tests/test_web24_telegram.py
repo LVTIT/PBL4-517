@@ -80,6 +80,35 @@ class TelegramStudyTests(unittest.TestCase):
         self.assertEqual(self.send.call_args_list[0], self.send.call_args_list[1])
         self.assertIn("phục hồi", self.send.call_args.args[0])
 
+    def test_timeout_after_receiver_processed_and_late_slot(self):
+        received = []
+
+        def accept(message):
+            received.append(message)
+            if len(received) == 1:
+                raise TimeoutError("receipt lost")
+            return True
+
+        self.send = accept
+        with self.assertRaises(TimeoutError):
+            self.tick(0, 140)
+        # A late healthy observation must not overwrite the pending incident.
+        self.slot(0)
+        self.slot(1)
+        self.tick(1)
+        self.assertEqual(len(received), 3)
+        self.assertEqual(received[0], received[1])
+        self.assertIn("Thiếu lượt", received[1])
+        self.assertIn("phục hồi", received[2])
+        rows = [json.loads(line) for line in Path(str(self.cursor) + ".audit.log")
+                .read_text(encoding="utf-8").splitlines()]
+        self.assertEqual([r["phase"] for r in rows],
+                         ["sending", "unconfirmed", "sending", "ack", "sending", "ack"])
+        self.assertEqual([r["attempt"] for r in rows], [1, 1, 2, 2, 1, 1])
+        self.assertEqual(rows[0]["event_id"], rows[3]["event_id"])
+        self.assertNotEqual(rows[0]["event_id"], rows[4]["event_id"])
+        self.assertNotIn("pending", json.loads(self.cursor.read_bytes()))
+
     def test_end_once_and_reject_replaced_study(self):
         for slot in (relay.TOTAL - 2, relay.TOTAL - 1):
             self.slot(slot)
