@@ -1,0 +1,10 @@
+2026-12-27T16:10:18.691+00:00 GET / 200
+verified_tls TLSv1.3
+2026-12-27T16:10:18.891+00:00 GET /assets/index-Cq-O6Vrx.js 200
+verified_js_sha256 03bcab51b5f1934e8d798bbdbeae9662d39a702ac6f08d50f2280bd4b6caa7f7
+2026-12-27T16:10:18.934+00:00 GET /api/version 200
+backend bf99eeb4cac296f9b6c41f81016778ba4a1f8d04 clean
+2026-12-27T16:10:18.974+00:00 GET /api/health 200
+health ok db connected
+2026-12-27T16:10:19.017+00:00 GET /api/products 200
+catalog nonempty

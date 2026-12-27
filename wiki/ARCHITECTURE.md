@@ -42,7 +42,19 @@ EC2 web chạy Nginx → Express trên loopback → PostgreSQL trên loopback.
 EC2 giám sát riêng lấy mẫu HTTPS từ bên ngoài máy web nhưng vẫn trong AWS.
 Một timer độc lập đọc kết quả Web24 và ghi tiến độ Telegram vào thư mục riêng.
 [Cấu hình và phiên bản đã kiểm tra](../evidence/TEST-02/issue-86/README.md).
-[Thiết kế ALB](../docs/aws/alb-design.md) là phương án mở rộng, chưa triển khai.
+[Phương án ALB công khai](../docs/aws/alb-design.md) vẫn ở mức đề xuất.
+
+## Kiểm chứng ngày 27/12/2026 · Refs #83, #34
+
+EC2 web đã chuyển từ `601c237` sang `bf99eeb`. Laptop ngoài AWS nhận đúng
+bản qua HTTPS và đối chiếu mã yêu cầu 401 với sự kiện A09 trên máy chủ.
+Phép đo 24 giờ trước đây dùng Web24 `a9d7e71` trên EC2 đo riêng.
+
+Trong [bài thử nội bộ đã kết thúc](../evidence/TEST-02/issue-83-final/README.md),
+EC2 web gửi yêu cầu ẩn danh tới ALB qua HTTP 80 trong VPC. ALB phủ hai AZ
+1a và 1c, chuyển tiếp HTTPS 443 tới một Nginx ở 1c. Đã kiểm tra sức khỏe đích,
+mã bản chạy và dữ liệu tĩnh. ALB, listener, nhóm đích và nhóm bảo mật thử
+đã được xóa. Luồng công khai vẫn đi trực tiếp tới Nginx.
 
 ## AWS network — control plane verified 2026-11-03 (Refs #33)
 
@@ -84,7 +96,7 @@ flowchart TB
     Scanner --> Alerts[Telegram / Discord alert]
 ```
 
-Giai đoạn đầu có thể phục vụ trực tiếp qua Nginx trên EC2; ALB thuộc giai đoạn mở rộng đã nêu trong đề tài, chưa triển khai. Cấu hình SG/NACL, subnet, TLS và chuỗi trust proxy phải được xác minh khi triển khai. Scanner chạy từ bên ngoài và không cần truy cập database website.
+Đường công khai hiện vào Nginx trực tiếp trên EC2. Sơ đồ trên mô tả phương án bổ sung ALB vào đường này. Cấu hình SG/NACL, subnet, TLS và chuỗi trust proxy phải được xác minh khi triển khai. Scanner chạy từ bên ngoài và không cần truy cập database website.
 
 Scanner sử dụng Nmap TCP Connect cho phép đo và lưu baseline JSON tại máy quét.
 CLI, Telegram `/scan` và timer gọi cùng luồng đo, so sánh và gửi cảnh báo. Xem
@@ -92,10 +104,10 @@ CLI, Telegram `/scan` và timer gọi cùng luồng đo, so sánh và gửi cả
 
 Thiết kế chi tiết cho ALB nằm ở [docs/aws/alb-design.md](../docs/aws/alb-design.md)
 (Issue #34, **Proposed**): ALB cần tối thiểu hai subnet khác Availability Zone,
-target phải là Nginx cổng 80 chứ không phải backend loopback 3000, chứng chỉ ACM
+phương án công khai chọn Nginx cổng 80 làm đích thay vì backend loopback 3000, chứng chỉ ACM
 cần tên miền nên không dùng lại được cert cấp cho IP, và `X-Forwarded-Proto`
 phải được chuyển tiếp đúng nếu không cookie `Secure` sẽ làm hỏng đăng nhập.
-Chưa có resource ALB nào được tạo trong #34.
+Thử nghiệm nội bộ ngày 27/12 sử dụng Nginx cổng 443 làm đích và không thay đổi phương án công khai.
 
 Tài liệu này lưu kiến trúc lâu dài; chưa thay thế checklist/evidence của [Issue #11 — Architecture v0.1](https://github.com/LVTIT/PBL4-517/issues/11). Các bước EC2, deploy, Linux service, kiểm thử và tài liệu triển khai nằm ở Issues [#12](https://github.com/LVTIT/PBL4-517/issues/12)–[#17](https://github.com/LVTIT/PBL4-517/issues/17); kiểm tra từng issue trước khi triển khai.
 

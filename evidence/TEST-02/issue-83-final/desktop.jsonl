@@ -1,0 +1,3 @@
+{"event_id":"a1da2a61eb5c47c08959a4e7e20ad1bb","event":"INITIAL_SCAN","displayed_time":"10:47 PM","status":"Received","summary":"Mốc đầu • 47587 đang lắng nghe"}
+{"event_id":"0ea8e663bd51422699205f52f263428f","event":"NEW_PORT_DETECTED","displayed_time":"10:47 PM","status":"Received","summary":"Thay đổi • 47545 bắt đầu lắng nghe"}
+{"event_id":"395be30fb6104e0689617f72e44a7595","event":"PORT_CLOSED","displayed_time":"10:47 PM","status":"Received","summary":"Khôi phục • 47545 đã đóng, trở về mốc đầu"}

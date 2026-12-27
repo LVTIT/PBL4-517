@@ -44,8 +44,12 @@ Các đường dẫn middleware/routes/services viết ngắn trong bảng là t
 - Scanner TCP không phát hiện đầy đủ SQLi/XSS/IDOR. Báo cáo port không là pentest
   toàn hệ thống hoặc chứng nhận bảo mật.
 - Local PASS, CI PASS và deploy EC2 PASS là ba tầng kiểm chứng khác nhau.
-- ALB hiện là thiết kế, không phải resource đã triển khai. DB cùng EC2 nội bộ
-  không đồng nghĩa đang có database trong private subnet riêng.
+- [ALB nội bộ](../evidence/TEST-02/issue-83-final/README.md) đã chuyển tiếp bốn
+  GET rồi được dọn. Web công khai vẫn dùng Nginx trực tiếp. Hai AZ cho ALB
+  và một máy đích chưa chứng minh dự phòng. PostgreSQL nằm trên EC2 web.
+- Đối chiếu [401 từ laptop](../evidence/TEST-02/issue-83-final/public.txt) với
+  [requestId trên EC2](../evidence/TEST-02/issue-83-final/login.json).
+  Bản ngày 27/12 là bf99eeb. Giữ kết quả 601c237 ở đúng ngày đã đo.
 
 Tiến độ hiện hành: [CURRENT_STATUS](../wiki/CURRENT_STATUS.md). Context/decisions:
 [wiki](../wiki/README.md). Các báo cáo cũ vẫn giữ để tra cứu, không là lộ trình đọc.

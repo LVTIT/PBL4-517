@@ -1,0 +1,97 @@
+{
+  "date_utc": "2026-12-27",
+  "region": "ap-southeast-1",
+  "source": "AWS Systems Manager Run Command, selected observations transcribed and redacted",
+  "previous": "601c2374d3b2ca4b88e00cd33fcd925ee3fde5da",
+  "revision": "bf99eeb4cac296f9b6c41f81016778ba4a1f8d04",
+  "ci": {
+    "run": 51917380806,
+    "backend_job": 160516334988,
+    "success": 6,
+    "integration": 41,
+    "security": 9
+  },
+  "system": {
+    "os": "Ubuntu 24.04.5",
+    "node": "24.21.0",
+    "npm": "11.19",
+    "postgresql": "16.16"
+  },
+  "preflight": {
+    "id": "22929b12-4f9a-447d-a0d3-9dfffb3ebbd9",
+    "utc": "15:35:50",
+    "disk_check": "849d0dde-2040-4d3f-ad8b-ed8ab6a65e28",
+    "disk_free_mib": 115,
+    "cleanup": "3a6421cb-9386-410a-bde0-3de29a469b63",
+    "verified_archives": 3
+  },
+  "build": {
+    "id": "2c69ad9d-f557-46e8-aaee-b360182f569e",
+    "from_utc": "15:41:44",
+    "to_utc": "15:42:18",
+    "frontend": {
+      "files": 36,
+      "release_json_sha256": "2472b4c02241239e0b9a184f09a9394eb2e3c447ee4e4b512a448dca6a860eac"
+    },
+    "backend": {
+      "files": 38,
+      "release_json_sha256": "80ea879532d71b8d3a0bbdb5193a32644f5e87f1dfeb0276e73ae47f4f2e62e9"
+    },
+    "tests_pass": 29,
+    "result": "ARTIFACTS_VERIFIED"
+  },
+  "integration": {
+    "id": "e683439b-c444-4637-bd2c-32b48cb37deb",
+    "from_utc": "15:43:03",
+    "to_utc": "15:43:32",
+    "isolated": true,
+    "filter_out": "rejects SQL injection",
+    "tests_pass": 40,
+    "parent_tests_included": 2
+  },
+  "activation": {
+    "id": "be653421-c26d-41d9-8cd1-6a74427958f5",
+    "from_utc": "15:44:05",
+    "to_utc": "15:44:08",
+    "profile": "production",
+    "demo_flags_enabled": 0,
+    "verified_files": 74,
+    "unit": "pbl4-backend",
+    "status": "active",
+    "prod_migration": false,
+    "prod_seed": false,
+    "rollback_used": false
+  },
+  "journal_and_loopback": {
+    "id": "d0d13ab0-ab46-48e2-adb7-a75eb41e2321",
+    "matching_login_events": 1,
+    "paired_audit_rows": 5,
+    "outbound_notifier": false
+  },
+  "catalog_fixture": {
+    "id": "317b6443-b58a-436b-8644-fde9dddef4a1",
+    "from_utc": "15:49:05",
+    "to_utc": "15:49:10",
+    "isolated": true,
+    "results": {
+      "O'Brien": 1,
+      "KEVILO": 2,
+      "Absent83": 0
+    },
+    "review_roundtrip": true,
+    "author_keys": [
+      "id",
+      "name"
+    ],
+    "labUnsafeReviewHtml_present": false
+  },
+  "alb_check": {
+    "id": "5e978d9e-b319-4798-be56-f62edc681c77",
+    "utc": "16:00:17",
+    "response_code": 0,
+    "dns_vpc_ipv4": 2,
+    "backend_revision_matches": true,
+    "health": "ok",
+    "database": "connected"
+  }
+}

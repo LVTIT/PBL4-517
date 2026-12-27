@@ -1,0 +1,43 @@
+# Windows local fixture. TAP selection, indentation removed.
+# tests/api.integration.test.mjs, exclude name matching "rejects SQL injection"
+2026-12-27T16:15:40+00:00 PostgreSQL 16.15 v24.11.0
+{"result":"ARTIFACTS_VERIFIED","component":"backend","revision":"bf99eeb4cac296f9b6c41f81016778ba4a1f8d04"}
+test SHA256 (LF) 803907273e41447a3ea282ec99f4f8a2f902875cf26be810e8df71291762b2d3
+PostgreSQL loopback, four migrations, demo fixtures only, APP_PROFILE=production, NODE_ENV=test
+ok 1 - inventory \#61 checkout race
+ok 2 - inventory \#61 concurrent cancel
+ok 3 - inventory \#61 duplicate product lines
+ok 4 - inventory \#61 multi-product rollback
+ok 5 - inventory \#65 admin cancellation restores every duplicate line
+ok 6 - inventory \#65 invalid transition matrix has no mutations
+ok 7 - inventory \#65 forward transitions do not restore stock
+ok 8 - inventory \#65 phantom inventory loop stays closed
+ok 9 - inventory \#65 admin vs admin concurrent cancel
+ok 10 - inventory \#65 customer vs admin concurrent cancel
+ok 11 - inventory \#65 restoration failure rolls back order claim
+ok 1 - health and security headers
+ok 2 - products match database rows with exact decimal money
+ok 3 - public catalog excludes deployment verification items
+ok 4 - anonymous user and rejected missing CSRF token
+ok 5 - wrong password and unknown email have same error
+ok 6 - strict input validation, malformed JSON and body size limit
+ok 7 - correct login rotates session and stores only password hash
+ok 8 - new client with existing cookie restores the session
+ok 9 - logout invalidates session including replayed cookie
+ok 10 - unknown API paths keep JSON error format
+ok 11 - user registration and duplicate detection
+ok 12 - product search and detail with reviews
+ok 13 - orders, server-side pricing, and IDOR protection
+# Non-owner edit/cancel: 403 with unchanged order and stock. Owner edit/cancel: 200. Stock: 18 -> 17 -> 18.
+ok 14 - admin authorization guard
+ok 15 - guest checkout without authentication
+ok 16 - role boundaries: admin cannot place orders or post reviews
+ok 12 - real PostgreSQL API and session authentication
+# tests 28
+# pass 28
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 9543.228
+Disposable database stopped 2026-12-27T16:15:55+00:00

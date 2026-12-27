@@ -1,0 +1,64 @@
+# https://github.com/LVTIT/PBL4-517/actions/runs/51917380806/job/160516334988
+# Selected test names and counts for bf99eeb. GitHub timestamps refer to log output.
+2026-12-26T07:47:55.5432863Z ✔ inventory #61 checkout race (295.31291ms)
+2026-12-26T07:47:55.5437086Z ✔ inventory #61 concurrent cancel (614.218276ms)
+2026-12-26T07:47:55.5460456Z ✔ inventory #61 duplicate product lines (91.539183ms)
+2026-12-26T07:47:55.5462000Z ✔ inventory #61 multi-product rollback (58.925649ms)
+2026-12-26T07:47:55.5463585Z ✔ inventory #65 admin cancellation restores every duplicate line (1455.66669ms)
+2026-12-26T07:47:55.5465772Z ✔ inventory #65 invalid transition matrix has no mutations (2106.640897ms)
+2026-12-26T07:47:55.5467020Z ✔ inventory #65 forward transitions do not restore stock (777.794451ms)
+2026-12-26T07:47:55.5468283Z ✔ inventory #65 phantom inventory loop stays closed (753.951634ms)
+2026-12-26T07:47:55.5469172Z ✔ inventory #65 admin vs admin concurrent cancel (803.5183ms)
+2026-12-26T07:47:55.5482725Z ✔ inventory #65 customer vs admin concurrent cancel (802.790228ms)
+2026-12-26T07:47:55.5495665Z ✔ inventory #65 restoration failure rolls back order claim (752.589748ms)
+2026-12-26T07:47:55.5497255Z   ✔ health and security headers (1.638607ms)
+2026-12-26T07:47:55.5497869Z   ✔ products match database rows with exact decimal money (9.159989ms)
+2026-12-26T07:47:55.5498348Z   ✔ public catalog excludes deployment verification items (9.380538ms)
+2026-12-26T07:47:55.5498815Z   ✔ anonymous user and rejected missing CSRF token (2.09417ms)
+2026-12-26T07:47:55.5499486Z   ✔ wrong password and unknown email have same error (482.043993ms)
+2026-12-26T07:47:55.5500044Z   ✔ strict input validation, malformed JSON and body size limit (6.877266ms)
+2026-12-26T07:47:55.5500560Z   ✔ correct login rotates session and stores only password hash (498.753742ms)
+2026-12-26T07:47:55.5501094Z   ✔ new client with existing cookie restores the session (2.482951ms)
+2026-12-26T07:47:55.5501563Z   ✔ logout invalidates session including replayed cookie (6.027722ms)
+2026-12-26T07:47:55.5501998Z   ✔ unknown API paths keep JSON error format (0.977475ms)
+2026-12-26T07:47:55.5502511Z   ✔ user registration and duplicate detection (290.875452ms)
+2026-12-26T07:47:55.5502923Z   ✔ product search and detail with reviews (5.539925ms)
+2026-12-26T07:47:55.5503798Z   ✔ product search rejects SQL injection payloads (5.021377ms)
+2026-12-26T07:47:55.5504287Z   ✔ orders, server-side pricing, and IDOR protection (604.44678ms)
+2026-12-26T07:47:55.5504688Z   ✔ admin authorization guard (244.884708ms)
+2026-12-26T07:47:55.5505114Z   ✔ guest checkout without authentication (9.74796ms)
+2026-12-26T07:47:55.5505599Z   ✔ role boundaries: admin cannot place orders or post reviews (250.930817ms)
+2026-12-26T07:47:55.5506107Z ✔ real PostgreSQL API and session authentication (2433.202247ms)
+2026-12-26T07:47:55.5507019Z   ✔ malformed product/order IDs reject before DB with safe 400 (76.620659ms)
+2026-12-26T07:47:55.5507708Z   ✔ missing product update/delete and resource reads retain safe 404 (82.048013ms)
+2026-12-26T07:47:55.5508219Z   ✔ real FK delete returns safe 409 and preserves all rows (160.839938ms)
+2026-12-26T07:47:55.5508822Z   ✔ current Prisma 7.10/PostgreSQL codes and structured context are measured (96.395359ms)
+2026-12-26T07:47:55.5511774Z   ✔ registration DB uniqueness race returns EMAIL_EXISTS after a stale pre-check (432.649608ms)
+2026-12-26T07:47:55.5513028Z   ✔ AppError HTTP contracts survive service catches (#61/#65/IDOR) (539.085825ms)
+2026-12-26T07:47:55.5513483Z   ✔ unique service failure has safe HTTP envelope (572.096266ms)
+2026-12-26T07:47:55.5513960Z   ✔ unknown service failure has safe HTTP envelope (365.892607ms)
+2026-12-26T07:47:55.5514404Z   ✔ unmapped service failure has safe HTTP envelope (368.959393ms)
+2026-12-26T07:47:55.5514865Z   ✔ isolated unreachable DB preserves products/health 503 (549.789691ms)
+2026-12-26T07:47:55.5515336Z ✔ data errors #63 PostgreSQL HTTP regression (4900.6882ms)
+2026-12-26T07:47:55.5515857Z ✔ login audit correlates failures and warns on the rate limit without logging input (126.332498ms)
+2026-12-26T07:47:55.5516258Z ℹ tests 41
+2026-12-26T07:47:55.5516870Z ℹ pass 41
+2026-12-26T07:47:55.5517117Z ℹ fail 0
+2026-12-26T07:47:55.5517353Z ℹ cancelled 0
+2026-12-26T07:47:55.5517901Z ℹ skipped 0
+2026-12-26T07:47:55.5518118Z ℹ todo 0
+2026-12-26T07:47:55.5819620Z   ✔ production refuses each vulnerable flag before serving requests (267.164702ms)
+2026-12-26T07:47:55.5820547Z   ✔ lab with production runtime retains Secure cookies through trusted HTTPS proxy (843.927363ms)
+2026-12-26T07:47:55.5821612Z   ✔ IDOR read/update/cancel: vulnerable succeeds; defense preserves order and stock (173.258257ms)
+2026-12-26T07:47:55.5822912Z   ✔ SQLi: identical tautology and UNION disclose fixture data only in vulnerable mode (18.692561ms)
+2026-12-26T07:47:55.5824310Z   ✔ stored XSS: same persisted review executes in lab; React escapes it in secure mode (1665.260777ms)
+2026-12-26T07:47:55.5825129Z   ✔ unavailable API remains an HTTP failure, including checkout (228.254978ms)
+2026-12-26T07:47:55.5826074Z   ✔ deployed-demo tools: real fixtures, remote-style HTTP probes and browser retest (13964.20258ms)
+2026-12-26T07:47:55.5827068Z   ✔ authentication: bounded guessing reaches 429 only with rate-limit defense (5610.125429ms)
+2026-12-26T07:47:55.5828286Z ✔ isolated local exploit -> defense lifecycle (25012.819037ms)
+2026-12-26T07:47:55.5828968Z ℹ tests 9
+2026-12-26T07:47:55.5829631Z ℹ pass 9
+2026-12-26T07:47:55.5829978Z ℹ fail 0
+2026-12-26T07:47:55.5830272Z ℹ cancelled 0
+2026-12-26T07:47:55.5830648Z ℹ skipped 0
+2026-12-26T07:47:55.5830960Z ℹ todo 0
