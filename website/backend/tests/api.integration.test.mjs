@@ -600,7 +600,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       assert.ok(surviving.rows[0].count >= 6, 'Product table must survive injection attempts.');
     });
 
-    await suite.test('orders, server-side pricing, and IDOR protection', async () => {
+    await suite.test('orders, server-side pricing, and IDOR protection', async (context) => {
       // Login as demo user
       const userA = new BrowserSession();
       let csrfToken = await userA.csrf();
@@ -678,6 +678,24 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       assert.equal(idorAttempt.status, 403, 'IDOR attack must be blocked with 403 FORBIDDEN');
       assert.equal(idorAttempt.body.error.code, 'FORBIDDEN');
 
+      // A 403 alone cannot prove that the order and inventory stayed intact.
+      // Read both in one statement so each check observes one database snapshot.
+      const readOrderState = async () => {
+        const { rows } = await database.query(`
+          SELECT o."userId", o.status, o."shippingAddress", o."customerPhone",
+                 o."totalPrice", i.quantity, p.stock
+          FROM "Order" o
+          JOIN "OrderItem" i ON i."orderId" = o.id
+          JOIN "Product" p ON p.id = i."productId"
+          WHERE o.id = $1 AND p.id = $2
+        `, [createdOrderId, prod.id]);
+        assert.equal(rows.length, 1);
+        return rows[0];
+      };
+      const original = await readOrderState();
+      assert.equal(original.status, 'PENDING');
+      assert.equal(original.stock, prod.stock - 1);
+
       // User B attempts to modify User A's order (IDOR Update attack simulation)
       const userBPostCsrf = await userB.csrf();
       const idorUpdateAttempt = await userB.request(`/orders/${createdOrderId}`, {
@@ -687,6 +705,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       });
       assert.equal(idorUpdateAttempt.status, 403, 'IDOR update attack must be blocked with 403 FORBIDDEN');
       assert.equal(idorUpdateAttempt.body.error.code, 'FORBIDDEN');
+      assert.deepEqual(await readOrderState(), original, 'Rejected edit must leave the order and stock intact');
 
       // User B attempts to cancel User A's order (IDOR Cancel attack simulation)
       const idorCancelAttempt = await userB.request(`/orders/${createdOrderId}/cancel`, {
@@ -695,6 +714,7 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       });
       assert.equal(idorCancelAttempt.status, 403, 'IDOR cancel attack must be blocked with 403 FORBIDDEN');
       assert.equal(idorCancelAttempt.body.error.code, 'FORBIDDEN');
+      assert.deepEqual(await readOrderState(), original, 'Rejected cancellation must not release stock');
 
       // User A (legitimate owner) updates own order
       const userAPostCsrf = await userA.csrf();
@@ -705,6 +725,10 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       });
       assert.equal(updateOwnOrder.status, 200);
       assert.equal(updateOwnOrder.body.data.shippingAddress, '456 Đường Nguyễn Văn Linh, Đà Nẵng');
+      const updated = await readOrderState();
+      assert.deepEqual(updated, {
+        ...original, shippingAddress: updateOwnOrder.body.data.shippingAddress, customerPhone: '0905123456',
+      });
 
       // User A (legitimate owner) cancels own order
       const cancelOwnOrder = await userA.request(`/orders/${createdOrderId}/cancel`, {
@@ -713,6 +737,8 @@ test('real PostgreSQL API and session authentication', async (suite) => {
       });
       assert.equal(cancelOwnOrder.status, 200);
       assert.equal(cancelOwnOrder.body.data.status, 'CANCELLED');
+      assert.deepEqual(await readOrderState(), { ...updated, status: 'CANCELLED', stock: prod.stock });
+      context.diagnostic(`Non-owner edit/cancel: 403 with unchanged order and stock. Owner edit/cancel: 200. Stock: ${prod.stock} -> ${original.stock} -> ${prod.stock}.`);
     });
 
     await suite.test('admin authorization guard', async () => {
