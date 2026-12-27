@@ -1,0 +1,52 @@
+{
+  "region": "ap-southeast-1",
+  "source": "EC2 Console. Observation times, not AWS transition times.",
+  "ALB": "pbl4-83-internal-test",
+  "TG": "pbl4-83-https-test",
+  "SG": "pbl4-83-internal-alb-test",
+  "scheme": "internal",
+  "zones": [
+    "ap-southeast-1a",
+    "ap-southeast-1c"
+  ],
+  "listener": "HTTP:80",
+  "target": "HTTPS:443",
+  "target_count": 1,
+  "inbound": [
+    "TCP 80 from web private IPv4/32"
+  ],
+  "outbound": [
+    "TCP 443 to web private IPv4/32"
+  ],
+  "check": {
+    "path": "/api/health",
+    "seconds": 15,
+    "timeout_seconds": 5,
+    "healthy": 2,
+    "unhealthy": 2
+  },
+  "observations": [
+    {
+      "seen_ict": "2026-12-27T23:01:02+07:00",
+      "matcher": 200,
+      "status": "Healthy"
+    },
+    {
+      "seen_ict": "2026-12-27T23:02:11+07:00",
+      "matcher": 204,
+      "status": "Unhealthy",
+      "detail": "Health checks failed with these codes: [200]"
+    },
+    {
+      "seen_ict": "2026-12-27T23:08:16+07:00",
+      "matcher": 200,
+      "status": "Healthy"
+    }
+  ],
+  "after": {
+    "load_balancers": 0,
+    "target_groups": 0,
+    "security_groups": 3,
+    "temporary_group_present": false
+  }
+}

@@ -3,6 +3,11 @@
 Ngày 23/12/2026. Refs #86. Các đường dẫn chỉ tới bản gốc của từng lần thử.
 Không chuyển kết quả local sang AWS hay ghi nhận thay người trình bày.
 
+**Bổ sung ngày 27/12** — [Bản phát hành bf99eeb, A09, ALB và ba tin thử](issue-83-final/README.md)
+cập nhật kết quả cho #34, #44 và #83. Bảng bên dưới giữ nguyên mốc 23/12.
+Bài thử mới chỉ dùng Telegram. Phần thực hành hai kênh #36 và xác nhận
+của thành viên vẫn cần được xét riêng.
+
 ## Danh mục 13 issue
 
 | Issue | Phần có bằng chứng | Phần còn cần kiểm chứng |

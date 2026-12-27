@@ -463,6 +463,8 @@ Giữ backend chạy, dùng database development đã migrate/seed. Mở termina
 npm run test:integration
 ```
 
+Trong ca quyền đơn hàng, bộ kiểm thử đọc lại đơn, dòng hàng và tồn kho trong cùng một truy vấn sau từng phản hồi. Hai thao tác bị từ chối phải giữ nguyên dữ liệu. Chủ đơn sửa thông tin giao hàng được, sau đó hủy đơn để hoàn đúng số lượng. Chỉ dùng cơ sở dữ liệu thử riêng.
+
 Suite kiểm tra health, dữ liệu sản phẩm khớp SQL, validation/body limit, CSRF, đăng nhập đúng/sai, hash password, PostgreSQL session, cookie, session fixation và logout/replay. Test gọi backend ở `http://127.0.0.1:3000` mặc định; nếu server test dùng port khác, đặt `TEST_API_URL` theo URL đó (PowerShell: `$env:TEST_API_URL='http://127.0.0.1:3002'`; Linux: `TEST_API_URL=http://127.0.0.1:3002 npm run test:integration`). Không chạy suite trên production. Chạy lặp quá nhanh có thể chạm rate limit từ các login lỗi; chờ 15 phút hoặc restart backend local trước một lượt kiểm thử mới.
 
 ### E2E & Accessibility test tự động (Playwright + Axe)

@@ -1,10 +1,19 @@
 # Issue #34 — Thiết kế tích hợp Application Load Balancer
 
-**Trạng thái: PROPOSED — thiết kế trên giấy, chưa tạo resource nào trên AWS.**
+**Đã thử ALB nội bộ ngày 27/12/2026 và dọn xong. Đường ALB công khai bên dưới vẫn là đề xuất.**
 
-Tài liệu này trả lời câu hỏi "nếu đưa ALB vào kiến trúc PBL4-517 thì phải làm gì, theo thứ
-tự nào, và chỗ nào dễ làm hỏng hệ thống đang chạy". Mọi dòng trong đây là **đề xuất**;
-chưa có ALB, Target Group, listener hay Security Group mới nào được tạo.
+[Biên bản và CloudTrail](../../evidence/TEST-02/issue-83-final/README.md) ghi nhận
+một ALB nội bộ ở Singapore, hai subnet (1a, 1c) và một đích ở 1c. Máy web
+gửi bốn GET ẩn danh qua listener HTTP 80. ALB chuyển tiếp đến Nginx HTTPS 443
+trên chính máy web. Cả bốn GET trả 200. Đổi mã health check chấp nhận
+200 → 204 → 200 tạo chuỗi Healthy → Unhealthy → Healthy trong khi API trả 200.
+Hai lệnh tạo và xóa ALB cách nhau 807 giây. Đã xóa cả listener, nhóm đích
+và nhóm bảo mật thử. Luồng Internet vẫn vào Nginx trực tiếp.
+
+Các mục 1–11 giữ phương án công khai soạn tháng 11, có listener TLS và
+kết nối nội bộ tới Nginx trên cổng 80. Bài thử tháng 12 chỉ kiểm tra chuyển
+tiếp và sức khỏe đích. Chưa chuyển DNS, thử dự phòng hoặc phục vụ phiên
+người dùng qua ALB.
 
 - Issue: [#34 — AWS-05](https://github.com/LVTIT/PBL4-517/issues/34)
 - Kiến trúc canonical: [wiki/ARCHITECTURE.md](../../wiki/ARCHITECTURE.md)
@@ -472,7 +481,7 @@ Chưa kiểm chứng, không được coi là đã biết:
 
 ---
 
-## 11. Câu hỏi cần nhóm chốt
+## 11. Câu hỏi trước khi đưa ALB vào đường công khai
 
 1. **Tên miền**: có dùng tên miền cho đồ án không? Nếu không, ALB không phải lựa chọn đúng
    cho TLS — cần cân nhắc NLB hoặc giữ nguyên hiện trạng và ghi rõ lý do.
@@ -481,4 +490,4 @@ Chưa kiểm chứng, không được coi là đã biết:
 4. **Subnet/AZ**: region đã xác nhận là `ap-southeast-1`; subnet ở AZ thứ hai nào
    sẽ được chọn, và đã kiểm tra routing/capacity cho ALB chưa?
 
-Trả lời được bốn câu này thì mới nên chuyển từ PROPOSED sang triển khai.
+Phê duyệt tối đa 1 USD và một giờ chỉ áp dụng cho bài thử nội bộ đã kết thúc ngày 27/12. Cần quyết định riêng nếu triển khai thường trực.

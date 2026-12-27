@@ -1,0 +1,14 @@
+time_ict,event_name,resource_alias,event_id
+2026-12-27T22:52:17+07:00,CreateSecurityGroup,SG,910c0924-5c91-41ef-8b15-64d8dc34beba
+2026-12-27T22:52:17+07:00,AuthorizeSecurityGroupIngress,SG,909a6d65-59d6-460a-b4cc-c33358f551fe
+2026-12-27T22:52:18+07:00,RevokeSecurityGroupEgress,SG,46bbda36-238d-4550-b6d5-7dd1ba8d22be
+2026-12-27T22:52:18+07:00,AuthorizeSecurityGroupEgress,SG,88f045e9-835f-428a-a184-c289bc468ef6
+2026-12-27T22:53:54+07:00,CreateTargetGroup,TG,e04bbc4b-70f5-48a1-b83a-2d97442322d7
+2026-12-27T22:53:54+07:00,RegisterTargets,TG,e324f8ec-2135-41c4-86a0-82727851f572
+2026-12-27T22:55:19+07:00,CreateLoadBalancer,ALB,b3003892-94d6-4259-bd24-10aa290bfe3d
+2026-12-27T22:55:19+07:00,CreateListener,ALB,30b48dfd-69fc-4a9b-94de-6cf2131da678
+2026-12-27T23:01:27+07:00,ModifyTargetGroup,TG,3050795a-dbb7-404c-8f4b-47dc0e9438dc
+2026-12-27T23:07:44+07:00,ModifyTargetGroup,TG,ce944776-e6b7-4003-a41b-fbf78306e5ad
+2026-12-27T23:08:46+07:00,DeleteLoadBalancer,ALB,1bb738ad-24c2-457b-9d01-9001ccfdf2b0
+2026-12-27T23:09:05+07:00,DeleteTargetGroup,TG,b3b5cca0-2c32-4b1d-ac01-9028fa70a0b2
+2026-12-27T23:09:42+07:00,DeleteSecurityGroup,SG,ff8456ad-bf5f-495d-957d-e233bdb15834

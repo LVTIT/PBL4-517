@@ -1,0 +1,5 @@
+{"slot":0,"time":"2026-12-27T15:45:23.817061+00:00","scan_id":"20c3c594470247bbbe259a0c97308426","ports":{"47587":"open","47545":"closed"},"event":"INITIAL_SCAN","event_id":"a1da2a61eb5c47c08959a4e7e20ad1bb","baseline":[47587]}
+{"slot":1,"time":"2026-12-27T15:45:24.829806+00:00","scan_id":"7355028779df41afba2eaf4d190e4739","ports":{"47587":"open","47545":"closed"},"event":"NO_CHANGE","event_id":null,"baseline":[47587]}
+{"slot":2,"time":"2026-12-27T15:45:25.847507+00:00","scan_id":"6125529b85bb4e25873fa522871ad055","ports":{"47587":"open","47545":"open"},"event":"NEW_PORT_DETECTED","event_id":"0ea8e663bd51422699205f52f263428f","baseline":[47545,47587]}
+{"slot":3,"time":"2026-12-27T15:45:26.866315+00:00","scan_id":"6a0b5b50b9764b0090747e32f3865d67","ports":{"47587":"open","47545":"open"},"event":"NO_CHANGE","event_id":null,"baseline":[47545,47587]}
+{"slot":4,"time":"2026-12-27T15:45:27.884020+00:00","scan_id":"ceddd366a360493b8fa2605ecfe16129","ports":{"47587":"open","47545":"closed"},"event":"PORT_CLOSED","event_id":"395be30fb6104e0689617f72e44a7595","baseline":[47587]}

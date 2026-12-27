@@ -1,0 +1,21 @@
+2026-12-27T15:44:50.100+00:00 GET / 200
+verified_tls TLSv1.3
+2026-12-27T15:44:50.299+00:00 GET /assets/index-Cq-O6Vrx.js 200
+verified_js_sha256 03bcab51b5f1934e8d798bbdbeae9662d39a702ac6f08d50f2280bd4b6caa7f7
+2026-12-27T15:44:50.341+00:00 GET /api/version 200
+backend bf99eeb4cac296f9b6c41f81016778ba4a1f8d04 clean
+2026-12-27T15:44:50.392+00:00 GET /api/health 200
+health ok db connected
+2026-12-27T15:44:50.437+00:00 GET /api/products 200
+catalog nonempty
+2026-12-27T15:44:50.492+00:00 GET /api/auth/csrf 200
+cookie Secure HttpOnly SameSite=Lax Path=/api csrf length 64 no-store
+2026-12-27T15:44:50.538+00:00 GET /api/auth/me 200
+2026-12-27T15:44:50.583+00:00 GET /api/orders 401
+2026-12-27T15:44:50.626+00:00 GET /api/admin/orders 401
+2026-12-27T15:44:50.670+00:00 POST /api/auth/logout 403
+logout missing token rejected CSRF_INVALID
+2026-12-27T15:44:51.097+00:00 POST /api/auth/login 401
+synthetic_auth_audit 203385ec-79f2-407c-9e7c-a2ab651d23c3
+2026-12-27T15:44:51.141+00:00 POST /api/auth/logout 200
+logout with token cleared session cookie

@@ -1,0 +1,42 @@
+{
+  "backend": {
+    "recorded_utc": "2026-12-27T16:10:27+00:00",
+    "npm": "11.6.1",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 233,
+      "dev": 40,
+      "optional": 28,
+      "peer": 3,
+      "peerOptional": 0,
+      "total": 276
+    }
+  },
+  "frontend": {
+    "recorded_utc": "2026-12-27T16:10:29+00:00",
+    "npm": "11.6.1",
+    "vulnerabilities": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "dependencies": {
+      "prod": 10,
+      "dev": 71,
+      "optional": 49,
+      "peer": 0,
+      "peerOptional": 0,
+      "total": 80
+    }
+  }
+}
