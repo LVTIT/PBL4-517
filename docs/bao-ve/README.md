@@ -1,10 +1,10 @@
 # Ôn bảo vệ PBL4
 
-[PDF ôn nhanh](On-bao-ve.pdf) · [Báo cáo 90 trang](../../Bao-cao_PBL4.pdf) · [Issue #88](https://github.com/LVTIT/PBL4-517/issues/88) · Mốc tài liệu bf99eeb
+[PDF ôn nhanh 19 trang](On-bao-ve.pdf) · [Báo cáo 95 trang kèm Phụ lục H](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/Bao-cao_PBL4.pdf) · [Issue #88](https://github.com/LVTIT/PBL4-517/issues/88) · [Minh chứng ngày 27/12](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/README.md)
 
-**Chỉ còn 10 phút?** Đọc trang 1, tập nói theo trang của mình, rồi che đáp án trang 6 và thử trả lời trang 5. Số trang trong ngoặc là trang báo cáo.
+**Nếu chỉ còn 10 phút** — Mở trang 19 để xem ba câu hỏi sát đề. Đọc trang 1, tập nói theo trang của mình ở 2–4, rồi thử hai câu ở trang 5 trước khi xem đáp án trang 6. Số trang trong ngoặc là trang báo cáo.
 
-**Ôn sâu theo hai đợt góp ý** — Cả ba cùng học trang 8–11 về lỗi web và tồn kho, trang 12–14 về giám sát, lưu và gửi tin. Trang 15 để tự kiểm tra. Mỗi lần đọc mã, hãy nói rõ nếu bỏ một điều kiện thì điều gì sẽ sai và dùng kết quả nào để nhận ra.
+**Ôn theo hai đợt góp ý** — Cả ba cùng học trang 8–11 về lỗi web và tồn kho, trang 12–14 về giám sát, lưu và gửi tin. Trang 15 để tự kiểm tra. Trang 16–18 giúp giải thích ba kết quả mới trên AWS. Khi đọc mã, hãy nêu điều gì sẽ sai nếu bỏ một điều kiện và dùng kết quả nào để nhận ra.
 
 ## 1 · Cả nhóm nói được trong một phút
 
@@ -25,7 +25,9 @@
 - **2 đợt, 4 tin** — Hai lần thử HTTPS riêng trên EC2. Mỗi lần có một tin lỗi và một tin phục hồi (tr. 81–82).
 - **1 nguyên tắc** — Nói điều đo được trước. Muốn giải thích nguyên nhân, chỉ ra bằng chứng độc lập.
 
-**Chốt bài** — Hệ thống giúp nhóm biết điều gì thay đổi từ vị trí đang đo. Để biết vì sao, nhóm đối chiếu cấu hình và nhật ký. Để đánh giá an toàn ứng dụng, cần kiểm thử riêng quyền, phiên và nghiệp vụ.
+**Chốt bài** — Máy đo cho biết điều gì thay đổi từ vị trí của nó. Nhóm đối chiếu cấu hình và nhật ký để giải thích nguyên nhân. Quyền, phiên và nghiệp vụ có phép kiểm riêng.
+
+**Cập nhật ngày 27/12** — Mở trang 16 để giải thích ALB nội bộ đã dọn, trang 17 để chứng minh A09 trên EC2 và trang 18 để phân biệt ba tin phát lại với phép thử tự động. Tự thi ở trang 19.
 
 ## 2 · Ninh — Vì sao kết quả cũ vẫn còn?
 
@@ -97,9 +99,9 @@ const claimed = await tx.product.updateMany({
 
 [Tranh chấp khi mua · b1b0d12](../../evidence/BUG-61/teach-back.md) · [Hoàn kho khi hủy · b0bedc7](../../evidence/BUG-65/teach-back.md)
 
-**3–4 phút · A07 và A09** — A07 liên quan nhận dạng và xác thực, ví dụ giới hạn lần đăng nhập. A09 liên quan ghi log và giám sát, ví dụ lưu kết quả đăng nhập để điều tra. Không đưa mật khẩu hoặc token vào nhật ký. Bản 6a2e4af có auditLogin. Không gán tính năng đó cho web 601c237.
+**3–4 phút · Phân biệt A07 và A09** — Giới hạn đăng nhập giúp giảm số lần được thử. Nhật ký giúp người vận hành lần ngược một sự kiện. Yêu cầu có thể bị chặn đúng nhưng thiếu dấu vết nếu đặt phần ghi nhật ký quá muộn. Mã yêu cầu dùng để nối phản hồi với nhật ký mà không cần ghi mật khẩu.
 
-**4–5 phút · Mở bảng 57 (tr. 86)** — Trên EC2, HEAD là 601c237 và 70/70 tệp trong danh mục khớp. Phiên ẩn danh nhận cookie, nhận CSRF token và đăng xuất hợp lệ. Kết quả này chưa chứng minh mọi yêu cầu sai đều bị chặn. [Bản phát hành](../../evidence/TEST-02/issue-87/round2/release.txt) · [Phiên thật](../../evidence/TEST-02/issue-87/round2/session-verified.txt)
+**4–5 phút · Mở bảng 61 (tr. 91)** — Ngày 27/12, web trên EC2 chạy bf99eeb, 74/74 tệp khớp. Một phản hồi 401 từ laptop khớp đúng một bản ghi trên máy chủ. So [phản hồi](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/public.txt) với [sự kiện A09](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/login.json). Mốc 601c237 ở bảng 57 thuộc ngày 26/12. Giải thích vì sao thử 401 chưa đủ kết luận về 429.
 
 **Nếu thầy hỏi phiên bản** — Nói rõ môi trường, mã commit, ca đã thử và phần chưa thử. Phân công theo bảng 43 trang 69. Người trình bày đoạn mã cần phân biệt phần tự làm và phần giải thích thay đồng đội.
 
@@ -129,7 +131,7 @@ const claimed = await tx.product.updateMany({
 ### Đổi người cầm báo cáo
 
 - **Ninh** mở bảng 54, tự tính hai khoảng thời gian của Thương.
-- **Thương** mở bảng 57, nêu một kết quả EC2 và một kết quả chỉ thuộc local hoặc CI.
+- **Thương** mở bảng 61–63, nêu một kết quả trên web công khai và một kết quả chỉ thuộc môi trường thử.
 - **Toàn** mở bảng 55a, chỉ ra lượt không sinh mã sự kiện mới và giải thích vì sao.
 
 **Tự chấm** — Chỉ nhớ đáp án thì tập lại. Nói được bằng lời của mình và mở được minh chứng thì chuyển câu. Nếu chưa chắc, ghi vào trang 7.
@@ -160,11 +162,11 @@ const claimed = await tx.product.updateMany({
 
 - **Dữ liệu cũ** — Lượt thứ hai bị lọc ghi NO_CHANGE vì vẫn chưa rõ. Lượt thứ ba mới đủ ngưỡng đánh dấu mốc cũ. HTTPS 503 trong đợt thử không chờ ba lượt.
 - **CPU và RAM** — 6,217 giây CPU thuộc cả bốn phiên EC2, gồm việc phụ. RAM 167,4 MiB là mẫu toàn máy sau phép đo. Hai đích chưa đại diện cho 100 đích.
-- **Phiên bản** — bf99eeb là mốc tài liệu sau PR #97. Web trên EC2 được xác minh ở 601c237. Web24 đợt 24 giờ dùng a9d7e71. Xem [bằng chứng](../../evidence/TEST-02/issue-87/round2/versions.txt).
+- **Phiên bản** — Web EC2 đổi từ 601c237 sang bf99eeb ngày 27/12. Gói Web24 đo 24 giờ vẫn là a9d7e71. Xem [bảng 61 và phiếu phát hành](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/release.json).
 
 ## 7 · Buổi tập 45 phút và phiếu ghi
 
-**Trước khi bắt đầu** — Lưu sẵn hai PDF. Mở thử khi mất mạng. Báo cáo có 90 trang, tài liệu ôn có 15 trang. Chuẩn bị giấy trắng, đồng hồ và một bản phiếu cho mỗi người. Không cần thay đổi AWS, gửi bot hay chạy lại phép đo.
+**Trước khi bắt đầu** — Lưu sẵn báo cáo 95 trang và tài liệu ôn 19 trang. Thử mở cả hai khi mất mạng. Chuẩn bị giấy trắng, đồng hồ và một phiếu cho mỗi người. Buổi tập dùng bằng chứng đã lưu, không cần tác động dịch vụ thật.
 
 ### Chạy thử một lượt
 
@@ -176,7 +178,7 @@ const claimed = await tx.product.updateMany({
 
 ### Mở đúng trang khi thầy hỏi
 
-**69** phân công · **81–82** lịch sử và độ trễ · **83–84** mạng và Telegram · **85** lỗi ghi, gửi trùng · **86** phiên bản · **87** ba lượt, phục hồi dữ liệu · **88–89** hiệu năng · **90** tra 14 góp ý.
+**69** phân công · **81–82** độ trễ · **83–84** mạng · **85–87** lưu, gửi và phiên bản cũ · **88–89** hiệu năng · **90** tra góp ý · **91** A09 · **92** ALB · **93–94** phân quyền và OWASP · **95** Telegram.
 
 ### Phiếu cá nhân · sao chép vào bình luận #88
 
@@ -211,9 +213,9 @@ where: { id: orderId, userId: requestingUserId },
 - **CSRF** là nguy cơ trình duyệt tự gửi cookie khi thực hiện một yêu cầu ngoài ý muốn. [Middleware](../../website/backend/src/middleware/csrf.ts) so token trong header với token của phiên. Sai hoặc thiếu ở thao tác được bảo vệ thì trả 403 CSRF_INVALID.
 - **Quyền** quyết định người này có được tác động lên đơn cụ thể hay không. Token của An hợp lệ vẫn không trao quyền của Bình.
 
-### Chứng minh bản vá · bảng 33, tr. 54
+### Vì sao 403 chưa đủ? · bảng 33 và 63, tr. 54 và 93
 
-Ca local ghi nhận người khác bị từ chối đọc, sửa và hủy với 403. Chủ đơn đọc được với 200. Khi tập, giải thích vì sao cần xem cả mã lỗi lẫn dữ liệu sau thao tác. Chỉ thấy 403 có thể do sai CSRF. Nếu chặn tất cả mọi người thì ca chính chủ cũng hỏng.
+Kiểm tra mã FORBIDDEN để phân biệt với CSRF_INVALID. [Trên Windows](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/order-test.txt), sau từng lần từ chối sửa và hủy, bảy trường đơn và kho giữ nguyên. Chủ đơn sửa, hủy được với 200. Tồn kho 18 → 17 → 18. Nếu chặn tất cả mọi người thì ca chính chủ cũng hỏng.
 
 ## 9 · Cùng là A03, vì sao vá ở hai nơi?
 
@@ -264,9 +266,9 @@ Ca local ghi nhận người khác bị từ chối đọc, sửa và hủy vớ
 
 **Tự suy luận** — Nếu đổi thứ tự, đặt audit sau bộ giới hạn thì sao? Yêu cầu bị chặn ngay có thể kết thúc trước khi hàm audit được gọi. Chức năng chặn vẫn chạy, còn dấu vết quan trọng lại thiếu.
 
-### Bẫy phiên bản · bảng 57, tr. 86
+### Bản nào có A09? · bảng 57 và 61, tr. 86 và 91
 
-A09 được thử ở 6a2e4af, local và CI. Web AWS 601c237 khớp 70/70 tệp kiểm tra nhưng chưa có auditLogin. Phiên ẩn danh trên AWS cho thấy TLS 1.3, lấy token, xem trạng thái chưa đăng nhập và xóa cookie lúc đăng xuất. Chưa thể dùng phiên đó để kết luận về giới hạn đăng nhập hay quyền trên đơn thật.
+Ngày 26/12, web 601c237 khớp 70/70 tệp nhưng chưa có auditLogin. Ngày 27/12, bản bf99eeb khớp 74/74 tệp. Mẫu 401 từ laptop khớp nhật ký EC2. Ca 429 có kết quả trong CI. Không thể lấy 74 trừ 70 để kết luận có bốn bản vá. Xem trang ôn 17.
 
 ## 11 · Hai người cùng mua, ai lấy món cuối?
 
@@ -385,3 +387,92 @@ Trong 30 cặp đủ điều kiện, phát hiện 5/5 thay đổi TCP, báo nh�
 ### 5 · Có thể nói hệ thống đã chạy trên 100 máy chưa?
 
 Chưa. Một máy lưu 100 kết quả chia theo 1, 10 hay 100 nhóm chỉ đo chi phí lưu. AWS có hai máy đo và hai đích, 48 tác vụ hoàn tất, 84/336 quan sát xác định. 252 FILTERED không phải số timeout. Xem bảng 59a–59b, tr. 89.
+
+## 16 · Thương — ALB có thật trên AWS chưa?
+
+**Trả lời trong 20 giây** — Nhóm đã dựng và thử một ALB nội bộ ở Singapore. Bốn lượt đọc qua ALB đều nhận 200. Sau khi đối chiếu trạng thái đích, nhóm đã xóa tài nguyên thử. Khách vẫn vào Nginx trực tiếp. Xem bảng 62, tr. 92.
+
+### Vẽ hai đường đi rồi yêu cầu bạn khác chỉ điểm khác nhau
+
+- **Đường công khai** — Laptop → Internet → địa chỉ công khai của EC2 → Nginx HTTPS 443 → Express → PostgreSQL. Sau khi dọn, [năm lượt đọc](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/after-cleanup.txt) đều nhận 200.
+- **Đường thử** — Từ EC2 web → ALB nội bộ HTTP 80 → Nginx HTTPS 443 trên chính EC2 web. Chỉ dùng nội dung công khai. Nhóm bảo mật của ALB chỉ nhận từ một IPv4 riêng và chỉ gửi tới đích đã chỉ định.
+
+**Một ALB, hai vùng, mấy máy đích?** Hai subnet ở hai vùng sẵn sàng cho phép đặt ALB trên hai vùng. Nhóm đích chỉ chứa một EC2. Đếm địa chỉ của ALB không cho biết có bao nhiêu bản ứng dụng. Muốn kết luận chuyển dự phòng cần dữ liệu về đích khác tiếp quản khi một đích không đáp ứng.
+
+### Vì sao đích Unhealthy nhưng web vẫn trả 200?
+
+- **23:01** — Đích trả 200 và điều kiện chấp nhận là 200. AWS báo Healthy.
+- **23:02** — Chỉ điều kiện đổi thành 204. API vẫn trả 200. AWS báo mã 200 không khớp điều kiện và đánh dấu Unhealthy.
+- **23:08** — Trả điều kiện về 200, AWS lại báo Healthy. Các giờ này là lúc đọc màn hình. Không dùng chúng làm thời gian chính xác để phát hiện lỗi.
+
+**Câu hỏi phụ** — Khi mọi đích cùng không đạt, AWS vẫn có thể chuyển tiếp. Một trạng thái trên Console chưa cho biết khách đã thấy gì. Đối chiếu [tình trạng đích](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/target.json), [bốn phản hồi](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/alb.txt) và [CloudTrail](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/cloudtrail.csv). Từ tạo đến xóa ALB là 807 giây, tức 13 phút 27 giây. Hóa đơn là nguồn xác định chi phí.
+
+**Đổi vai** — Ninh giải thích vì sao FILTERED chưa chỉ ra lỗi cấu hình. Toàn phân biệt kiểm tra health với thử quyền xem đơn.
+
+## 17 · Toàn — Làm sao chứng minh A09 trên EC2?
+
+**Đề bài** — Có một phản hồi 401 ở laptop và nhiều dòng nhật ký trên máy chủ. Đâu là dòng thuộc đúng lần thử? Nếu hai yêu cầu cùng đến trong một giây thì ghép theo giờ có thể sai. Hãy chỉ ra ba mắt xích.
+
+### 1 · Chốt đúng bản ứng dụng
+
+Ngày 26/12, 601c237 khớp 70/70 tệp, chưa có auditLogin. Ngày 27/12, [phiếu phát hành](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/release.json) ghi 36 tệp giao diện và 38 tệp backend của bf99eeb. API phiên bản trả đúng mã. Máy đo 24 giờ dùng gói khác. Đừng đổi phiên bản của các phép thử cũ theo bản vừa phát hành.
+
+### 2 · Nối đúng phản hồi với nhật ký
+
+[Đường đăng nhập](../../website/backend/src/routes/auth-routes.ts#L30-L36) gắn phần ghi nhận trước bộ giới hạn. [auditLogin](../../website/backend/src/middleware/login-audit.ts#L5-L29) đặt X-Request-Id, đăng ký lắng nghe lúc phản hồi kết thúc rồi chuyển tiếp. Nhờ vậy, hàm biết trạng thái cuối cùng kể cả khi một bước sau từ chối yêu cầu.
+
+- [Máy khách](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/public.txt) ghi 401 với mã bắt đầu bằng 203385ec. So toàn bộ mã trong hai tệp, không chỉ tám ký tự đầu.
+- [Máy chủ](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/login.json) ghi cùng requestId, auth.login_failed, mức info lúc 15:44:51,612 UTC, tương ứng 22:44:51,612 giờ Việt Nam. Bản trích đã bỏ IP nguồn.
+- **Đổi giả thiết** — Nếu chuyển hàm ra sau bộ giới hạn, yêu cầu bị chặn sớm có thể không đi qua hàm. Chặn có thể vẫn đúng nhưng thiếu dấu vết vượt ngưỡng.
+
+### 3 · Tách phạm vi kết luận
+
+**Web công khai** có mẫu 401. Đăng xuất thiếu CSRF trả 403, có mã hợp lệ trả 200. **Môi trường riêng trên EC2** dùng dữ liệu giả và bản an toàn. **CI** kiểm tra cả 429 và kết quả trước, sau vá. **Windows** kiểm tra lại đơn và kho sau từng thao tác. Xem tr. 91, 93–94.
+
+**Câu hỏi phụ** — Cùng trả 403 thì phân biệt lỗi nào? CSRF_INVALID thuộc bước đối chiếu yêu cầu với phiên. FORBIDDEN có thể do thiếu quyền trên đơn. Xem mã lỗi, danh tính và trạng thái dữ liệu.
+
+## 18 · Ninh — Ba tin có chứng minh tự động?
+
+**Trả lời ngắn** — Phải xem tin bắt nguồn từ đâu. Bốn phép thử dưới đây trả lời bốn câu hỏi khác nhau. Không cộng số tin của chúng rồi gọi tổng đó là số sự cố.
+
+### 1 · Lịch chạy có đủ trong một ngày?
+
+Web24 có 288 mốc chính cách nhau năm phút và hai mốc bổ sung. Hệ thống tiếp tục ở lượt 183 sau khi khởi động lại máy đo. Một sự cố diễn ra trọn giữa hai lượt có thể bị bỏ qua. Hai mốc thêm không thuộc mẫu số 288.
+
+### 2 · Dịch vụ thử đổi trạng thái, máy có báo và phục hồi?
+
+Hai đợt HTTPS riêng ngày 26/12 cho 200 → 503 → 200, mỗi đợt có tin lỗi và phục hồi. Đợt A tới API lần lượt mất 65,661 và 96,012 giây. Trang 82 tách chờ chu kỳ, đo, xử lý và gửi. API xác nhận khác với giao diện đã hiện hoặc người dùng đã đọc.
+
+### 3 · Nếu mất khả năng kết nối, nguyên nhân là gì?
+
+Kết quả từ laptop là OPEN → FILTERED → OPEN. Phải ghép với lịch sử đổi luật mạng mới biết nguyên nhân của ca này. Lúc xác nhận lại cùng cổng, sự kiện là SCAN_RECOVERED. Chưa đủ căn cứ gọi đây là cổng mới. Xem bảng 55a, tr. 84.
+
+### 4 · Ngày 27/12, tại sao năm mốc chỉ có ba tin?
+
+- **Mốc 0** tạo mốc so sánh. Mốc 1 không đổi. Tin 268 ghi lần đầu.
+- **Mốc 2** thêm một cổng đang nghe. Mốc 3 giữ nguyên. Tin 269 ghi phần tăng.
+- **Mốc 4** quay về tập ban đầu. Tin 270 ghi cổng vừa ngừng lắng nghe.
+
+Nguồn là trạng thái hai socket thử trên cùng máy. Laptop phát lại ba sự kiện có mã. So [năm mốc](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/events.jsonl) → [ba xác nhận API](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/telegram.jsonl) → [ba tin trên Desktop](https://github.com/LVTIT/PBL4-517/blob/e0ae0bda0acc6e61f3060db0e4ab1c0709470d51/evidence/TEST-02/issue-83-final/desktop.jsonl). Màn hình chỉ hiện tới phút. Không tính độ trễ từ ba tin này. Đợt này chỉ dùng Telegram, chưa xác nhận Discord hay toàn tuyến tự động từ cổng mới ngoài Internet.
+
+## 19 · Cả nhóm — Ba câu phản biện sát đề 517
+
+**Bài thi thử sáu phút** — Mỗi người bốc một câu ngoài phần mình. Trong hai phút, nêu kết luận, mở đúng trang, giải thích cơ chế và chỉ ra một điều chưa chứng minh. Người nghe đổi một dữ kiện rồi yêu cầu trả lời lại.
+
+### “Đề có ALB. Hiện tại khách hàng đi qua đâu?”
+
+**Mở trang 92.** Khách vào Nginx qua HTTPS. ALB nội bộ từng có một đích, hai vùng và bốn yêu cầu kiểm tra thành công. Nhóm đã dọn bộ thử. Nếu thầy hỏi tại sao health sai mà trang chủ vẫn được, giải thích mã đích trả khác mã kiểm tra chấp nhận. Vẽ lại hai đường đi.
+
+**Đổi dữ kiện** — Nếu có hai địa chỉ DNS, có kết luận hai backend chưa? Phải xem số máy đăng ký và trạng thái từng đích. Hai địa chỉ của ALB không trả lời câu hỏi đó.
+
+### “Nhóm đã chứng minh bản vá trên đúng website chưa?”
+
+**Mở trang 91, 93 và 94.** Chỉ ra bản web bf99eeb. Ghép một yêu cầu 401 với nhật ký. Phân biệt phần đã kiểm tra trên web công khai với ca dùng dữ liệu giả trên EC2 và CI. Bảng 64 phân loại mười nhóm rủi ro. A10 chưa có phép thử trực tiếp. Không tuyên bố đã kiểm thử đủ mọi lỗ hổng.
+
+**Đổi dữ kiện** — Nếu khách bị từ chối nhưng tồn kho vẫn tăng, bản vá có đạt không? Không. Phải kiểm tra dữ liệu sau thao tác và đối chứng chủ đơn vẫn thao tác được. Bảng 63 cho biết kho còn 17 sau lần từ chối và về 18 sau lần hủy hợp lệ.
+
+### “Vì sao không dùng ảnh Telegram để kết luận mọi thứ?”
+
+**Mở trang 81–84 và 95.** Đọc tên sự kiện, mã, mốc nguồn và kênh nhận. Ca HTTPS trên AWS có lịch sử phát hiện, lỗi và phục hồi. Ba tin ngày 27/12 là phát lại. Một ảnh nhận tin thiếu dữ liệu đầu vào không chứng minh được cơ chế nào đã kích hoạt.
+
+**Tự chấm** — Mỗi câu được một điểm cho từng phần đúng trong bốn phần ở đầu trang. Điểm chỉ dùng để chọn nội dung cần ôn. Cả ba phải tự giải thích được một đoạn mã và nhận phản hồi trực tiếp từ bạn cùng nhóm.

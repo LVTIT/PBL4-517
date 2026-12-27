@@ -1,6 +1,6 @@
 # Bản đồ học code PBL4-517
 
-[Ôn bảo vệ #88](bao-ve/README.md) · [PDF 15 trang](bao-ve/On-bao-ve.pdf) · Mỗi người có một trang tập nói và hai vòng hỏi chéo.
+[Ôn bảo vệ #88](bao-ve/README.md) · [PDF 19 trang](bao-ve/On-bao-ve.pdf) · Tập nói theo vai, đối chiếu ALB, A09 và Telegram với Phụ lục H ngày 27/12.
 
 Đề tài là **AWS/Linux + giám sát bên ngoài + khai thác/vá/retest**. Website KEVILO
 là ứng dụng để thực hành. Bắt đầu từ [README](../README.md), rồi
