@@ -3,6 +3,14 @@
 Ngày 23/12/2026. Refs #86. Các đường dẫn chỉ tới bản gốc của từng lần thử.
 Không chuyển kết quả local sang AWS hay ghi nhận thay người trình bày.
 
+**Bổ sung ngày 28/12/2026.** [Bộ 25 ảnh sau vá trên EC2](ec2-20261228/README.md)
+ghi nhận năm ca thuộc A01, A03, A07 và A09. [Phiếu giai đoạn 2](burp-local/README.md)
+đã có bốn ảnh Burp chuyển tiếp. Hai phản hồi 401 và 429 khớp với nhật ký qua
+mã yêu cầu. [Ảnh A07-04](ec2-20261228/A07/A07-04-ten-401.png) ghi mười lượt trả 401,
+sau đó lượt thứ 11 trả 429 lúc 16:17:08. [Nhật ký cùng giây](ec2-20261228/A07/A07-journal-161708.png)
+thuộc lượt riêng, chỉ đối chiếu được thời gian và trạng thái.
+Xem Phụ lục I của [báo cáo tổng hợp](../../Bao-cao_PBL4.pdf) khi trình bày.
+
 **Bổ sung ngày 27/12** — [Bản phát hành bf99eeb, A09, ALB và ba tin thử](issue-83-final/README.md)
 cập nhật kết quả cho #34, #44 và #83. Bảng bên dưới giữ nguyên mốc 23/12.
 Bài thử mới chỉ dùng Telegram. Phần thực hành hai kênh #36 và xác nhận

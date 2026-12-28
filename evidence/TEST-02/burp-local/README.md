@@ -1,6 +1,6 @@
 # Phiếu nghiệm thu giai đoạn 1 · KEVILO local
 
-**Chờ minh chứng và xác nhận của nhóm.** Phiếu này dùng để ghi kết quả thực tế cho [PR #76](https://github.com/LVTIT/PBL4-517/pull/76). Nhóm chưa cung cấp thêm bản chụp hoặc biên bản ngoài kho mã nguồn. Bảng dưới đây mô tả tiêu chí đối chiếu, chưa ghi nhận kết quả mới.
+**Đã có bốn ảnh chuyển tiếp trên EC2, chờ nhóm xác nhận.** Phiếu này theo dõi [PR #76](https://github.com/LVTIT/PBL4-517/pull/76). Phần giai đoạn 1 giữ kết quả cục bộ. Cột minh chứng ở bảng dưới dẫn tới [buổi demo trên EC2 ngày 28/12/2026](../ec2-20261228/README.md).
 
 ## Phạm vi đã có tài liệu
 
@@ -8,14 +8,14 @@
 
 ## Bốn mục chuyển sang giai đoạn 2
 
-Nhóm hoãn thu thập bốn minh chứng dưới đây đến đợt demo bản triển khai. Mỗi mục vẫn đang chờ. Ghi kết quả triển khai riêng với kết quả local. Chỉ trình bày chức năng và biện pháp bảo vệ trên website công khai. Các đối chứng cần môi trường lab phải được giữ riêng.
+Ngày 28/12/2026, thành viên cung cấp ảnh Burp cho cả bốn mục. Mốc đối chiếu là `bf99eeb` theo [hồ sơ phát hành ngày 27/12](../issue-83-final/release.json). Ảnh chưa cho biết số phiên bản Burp hay xác nhận độc lập mã bản web trong ngày 28/12. Kết quả trước vá vẫn thuộc lab.
 
 | Mục | Điều cần xác nhận từ nguồn đã được duyệt | Minh chứng bổ sung | Kết luận nhóm |
 | --- | --- | --- | --- |
-| Quyền sửa đơn | Quyền sửa được kiểm tra độc lập với quyền đọc. Sau khi bị từ chối, dữ liệu đơn vẫn nguyên vẹn. | Chờ ảnh Burp sau vá và đối chứng trạng thái đơn | Chờ |
-| Quyền hủy đơn | Việc từ chối hủy không làm đổi trạng thái đơn hoặc tồn kho. | Chờ ảnh Burp sau vá và đối chứng trạng thái đơn, kho | Chờ |
-| Tìm kiếm · UNION | Kết quả phù hợp với phạm vi tìm kiếm. Đối chứng tìm kiếm hợp lệ vẫn hoạt động. | Chờ minh chứng Burp riêng cho biến thể này | Chờ |
-| Đánh giá đã lưu | Phân biệt dữ liệu được truyền với cách trình duyệt hiển thị cùng đánh giá dưới dạng văn bản. | Chờ minh chứng Burp tương ứng với đối chứng trình duyệt | Chờ |
+| Quyền sửa đơn | Quyền sửa được kiểm tra độc lập với quyền đọc. | [Sửa đơn trả 403](../ec2-20261228/A01/A01-04-patch-403.png). [KH2 xem lại đơn](../ec2-20261228/A01/A01-06-order-unchanged.png) vẫn thấy địa chỉ lúc tạo. [Chủ đơn sửa được](../ec2-20261228/A01/A01-09-owner-patch-200.png). | Chờ |
+| Quyền hủy đơn | Xem lại trạng thái đơn và số lượng tồn sau khi yêu cầu bị từ chối. | [Hủy đơn trả 403](../ec2-20261228/A01/A01-05-cancel-403.png). Đơn KH2 vẫn chờ xử lý. [Kho còn 16](../ec2-20261228/A01/A01-07-stock-16.png) ở hai mốc sau đó, thiếu mốc sát trước khi từ chối. | Chờ |
+| Tìm kiếm · UNION | So sánh kết quả với từ khóa hợp lệ. | [UNION trả danh sách rỗng](../ec2-20261228/A03/SQLi/A03-SQLi-04-union-0.png). [Mini 68 trả đúng sản phẩm](../ec2-20261228/A03/SQLi/A03-SQLi-05-normal-search.png). Cả hai đều có mã 200. | Chờ |
+| Đánh giá đã lưu | Đối chiếu dữ liệu truyền qua HTTP với cách trình duyệt hiển thị cùng đánh giá. | [API trả 201](../ec2-20261228/A03/XSS/A03-XSS-03-post-201.png). [Giao diện hiển thị nguyên văn](../ec2-20261228/A03/XSS/A03-XSS-04-render-literal.png). [Console và DOM](../ec2-20261228/A03/XSS/A03-XSS-05-console-undefined.png) cho kết quả `undefined` và `null`. | Chờ |
 
 ## Cách ghi nhận
 
@@ -30,6 +30,6 @@ Nhóm hoãn thu thập bốn minh chứng dưới đây đến đợt demo bản
 | Ngày và người đại diện xác nhận | Chưa có |
 | Mã commit tài liệu đã xem | Chưa có |
 | Kết luận và phạm vi được chấp nhận | Chưa có |
-| Việc còn lại | Xác nhận của nhóm cho phần local. Bốn minh chứng chuyển sang giai đoạn 2. |
+| Việc còn lại | Nhóm rà chéo phần local và bốn đối chứng EC2. [Ảnh A07-04](../ec2-20261228/A07/A07-04-ten-401.png) ghi riêng chuỗi mười phản hồi 401 rồi một phản hồi 429. |
 
 Khi có xác nhận thực tế, cập nhật [checklist dự án](../../../wiki/CURRENT_STATUS.md) theo từng mục. Review và phê duyệt PR được ghi riêng trên GitHub.

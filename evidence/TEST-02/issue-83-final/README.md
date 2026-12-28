@@ -2,6 +2,8 @@
 
 Refs #83. Related to #34, #36, #44, #87, #88.
 
+**Đối chiếu ngày 28/12.** [Bộ ảnh sau vá trên EC2](../ec2-20261228/README.md) bổ sung bốn ảnh Burp, kết quả trên trình duyệt và hai cặp phản hồi 401, 429 khớp với nhật ký. Các giới hạn trong bảng dưới ghi theo thời điểm 27/12.
+
 **Kết quả chính.** EC2 web đã chạy [bf99eeb](https://github.com/LVTIT/PBL4-517/commit/bf99eeb4cac296f9b6c41f81016778ba4a1f8d04). Một phản hồi 401 qua HTTPS công khai có cùng mã yêu cầu với sự kiện đăng nhập thất bại trong nhật ký máy chủ. ALB nội bộ xử lý bốn yêu cầu và trải qua ba trạng thái kiểm tra trước khi được dọn. Tuyến phục vụ công khai vẫn đi thẳng tới Nginx. Phần Telegram đối chiếu ba tin phát lại bằng dữ liệu thử.
 
 Các giờ trong bài theo giờ Việt Nam (UTC+7). Tệp trích từ máy chủ giữ UTC. Chỉ số thời gian giữa hai máy không được dùng để suy ra độ trễ. Đọc [nhật ký trước đợt này](../handoff.md) và [bảng đối chiếu ngày 26/12](../issue-87/round3/README.md) theo đúng mốc ghi nhận.

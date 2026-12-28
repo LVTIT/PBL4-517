@@ -1,18 +1,18 @@
-# Kịch bản 10 phút · KEVILO local
+# Kịch bản 10 phút · Đối chiếu lab và bản KEVILO sau vá trên EC2
 
-**Mở đầu.** “Nhóm đối chiếu bốn cơ chế phòng thủ trên dữ liệu local. Các kết quả trình bày hôm nay lấy từ báo cáo đã lưu. Với mỗi lỗi, nhóm sẽ giải thích nguyên nhân, vị trí sửa và bằng chứng cho thấy chức năng hợp lệ vẫn hoạt động.”
+**Mở đầu.** “Nhóm dùng dữ liệu thử để kiểm tra năm tình huống. Ảnh trước vá đến từ môi trường lab. Ngày 28/12, nhóm kiểm tra lại trên EC2 và đối chiếu phản hồi với giao diện hoặc nhật ký máy chủ.”
 
-Dùng [bảng đối chiếu](audit.md) để trình bày. Số hình dưới đây dùng để tra cứu nội bộ. Chỉ trình chiếu tài liệu đã được nhóm duyệt về thông tin nhạy cảm.
+Mở sẵn [Phụ lục I, trang 96–99](../../Bao-cao_PBL4.pdf), [bộ 25 ảnh đã che](../../evidence/TEST-02/ec2-20261228/README.md) và [bảng đối chiếu nguồn trước vá](audit.md). Dùng ảnh đã lưu khi thuyết trình. Các số hình dưới đây thuộc báo cáo tổng hợp.
 
 | Thời gian | Nội dung trình bày | Điều cần nói rõ |
 | --- | --- | --- |
-| 0–1 phút | Phân biệt hướng dẫn sử dụng Burp với báo cáo kết quả. | Bài danh mục minh họa công cụ. Phần hồi quy và quan sát trình duyệt có nguồn riêng. |
-| 1–3 phút | **IDOR** · Hình 3.1–3.20. Giải thích vì sao backend kiểm tra quyền trên từng đơn. | Sau vá có đối chứng quyền đọc. Kết quả sửa và hủy được ghi ở mức API, còn thiếu hai ảnh Burp tương ứng. |
-| 3–5 phút | **SQL Injection** · Hình 3.21–3.28. Giải thích cách bộ lọc tách dữ liệu khỏi cú pháp truy vấn. | Báo cáo có đối chứng tìm kiếm hợp lệ. Biến thể UNION chỉ có nguồn hồi quy. |
-| 5–7 phút | **Stored XSS** · Hình 3.29–3.35. So sánh cách trình duyệt hiển thị cùng nội dung đã lưu. | Căn cứ về thực thi đến từ trình duyệt và DOM. Còn thiếu minh chứng HTTP từ Burp. |
-| 7–9 phút | **Giới hạn đăng nhập** · Hình 3.36–3.41. Phân biệt kiểm tra danh tính với giới hạn tần suất. | Có đối chứng đăng nhập hợp lệ. Kết quả chỉ phản ánh môi trường local. |
-| 9–10 phút | Tổng kết phạm vi và các khoảng trống trong minh chứng. | A05 thuộc phần giám sát hạ tầng riêng. CI và nghiệm thu trình bày được theo dõi độc lập. |
+| 0–1 phút | **Bảng 66** · Nêu bối cảnh, hai tài khoản thử và năm ca. | Mốc ứng dụng là `bf99eeb` theo hồ sơ ngày 27/12. Ảnh hôm sau không ghi riêng mã phiên bản. |
+| 1–3 phút | **A01** · Chỉ mã 403 ở hình 27 và 28, sau đó mở [lịch sử đơn của KH2](../../evidence/TEST-02/ec2-20261228/A01/A01-06-order-unchanged.png). | Với đơn KH2, KH1 bị từ chối cả đọc, sửa và hủy. Trên đơn của mình, KH1 nhận 200 ở cả ba thao tác. Hai ảnh kho đều chụp sau khi bị từ chối. |
+| 3–5 phút | **A03 · SQL Injection** · So sánh hình 29 với [tìm kiếm Mini 68](../../evidence/TEST-02/ec2-20261228/A03/SQLi/A03-SQLi-05-normal-search.png). | Cùng mã 200, hai mẫu thử cho danh sách rỗng và từ khóa hợp lệ cho đúng sản phẩm. |
+| 5–7 phút | **A03 · Stored XSS** · Từ hình 30, mở [đánh giá](../../evidence/TEST-02/ec2-20261228/A03/XSS/A03-XSS-04-render-literal.png) và [Console](../../evidence/TEST-02/ec2-20261228/A03/XSS/A03-XSS-05-console-undefined.png). | Mã 201 xác nhận việc lưu. Trình duyệt hiển thị văn bản, biến đánh dấu là `undefined` và phần tử ảnh trả về `null`. |
+| 7–9 phút | **A07 và A09** · Đọc hình 31 theo cột giờ, sau đó tra hai mã ở bảng 67. | Lượt 16:17 có mười phản hồi 401 rồi một 429, khớp giờ với nhật ký. Hai cặp có mã yêu cầu khớp lấy từ các lượt trước. |
+| 9–10 phút | Trở lại bảng 66 và nêu giới hạn. | Các kết quả chỉ áp dụng cho mẫu đã quan sát. Nhật ký đăng nhập và cảnh báo giám sát hạ tầng có nguồn riêng. |
 
-**Câu kết.** “Bốn nhóm lỗi đã có kết quả được ghi nhận. Mức độ minh chứng khác nhau giữa các chức năng. Nhóm phân biệt kết quả Burp, kết quả trình duyệt và kiểm thử tự động để không kết luận vượt quá dữ liệu hiện có.”
+**Câu kết.** “Trong các ca đã thử trên EC2, chủ đơn vẫn thao tác được, tìm kiếm hợp lệ vẫn trả đúng sản phẩm và đánh giá hiển thị dưới dạng văn bản. Khi máy chủ giới hạn đăng nhập, nhóm tra được sự kiện tương ứng trong nhật ký.”
 
 Khi có câu hỏi về mã nguồn, dùng [bản giải thích nguyên nhân và cách vá](labs.md).

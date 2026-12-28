@@ -4,6 +4,8 @@ Sau bài này, bạn có thể chọn một thao tác trên KEVILO, tìm request
 
 Nếu chuẩn bị bảo vệ đồ án, mở [kịch bản trình diễn trên lớp](presentation.md). Khi đối chiếu kết quả, xem [nguồn minh chứng](audit.md) và dùng [phiếu nghiệm thu giai đoạn 1](../../evidence/TEST-02/burp-local/README.md) để ghi nhận kết luận của nhóm.
 
+**Buổi demo sau vá trên EC2 ngày 28/12/2026** có [25 ảnh đã che theo từng ca](../../evidence/TEST-02/ec2-20261228/README.md). [Phụ lục I của báo cáo](../../Bao-cao_PBL4.pdf) tóm tắt kết quả và dẫn đến từng ảnh. Phần thực hành bên dưới vẫn dùng máy cục bộ.
+
 ## Chuẩn bị
 
 [Tải bản Word hướng dẫn thực hành](Huong-dan-Burp-Suite-KEVILO.docx). Bản Word có sáu hình thao tác với danh mục. [Ảnh phạm vi local](screenshots/07-target-scope.png) minh họa riêng mục **Target → Scope** cho KEVILO trên máy cá nhân.
