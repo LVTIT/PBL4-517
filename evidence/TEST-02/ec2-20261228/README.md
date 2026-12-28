@@ -2,13 +2,13 @@
 
 Refs #83. Related to #44, #45, #87.
 
-**Kết quả.** API trên EC2 từ chối cả ba thao tác trên đơn của khách khác và vẫn cho chủ đơn thao tác. Hai mẫu tìm kiếm trả danh sách rỗng, còn từ khóa hợp lệ trả đúng sản phẩm. Trình duyệt hiển thị đánh giá thử dưới dạng văn bản. Hai phản hồi đăng nhập 401 và 429 đều có bản ghi tương ứng trên máy chủ.
+API trên EC2 từ chối cả ba thao tác trên đơn của khách khác và vẫn cho chủ đơn thao tác. Hai mẫu tìm kiếm trả danh sách rỗng, còn từ khóa hợp lệ trả đúng sản phẩm. Trình duyệt hiển thị đánh giá thử dưới dạng văn bản. Sau mười lần đăng nhập trả 401, lần thứ 11 trong ảnh trả 429. Hai phản hồi 401 và 429 ở các lượt trước có mã khớp với nhật ký máy chủ.
 
-Buổi demo cung cấp **đủ bốn ảnh Burp chuyển tiếp** từ [phiếu giai đoạn 1](../burp-local/README.md). Bốn ảnh này gồm sửa đơn, hủy đơn, tìm kiếm UNION và gửi đánh giá. **A07-04 còn thiếu** trong bộ ảnh đăng nhập riêng. Lịch sử hiện có chỉ cho thấy tám phản hồi 401 trước hai phản hồi 429.
+Buổi demo cung cấp **đủ bốn ảnh Burp chuyển tiếp** từ [phiếu giai đoạn 1](../burp-local/README.md) cho sửa đơn, hủy đơn, tìm kiếm UNION và gửi đánh giá. [Ảnh A07-04](A07/A07-04-ten-401.png) bổ sung chuỗi đăng nhập đầy đủ trong lượt 16:16–16:17.
 
 ## Phạm vi và nguồn
 
-- Thành viên thực hiện demo trên KEVILO qua HTTPS với tài khoản và dữ liệu thử. Hồ sơ gồm 23 ảnh đã che, lấy từ Burp, trình duyệt và nhật ký EC2. Không xác định được số phiên bản Burp từ ảnh. Thời gian dưới đây theo giờ Việt Nam (UTC+7), trừ các mốc ghi rõ UTC.
+- Thành viên thực hiện demo trên KEVILO qua HTTPS với tài khoản và dữ liệu thử. Hồ sơ gồm 25 ảnh đã che, lấy từ Burp, trình duyệt và nhật ký EC2. Không xác định được số phiên bản Burp từ ảnh. Thời gian dưới đây theo giờ Việt Nam (UTC+7), trừ các mốc ghi rõ UTC.
 - Mốc đối chiếu là [`bf99eeb`](https://github.com/LVTIT/PBL4-517/commit/bf99eeb4cac296f9b6c41f81016778ba4a1f8d04) theo thông tin buổi demo và [hồ sơ phát hành ngày 27/12](../issue-83-final/README.md). [Phiếu phát hành](../issue-83-final/release.json) ghi 74/74 tệp khớp, các cờ demo tắt. Bộ ảnh ngày 28/12 không kèm phản hồi phiên bản độc lập. Nhánh tài liệu xuất phát từ [`main` tại `25ea94c`](https://github.com/LVTIT/PBL4-517/commit/25ea94c745f0516c32a03346e1d978c425048a5a). Hai mốc có cùng mã trong `website/backend/src` và `website/frontend/src`.
 - Các hình trước vá thuộc [báo cáo lab](../../../TrucquanCacloi.docx) và [hồ sơ A09 cục bộ](../../OWASP-05/README.md). Đối chứng tự động xem [CI và các ca dùng cơ sở dữ liệu tạm ngày 27/12](../issue-83-final/README.md). Phần dưới chỉ kết luận cho những hành vi nhìn thấy trong bản chụp sau vá trên EC2.
 
@@ -37,6 +37,14 @@ Buổi demo cung cấp **đủ bốn ảnh Burp chuyển tiếp** từ [phiếu 
 
 [Đăng nhập hợp lệ](A07/A07-03-control-login-200.png) trả **200** trước khi bị giới hạn. [Đối chứng phiên](A09/A09-05-valid-login.png) cho thấy `/api/auth/me` trả **200** với người dùng KH1. Đây là hai quan sát riêng.
 
+### Lượt 16:16–16:17 · Xác định thứ tự phản hồi
+
+Trong [lịch sử A07-04](A07/A07-04-ten-401.png), cột URL đang được sắp xếp. Đọc theo cột giờ của riêng các dòng `POST /api/auth/login`. Từ 16:16:47 đến 16:17:06 có **10 phản hồi 401**. Lúc **16:17:08**, dòng đăng nhập thứ 11 trả **429**. Các dòng GET lấy CSRF không tính vào 11 lượt. Kết quả phù hợp với [cấu hình](../../../website/backend/src/routes/auth-routes.ts) giới hạn 10 lần trong 15 phút và bỏ qua đăng nhập thành công.
+
+[Nhật ký bổ sung](A07/A07-journal-161708.png) ghi `auth.login_rate_limited` mức `warn`, mã 429 lúc 09:17:08 UTC, cùng giây với 16:17:08 tại Việt Nam. Ảnh lịch sử không hiện mã yêu cầu nên chỉ đối chiếu được theo giờ và trạng thái. Không ghép dòng này với phản hồi chi tiết ở lượt 15:28.
+
+### Các lượt trước · Tra cứu theo mã yêu cầu
+
 Đối chiếu `X-Request-Id` trong phản hồi với `requestId` trong nhật ký. Các mốc ở bảng dùng UTC ngày 28/12/2026. Hai hàng là hai yêu cầu khác nhau.
 
 | Phản hồi | Thời điểm nhật ký và mức | Sự kiện | Mã khớp ở hai phía |
@@ -44,7 +52,7 @@ Buổi demo cung cấp **đủ bốn ảnh Burp chuyển tiếp** từ [phiếu 
 | [401 INVALID_CREDENTIALS](A09/A09-03-burp-401.png) | 06:53:09.986 · info | [auth.login_failed, dòng thứ hai](A09/A09-04-journal-match.png) | `72bcd9f9-b954-43f7-a212-83e5592944d5` |
 | [429 TOO_MANY_ATTEMPTS](A07/A07-05-429.png) | 08:28:20.788 · warn | [auth.login_rate_limited](A07/A07-06-journal-429.png) | `9a36f4d0-bbb0-498d-9ffe-a173ad5fa481` |
 
-- **Giới hạn đăng nhập.** [Lịch sử một phần](A07/A07-history-partial.png) có 8 dòng đăng nhập trả 401, sau đó 2 dòng trả 429. Không tính các dòng lấy CSRF. [Cấu hình](../../../website/backend/src/routes/auth-routes.ts) đặt mức 10 lần trong 15 phút và bỏ qua lần thành công. Ảnh hiện có chưa xác định thứ tự tuyệt đối của lần bị chặn trong cửa sổ đếm. Chờ ảnh `A07-04-ten-401.png`.
+- [Lịch sử lúc 15:27–15:28](A07/A07-history-partial.png) chỉ hiện 8 dòng đăng nhập trả 401 và 2 dòng trả 429. Dữ liệu này được lưu riêng với lượt 16:16–16:17.
 - **Thời gian chờ.** [Giao diện](A07/A07-07-login-ui-429.png) thông báo 15 phút. Phản hồi 429 được đối chiếu ghi `Retry-After` là 538 giây. Giao diện nêu độ dài cửa sổ giới hạn. Header cho biết thời gian chờ của yêu cầu cụ thể.
 - **Truy vết.** [Middleware nhật ký](../../../website/backend/src/middleware/login-audit.ts) ghi cảnh báo khi bộ đếm vừa vượt ngưỡng. Hai cặp trên chứng minh có thể tra đúng sự kiện trên EC2. Phạm vi này không bao gồm chuyển cảnh báo tới Telegram hoặc Discord.
 
@@ -52,4 +60,4 @@ Buổi demo cung cấp **đủ bốn ảnh Burp chuyển tiếp** từ [phiếu 
 
 Đã che trực tiếp trên điểm ảnh các thông tin phiên, giá trị xác thực, thông tin liên hệ, mã tài khoản, địa chỉ IP và định danh phiên quản trị. Giữ mã đơn thử và mã yêu cầu để đối chiếu. Các ảnh giữ kích thước của bản nguồn đã nhận. Không lưu tệp dự án Burp, nhật ký thô hay ảnh chưa che trong thư mục này.
 
-Trong Git Bash tại thư mục này, chạy `sha256sum -c SHA256SUMS` để đối chiếu 23 tệp với [danh sách SHA-256](SHA256SUMS). Phép kiểm chỉ xác nhận nội dung tệp so với danh sách đã lưu. Việc rà chéo và nghiệm thu của nhóm được theo dõi riêng tại [#83](https://github.com/LVTIT/PBL4-517/issues/83).
+Trong Git Bash tại thư mục này, chạy `sha256sum -c SHA256SUMS` để đối chiếu 25 tệp với [danh sách SHA-256](SHA256SUMS). Phép kiểm chỉ xác nhận nội dung tệp so với danh sách đã lưu. Việc rà chéo và nghiệm thu của nhóm được theo dõi riêng tại [#83](https://github.com/LVTIT/PBL4-517/issues/83).
