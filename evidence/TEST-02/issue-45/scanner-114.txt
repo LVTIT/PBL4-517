@@ -1,0 +1,133 @@
+2026-12-23T07:36:32.2436572Z ##[group]Run python -m unittest discover -s scanner/tests -v
+2026-12-23T07:36:32.4943473Z test_cli_and_bot_use_dotenv_paths_outside_repository_cwd (test_config.ConfigurationTests.test_cli_and_bot_use_dotenv_paths_outside_repository_cwd) ... ok
+2026-12-23T07:36:32.4951372Z test_env_precedence_empty_disable_bom_quotes_and_no_export (test_config.ConfigurationTests.test_env_precedence_empty_disable_bom_quotes_and_no_export) ... ok
+2026-12-23T07:36:32.4959312Z test_existing_legacy_baseline_is_selected_without_reset (test_config.ConfigurationTests.test_existing_legacy_baseline_is_selected_without_reset) ... ok
+2026-12-23T07:36:32.4971514Z test_uncertain_scan_still_reports_output_without_claiming_failure (test_config.ConfigurationTests.test_uncertain_scan_still_reports_output_without_claiming_failure) ... ok
+2026-12-23T07:36:32.5238104Z test_both_channel_failures_are_tracked_independently (test_issue85.AlertOutboxTests.test_both_channel_failures_are_tracked_independently) ... ok
+2026-12-23T07:36:32.5321699Z test_dns_reset_retains_old_queue_until_acknowledged (test_issue85.AlertOutboxTests.test_dns_reset_retains_old_queue_until_acknowledged) ... ok
+2026-12-23T07:36:32.5379081Z test_interrupted_delivery_is_replayed_after_restart (test_issue85.AlertOutboxTests.test_interrupted_delivery_is_replayed_after_restart) ... ok
+2026-12-23T07:36:32.5484480Z test_timeout_keeps_pending_event_with_backoff_and_retries_same_event_id (test_issue85.AlertOutboxTests.test_timeout_keeps_pending_event_with_backoff_and_retries_same_event_id) ... ok
+2026-12-23T07:36:32.5490911Z test_only_one_scan_runs_at_a_time (test_issue85.ChatOpsSafetyTests.test_only_one_scan_runs_at_a_time) ... ok
+2026-12-23T07:36:32.5514402Z test_polling_rejects_callback_during_command_without_queueing (test_issue85.ChatOpsSafetyTests.test_polling_rejects_callback_during_command_without_queueing) ... ok
+2026-12-23T07:36:32.5526059Z test_rate_limit_default_three_per_window_and_per_user (test_issue85.ChatOpsSafetyTests.test_rate_limit_default_three_per_window_and_per_user) ... ok
+2026-12-23T07:36:32.5532356Z test_rate_limit_window_expires (test_issue85.ChatOpsSafetyTests.test_rate_limit_window_expires) ... ok
+2026-12-23T07:36:32.5544090Z test_corrupt_state_via_cli_fails_visibly_and_is_not_overwritten (test_issue85.DurabilityTests.test_corrupt_state_via_cli_fails_visibly_and_is_not_overwritten) ... [output removed]
+2026-12-23T07:36:32.5558138Z ok
+2026-12-23T07:36:32.5577472Z test_disk_full_while_auditing_fails_scan_and_leaves_baseline (test_issue85.DurabilityTests.test_disk_full_while_auditing_fails_scan_and_leaves_baseline) ... [output removed]
+2026-12-23T07:36:32.5583876Z ok
+2026-12-23T07:36:32.5617593Z test_disk_full_while_saving_preserves_state_and_backup (test_issue85.DurabilityTests.test_disk_full_while_saving_preserves_state_and_backup) ... ok
+2026-12-23T07:36:32.5661775Z test_last_known_good_backup_restores_and_corrupt_backup_is_rejected (test_issue85.DurabilityTests.test_last_known_good_backup_restores_and_corrupt_backup_is_rejected) ... ok
+2026-12-23T07:36:32.5688770Z test_late_audit_failure_identifies_published_state (test_issue85.DurabilityTests.test_late_audit_failure_identifies_published_state) ... [output removed]
+2026-12-23T07:36:32.5700175Z ok
+2026-12-23T07:36:32.5720521Z test_locked_state_rejects_second_scanner_without_changing_baseline (test_issue85.DurabilityTests.test_locked_state_rejects_second_scanner_without_changing_baseline) ... [output removed]
+2026-12-23T07:36:32.5724924Z ok
+2026-12-23T07:36:32.5752549Z test_report_failure_preserves_baseline_and_change_for_retry (test_issue85.DurabilityTests.test_report_failure_preserves_baseline_and_change_for_retry) ... [output removed]
+2026-12-23T07:36:32.5873977Z ok
+2026-12-23T07:36:32.5923820Z test_restore_backup_cli_restores_previous_state (test_issue85.DurabilityTests.test_restore_backup_cli_restores_previous_state) ... ok
+2026-12-23T07:36:32.6064282Z test_snapshot_retention_keeps_twelve_to_ten_and_scan_audit_names_path (test_issue85.DurabilityTests.test_snapshot_retention_keeps_twelve_to_ten_and_scan_audit_names_path) ... ok
+2026-12-23T07:36:32.6096419Z test_state_save_failure_after_intent_audit_leaves_baseline_and_records_failure (test_issue85.DurabilityTests.test_state_save_failure_after_intent_audit_leaves_baseline_and_records_failure) ... [output removed]
+2026-12-23T07:36:32.6105695Z ok
+2026-12-23T07:36:32.6160650Z test_filtered_port_is_not_displayed_as_open_or_silently_dropped (test_issue85.PortHistoryTests.test_filtered_port_is_not_displayed_as_open_or_silently_dropped) ... ok
+2026-12-23T07:36:32.6305307Z test_filtered_then_closed_and_filtered_then_open_sequences (test_issue85.PortHistoryTests.test_filtered_then_closed_and_filtered_then_open_sequences) ... ok
+2026-12-23T07:36:32.6352097Z test_missing_port_is_not_measured_not_closed (test_issue85.PortHistoryTests.test_missing_port_is_not_measured_not_closed) ... ok
+2026-12-23T07:36:32.6389832Z test_stale_after_24h_confirmation_age (test_issue85.PortHistoryTests.test_stale_after_24h_confirmation_age) ... ok
+2026-12-23T07:36:32.6509488Z test_stale_after_three_uncertain_runs_alerts_once_then_recovers (test_issue85.PortHistoryTests.test_stale_after_three_uncertain_runs_alerts_once_then_recovers) ... ok
+2026-12-23T07:36:32.6742983Z test_status_separates_open_filtered_and_missing (test_issue85.PortHistoryTests.test_status_separates_open_filtered_and_missing) ... ok
+2026-12-23T07:36:32.6847756Z test_subset_does_not_recover_unmeasured_ports (test_issue85.PortHistoryTests.test_subset_does_not_recover_unmeasured_ports) ... ok
+2026-12-23T07:36:32.6857470Z test_chatops_scan_error_redacts_token (test_issue85.RedactionTests.test_chatops_scan_error_redacts_token) ... ok
+2026-12-23T07:36:32.6866054Z test_notifier_errors_are_redacted (test_issue85.RedactionTests.test_notifier_errors_are_redacted) ... ok
+2026-12-23T07:36:32.6872668Z test_risk_matrix_has_no_composite_grade_or_cvss_score (test_issue85.RedactionTests.test_risk_matrix_has_no_composite_grade_or_cvss_score) ... ok
+2026-12-23T07:36:32.6888812Z test_same_open_count_with_different_policy_is_not_a_security_verdict (test_issue85.RedactionTests.test_same_open_count_with_different_policy_is_not_a_security_verdict) ... ok
+2026-12-23T07:36:32.6924037Z test_scan_failure_redacts_error_in_audit_report_and_stderr (test_issue85.RedactionTests.test_scan_failure_redacts_error_in_audit_report_and_stderr) ... ok
+2026-12-23T07:36:32.6930796Z test_chatops_accepts_only_allowlisted_ipv4_literals (test_issue85.TargetResolutionTests.test_chatops_accepts_only_allowlisted_ipv4_literals) ... ok
+2026-12-23T07:36:32.6971976Z test_dns_case_and_root_dot_do_not_create_new_baselines (test_issue85.TargetResolutionTests.test_dns_case_and_root_dot_do_not_create_new_baselines) ... [output removed]
+2026-12-23T07:36:32.6981383Z ok
+2026-12-23T07:36:32.6990888Z test_dns_empty_answer_is_dns_failed (test_issue85.TargetResolutionTests.test_dns_empty_answer_is_dns_failed) ... [output removed]
+2026-12-23T07:36:32.6999712Z ok
+2026-12-23T07:36:32.7009384Z test_dns_failure_multiple_addresses_and_out_of_scope_preserve_state (test_issue85.TargetResolutionTests.test_dns_failure_multiple_addresses_and_out_of_scope_preserve_state) ... [output removed]
+2026-12-23T07:36:32.7065798Z ok
+2026-12-23T07:36:32.7104962Z test_dns_identity_change_requires_explicit_reset_baseline (test_issue85.TargetResolutionTests.test_dns_identity_change_requires_explicit_reset_baseline) ... [output removed]
+2026-12-23T07:36:32.7166523Z ok
+2026-12-23T07:36:32.7170972Z test_audit_write_failure_is_not_silently_successful (test_monitoring_safety.MonitoringSafetyTests.test_audit_write_failure_is_not_silently_successful) ... ok
+2026-12-23T07:36:32.7245660Z test_backoff_events_do_not_block_a_new_due_alert (test_monitoring_safety.MonitoringSafetyTests.test_backoff_events_do_not_block_a_new_due_alert) ... ok
+2026-12-23T07:36:32.7255276Z test_callbacks_use_the_same_sender_boundary (test_monitoring_safety.MonitoringSafetyTests.test_callbacks_use_the_same_sender_boundary) ... ok
+2026-12-23T07:36:32.7258726Z test_closed_port_alert_does_not_claim_remaining_database_is_safe (test_monitoring_safety.MonitoringSafetyTests.test_closed_port_alert_does_not_claim_remaining_database_is_safe) ... ok
+2026-12-23T07:36:32.7262940Z test_command_without_authenticated_sender_is_rejected (test_monitoring_safety.MonitoringSafetyTests.test_command_without_authenticated_sender_is_rejected) ... ok
+2026-12-23T07:36:32.7277241Z test_invalid_retry_metadata_preserves_entire_state (test_monitoring_safety.MonitoringSafetyTests.test_invalid_retry_metadata_preserves_entire_state) ... ok
+2026-12-23T07:36:32.7296168Z test_legacy_baseline_without_outbox_still_loads (test_monitoring_safety.MonitoringSafetyTests.test_legacy_baseline_without_outbox_still_loads) ... ok
+2026-12-23T07:36:32.7299899Z test_listener_missing_sender_allowlist_fails_before_any_network_call (test_monitoring_safety.MonitoringSafetyTests.test_listener_missing_sender_allowlist_fails_before_any_network_call) ... [output removed]
+2026-12-23T07:36:32.7300727Z ok
+2026-12-23T07:36:32.7308894Z test_malformed_pending_state_is_rejected_without_advancing_baseline (test_monitoring_safety.MonitoringSafetyTests.test_malformed_pending_state_is_rejected_without_advancing_baseline) ... ok
+2026-12-23T07:36:32.7349467Z test_only_allowed_chat_and_sender_can_scan (test_monitoring_safety.MonitoringSafetyTests.test_only_allowed_chat_and_sender_can_scan) ... ok
+2026-12-23T07:36:32.7368762Z test_remote_targets_hostnames_and_large_scans_are_rejected (test_monitoring_safety.MonitoringSafetyTests.test_remote_targets_hostnames_and_large_scans_are_rejected) ... ok
+2026-12-23T07:36:32.7378410Z test_scan_returns_failure_when_audit_disk_write_fails (test_monitoring_safety.MonitoringSafetyTests.test_scan_returns_failure_when_audit_disk_write_fails) ... [output removed]
+2026-12-23T07:36:32.7379785Z ok
+2026-12-23T07:36:32.7381471Z test_unknown_port_is_lookup_only_without_grade_or_score (test_monitoring_safety.MonitoringSafetyTests.test_unknown_port_is_lookup_only_without_grade_or_score) ... ok
+2026-12-23T07:36:32.7390335Z test_watch_recovers_after_dns_failure_and_audits_intent_to_commit (test_monitoring_safety.MonitoringSafetyTests.test_watch_recovers_after_dns_failure_and_audits_intent_to_commit) ... [output removed]
+2026-12-23T07:36:32.7417959Z ok
+2026-12-23T07:36:32.7437468Z test_failed_nmap_preserves_state_and_records_failure (test_nmap_backend.NmapBackendTests.test_failed_nmap_preserves_state_and_records_failure) ... [output removed]
+2026-12-23T07:36:32.7444043Z ok
+2026-12-23T07:36:32.7447347Z test_incomplete_or_ambiguous_results_remain_uncertain (test_nmap_backend.NmapBackendTests.test_incomplete_or_ambiguous_results_remain_uncertain) ... ok
+2026-12-23T07:36:32.7448370Z test_invalid_output_cannot_be_applied_to_baseline (test_nmap_backend.NmapBackendTests.test_invalid_output_cannot_be_applied_to_baseline) ... ok
+2026-12-23T07:36:32.8491813Z test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels (test_nmap_backend.NmapBackendTests.test_real_nmap_cli_detects_lower_new_port_and_feeds_both_channels) ... ok
+2026-12-23T07:36:32.8496652Z test_runner_uses_one_tcp_target_compact_ports_and_bounded_timeout (test_nmap_backend.NmapBackendTests.test_runner_uses_one_tcp_target_compact_ports_and_bounded_timeout) ... ok
+2026-12-23T07:36:32.8497641Z test_single_aggregate_identifies_all_omitted_ports (test_nmap_backend.NmapBackendTests.test_single_aggregate_identifies_all_omitted_ports) ... ok
+2026-12-23T07:36:32.8520111Z test_atomic_replace_failure_preserves_previous_baseline (test_reliability.ReliabilityTests.test_atomic_replace_failure_preserves_previous_baseline) ... ok
+2026-12-23T07:36:32.8555889Z test_confirmed_refusal_removes_port (test_reliability.ReliabilityTests.test_confirmed_refusal_removes_port) ... ok
+2026-12-23T07:36:32.8558908Z test_corrupt_state_is_preserved_and_rejected (test_reliability.ReliabilityTests.test_corrupt_state_is_preserved_and_rejected) ... ok
+2026-12-23T07:36:32.8664452Z test_failed_channel_persists_across_restart_without_resending_success (test_reliability.ReliabilityTests.test_failed_channel_persists_across_restart_without_resending_success) ... ok
+2026-12-23T07:36:32.8770078Z test_full_outbox_does_not_advance_baseline (test_reliability.ReliabilityTests.test_full_outbox_does_not_advance_baseline) ... ok
+2026-12-23T07:36:32.8902532Z test_full_outbox_recovers_without_losing_new_change (test_reliability.ReliabilityTests.test_full_outbox_recovers_without_losing_new_change) ... ok
+2026-12-23T07:36:32.8933121Z test_initial_outage_does_not_establish_false_empty_baseline (test_reliability.ReliabilityTests.test_initial_outage_does_not_establish_false_empty_baseline) ... ok
+2026-12-23T07:36:32.8962468Z test_new_port_and_unscanned_ports (test_reliability.ReliabilityTests.test_new_port_and_unscanned_ports) ... ok
+2026-12-23T07:36:32.9749701Z test_real_listener_lifecycle (test_reliability.ReliabilityTests.test_real_listener_lifecycle) ... ok
+2026-12-23T07:36:32.9755938Z test_retry_format_preserves_discovery_time_and_sends_only_selected_channel (test_reliability.ReliabilityTests.test_retry_format_preserves_discovery_time_and_sends_only_selected_channel) ... ok
+2026-12-23T07:36:32.9988227Z test_simultaneous_open_close_delivers_both_events (test_reliability.ReliabilityTests.test_simultaneous_open_close_delivers_both_events) ... ok
+2026-12-23T07:36:32.9992693Z test_single_writer_lock_releases_after_failure (test_reliability.ReliabilityTests.test_single_writer_lock_releases_after_failure) ... ok
+2026-12-23T07:36:33.0078157Z test_timeout_is_uncertain_not_closed_and_recovery_is_not_new_port (test_reliability.ReliabilityTests.test_timeout_is_uncertain_not_closed_and_recovery_is_not_new_port) ... ok
+2026-12-23T07:36:33.0082519Z test_discord_embed_reports_uncertain_ports (test_report_ux.AlertPayloadTests.test_discord_embed_reports_uncertain_ports) ... ok
+2026-12-23T07:36:33.0093441Z test_discord_enables_link_buttons_preserves_thread_and_disables_mentions (test_report_ux.AlertPayloadTests.test_discord_enables_link_buttons_preserves_thread_and_disables_mentions) ... ok
+2026-12-23T07:36:33.0097396Z test_uncertain_alert_lists_filtered_ports_and_actions (test_report_ux.AlertPayloadTests.test_uncertain_alert_lists_filtered_ports_and_actions) ... ok
+2026-12-23T07:36:33.0110487Z test_all_action_buttons_dispatch_to_existing_commands (test_report_ux.ChatOpsUxTests.test_all_action_buttons_dispatch_to_existing_commands) ... ok
+2026-12-23T07:36:33.0121130Z test_exit_one_with_filtered_ports_is_a_result_not_a_failure (test_report_ux.ChatOpsUxTests.test_exit_one_with_filtered_ports_is_a_result_not_a_failure) ... ok
+2026-12-23T07:36:33.0136926Z test_exit_one_with_pending_delivery_does_not_invent_filtered_ports (test_report_ux.ChatOpsUxTests.test_exit_one_with_pending_delivery_does_not_invent_filtered_ports) ... ok
+2026-12-23T07:36:33.0155267Z test_failed_scan_sends_last_error_not_raw_stdout (test_report_ux.ChatOpsUxTests.test_failed_scan_sends_last_error_not_raw_stdout) ... ok
+2026-12-23T07:36:33.0155808Z test_help_exposes_report_and_menu (test_report_ux.ChatOpsUxTests.test_help_exposes_report_and_menu) ... ok
+2026-12-23T07:36:33.0156720Z test_invalid_token_stops_before_menu_sync_or_ready_message (test_report_ux.ChatOpsUxTests.test_invalid_token_stops_before_menu_sync_or_ready_message) ... [output removed]
+2026-12-23T07:36:33.0157459Z ok
+2026-12-23T07:36:33.0159882Z test_keyboard_offers_status_and_report (test_report_ux.ChatOpsUxTests.test_keyboard_offers_status_and_report) ... ok
+2026-12-23T07:36:33.0166072Z test_report_callback_reuses_command_boundary (test_report_ux.ChatOpsUxTests.test_report_callback_reuses_command_boundary) ... ok
+2026-12-23T07:36:33.0174919Z test_report_delivery_failure_points_at_local_file (test_report_ux.ChatOpsUxTests.test_report_delivery_failure_points_at_local_file) ... ok
+2026-12-23T07:36:33.0182859Z test_report_names_the_missing_file_when_only_one_is_available (test_report_ux.ChatOpsUxTests.test_report_names_the_missing_file_when_only_one_is_available) ... ok
+2026-12-23T07:36:33.0193213Z test_report_reports_partial_delivery_in_both_directions (test_report_ux.ChatOpsUxTests.test_report_reports_partial_delivery_in_both_directions) ... ok
+2026-12-23T07:36:33.0200530Z test_report_sends_both_latest_files (test_report_ux.ChatOpsUxTests.test_report_sends_both_latest_files) ... ok
+2026-12-23T07:36:33.0207463Z test_report_without_files_explains_next_step (test_report_ux.ChatOpsUxTests.test_report_without_files_explains_next_step) ... ok
+2026-12-23T07:36:33.0216333Z test_scan_summary_parses_count_and_list_without_stray_brackets (test_report_ux.ChatOpsUxTests.test_scan_summary_parses_count_and_list_without_stray_brackets) ... ok
+2026-12-23T07:36:33.0226073Z test_scan_with_no_open_ports_displays_no_ports (test_report_ux.ChatOpsUxTests.test_scan_with_no_open_ports_displays_no_ports) ... ok
+2026-12-23T07:36:33.0232725Z test_status_summarizes_risk_and_uncertain_ports (test_report_ux.ChatOpsUxTests.test_status_summarizes_risk_and_uncertain_ports) ... ok
+2026-12-23T07:36:33.0258230Z test_verify_bot_credentials_rejects_bad_json_without_raising (test_report_ux.ChatOpsUxTests.test_verify_bot_credentials_rejects_bad_json_without_raising) ... ok
+2026-12-23T07:36:33.0287371Z test_document_upload_uses_multipart_and_reports_ok (test_report_ux.DocumentDeliveryTests.test_document_upload_uses_multipart_and_reports_ok) ... ok
+2026-12-23T07:36:33.0290432Z test_missing_document_is_rejected_without_network (test_report_ux.DocumentDeliveryTests.test_missing_document_is_rejected_without_network) ... ok
+2026-12-23T07:36:33.0297436Z test_clean_scan_keeps_a_limitations_section (test_report_ux.ReportPageTests.test_clean_scan_keeps_a_limitations_section) ... ok
+2026-12-23T07:36:33.0309536Z test_error_report_escapes_hostile_text (test_report_ux.ReportPageTests.test_error_report_escapes_hostile_text) ... ok
+2026-12-23T07:36:33.0311639Z test_error_report_replaces_latest_and_never_claims_safety (test_report_ux.ReportPageTests.test_error_report_replaces_latest_and_never_claims_safety) ... ok
+2026-12-23T07:36:33.0318872Z test_html_keeps_reference_level_and_groups_identical_open_port_guidance (test_report_ux.ReportPageTests.test_html_keeps_reference_level_and_groups_identical_open_port_guidance) ... ok
+2026-12-23T07:36:33.0794982Z test_same_changes_and_ids_reach_alert_report_and_audit (test_report_ux.ReportPageTests.test_same_changes_and_ids_reach_alert_report_and_audit) ... ok
+2026-12-23T07:36:33.0799768Z test_success_report_escapes_host_and_banner (test_report_ux.ReportPageTests.test_success_report_escapes_host_and_banner) ... ok
+2026-12-23T07:36:33.0803815Z test_uncertain_scan_is_not_reported_as_no_open_ports (test_report_ux.ReportPageTests.test_uncertain_scan_is_not_reported_as_no_open_ports) ... ok
+2026-12-23T07:36:33.1019513Z test_24h_boundary_does_not_inflate_count (test_web24.Web24Tests.test_24h_boundary_does_not_inflate_count) ... ok
+2026-12-23T07:36:33.1717154Z test_health_validates_certificate_status_and_body_without_redirects (test_web24.Web24Tests.test_health_validates_certificate_status_and_body_without_redirects) ... ok
+2026-12-23T07:36:33.1728806Z test_init_next_boundary_and_no_overwrite (test_web24.Web24Tests.test_init_next_boundary_and_no_overwrite) ... ok
+2026-12-23T07:36:33.1773888Z test_interruption_and_revision_mismatch (test_web24.Web24Tests.test_interruption_and_revision_mismatch) ... ok
+2026-12-23T07:36:33.1892800Z test_scanner_failure_uncertainty_and_boot_change (test_web24.Web24Tests.test_scanner_failure_uncertainty_and_boot_change) ... [output removed]
+2026-12-23T07:36:33.2027286Z ok
+2026-12-23T07:36:33.2731540Z test_systemd_units (test_web24.Web24Tests.test_systemd_units) ... ok
+2026-12-23T07:36:33.2827444Z test_credential_and_data_stay_separate (test_web24_telegram.TelegramStudyTests.test_credential_and_data_stay_separate) ... ok
+2026-12-23T07:36:33.2878922Z test_end_once_and_reject_replaced_study (test_web24_telegram.TelegramStudyTests.test_end_once_and_reject_replaced_study) ... ok
+2026-12-23T07:36:33.2959060Z test_missing_unfinished_and_invalid (test_web24_telegram.TelegramStudyTests.test_missing_unfinished_and_invalid) ... ok
+2026-12-23T07:36:33.3012210Z test_retry_preserves_unsent_change (test_web24_telegram.TelegramStudyTests.test_retry_preserves_unsent_change) ... ok
+2026-12-23T07:36:33.3119836Z test_start_latest_no_replay_and_recovery (test_web24_telegram.TelegramStudyTests.test_start_latest_no_replay_and_recovery) ... ok
+2026-12-23T07:36:33.3193577Z test_tcp_error_uncertainty_and_closed_are_distinct (test_web24_telegram.TelegramStudyTests.test_tcp_error_uncertainty_and_closed_are_distinct) ... ok
+2026-12-23T07:36:33.3718765Z test_units (test_web24_telegram.TelegramStudyTests.test_units) ... ok
+2026-12-23T07:36:33.3719493Z Ran 114 tests in 0.888s
+2026-12-23T07:36:33.3719700Z OK

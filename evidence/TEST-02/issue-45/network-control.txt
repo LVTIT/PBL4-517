@@ -1,0 +1,10 @@
+before 2026-12-23T08:52:17.968078+00:00 listener=1 link=up control_errno 0
+raw [('open', 'syn-ack')]
+result open
+interrupted 2026-12-23T08:52:19.030148+00:00 listener=1 link=down control_errno 11
+raw [('filtered', 'no-response')]
+result filtered
+recovered 2026-12-23T08:52:19.296289+00:00 listener=1 link=up control_errno 0
+raw [('open', 'syn-ack')]
+result open
+finished 2026-12-23T08:52:19.352672+00:00
