@@ -1,5 +1,11 @@
 # Current Project Status
 
+**28/12/2026 · Refs #83, Related to #44, #45, #87.** Thành viên đã demo năm ca sau vá trên EC2. [Bộ 25 ảnh đã che](../evidence/TEST-02/ec2-20261228/README.md) có đủ bốn ảnh Burp chuyển tiếp. A01 ghi 403 cho cả ba thao tác trên đơn của khách khác và 200 cho chủ đơn. A03 có đối chứng tìm kiếm hợp lệ và đánh giá hiển thị dưới dạng văn bản. A07 ghi mười phản hồi 401 rồi một 429. A09 có hai cặp phản hồi và nhật ký khớp mã yêu cầu từ các lượt trước. Phụ lục I trong [Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) ở trang 96–99, kèm hình 27–31 và bảng 66–67. [Kịch bản trình bày](../docs/burp/presentation.md) dẫn tới từng đối chứng.
+
+Đã xuất PDF 99 trang bằng Microsoft Word và đối chiếu với bản DOCX. Cả 185 liên kết nội bộ đều dẫn đến đúng trang. Hai bản có cùng 62 liên kết ngoài. Bìa và bảng phân công ở trang 69 giữ nguyên so với bản ngày 27/12.
+
+Mốc ứng dụng là `bf99eeb` theo [hồ sơ phát hành ngày 27/12](../evidence/TEST-02/issue-83-final/README.md). Nhánh tài liệu dựa trên `main` tại `25ea94c`, có cùng mã nguồn giao diện và backend trong hai thư mục `src`. Ảnh ngày 28/12 không ghi riêng phiên bản web hay số phiên bản Burp. Hai ảnh kho đều chụp sau khi hủy bị từ chối. Việc rà chéo, nghiệm thu nhóm và các mục hạ tầng còn mở được theo dõi riêng. Những ghi nhận dưới đây phản ánh thời điểm của từng đợt.
+
 **27/12/2026 · Refs #83, Related to #34, #36, #44, #87, #88.** [Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) có 95 trang. Bảng 60 ở trang 90 dẫn tới Phụ lục H, bảng 61–65 ở trang 91–95. Đã đối chiếu 177 đích nội bộ, 45 địa chỉ nguồn và bố cục bìa, bảng phân công với bản trước. [Hồ sơ ngày 27/12](../evidence/TEST-02/issue-83-final/README.md) cập nhật bản web từ 601c237 lên bf99eeb. Trên EC2, 74/74 tệp khớp và mã yêu cầu của một phản hồi 401 qua HTTPS trùng với nhật ký A09. Bộ tích hợp với dữ liệu tạm trên EC2 ghi 40 mục đạt sau lọc. Kiểm thử bổ sung tại c5c0053 trên Windows ghi 28 mục đạt, đối chiếu đơn và kho sau từng lần từ chối. Không cộng hai bộ.
 
 ALB nội bộ chuyển tiếp 4/4 yêu cầu với một máy đích. Thay mã chấp nhận rồi khôi phục cho chuỗi Healthy → Unhealthy → Healthy. Đã dọn ALB, listener, nhóm đích và nhóm bảo mật thử. Tuyến công khai vẫn qua Nginx, 5/5 yêu cầu sau dọn trả 200. Chưa thử dự phòng nhiều đích. Ổ gốc máy web còn 779 MiB ở lần kiểm tra 23:00. Telegram Desktop có đủ ba tin phát lại từ dữ liệu thử, tách khỏi phép thử HTTPS và thay đổi nhóm bảo mật ngày 26/12. Chưa có đối chứng cổng mới từ ngoài AWS tới cả hai kênh, ảnh Burp riêng cho bốn mục chuyển tiếp hay xác nhận thực hành của nhóm. Phiên Web24 24 giờ trước đây vẫn thuộc a9d7e71.
@@ -112,24 +118,24 @@ Tiêu chí máy ngoài AWS của #35 vẫn mở.
 
 **A09:2021 · Nhật ký đăng nhập (Refs #44).** Backend ghi lỗi xác thực ở mức `info` và lần đầu vượt ngưỡng ở mức `warn`. [Biên bản local](../evidence/OWASP-05/README.md) đối chiếu mã yêu cầu với log. Hai bản build và 41 kiểm tra backend đạt trong lượt kiểm chứng được ghi ngày 19/12/2026. Kiểm thử tích hợp bổ sung đối chiếu mã yêu cầu trên tuyến đăng nhập thật. [CI tại f629ff9](https://github.com/LVTIT/PBL4-517/actions/runs/50655827072) đạt 6/6. Xem [PR #82](https://github.com/LVTIT/PBL4-517/pull/82) để kiểm tra CI và review của revision mới nhất.
 
-**Theo dõi giai đoạn 2 (Related to #83).** Chưa nghiệm thu A09 trên EC2. Cần xác nhận nhật ký phía dịch vụ sau triển khai và đối chiếu mã yêu cầu bằng dữ liệu thử đã ẩn thông tin riêng tư. A09 hiện chưa gửi cảnh báo tập trung. [Minh chứng Discord và Telegram](../evidence/MON-01/website-demo-20261128/README.md) thuộc scanner A05 trên máy local. Báo cáo Word tổng hợp hai nội dung ở mục 3.5 và 3.6.
+**Theo dõi giai đoạn 2 (Related to #83).** [Bảng đối chiếu A07 và A09 ngày 28/12](../evidence/TEST-02/ec2-20261228/README.md) ghi nhận 401 ở mức `info` và 429 ở mức `warn` trên EC2. Lượt 16:17 chỉ khớp giờ và trạng thái với nhật ký. Hai lượt trước có đủ mã yêu cầu. A09 chưa gửi cảnh báo tập trung. [Minh chứng Discord và Telegram](../evidence/MON-01/website-demo-20261128/README.md) thuộc scanner A05 trên máy local.
 
 **Giai đoạn 1 · KEVILO local (Refs #44, #68)**
 
-[Phiếu nghiệm thu nhóm](../evidence/TEST-02/burp-local/README.md) ghi tiêu chí đối chiếu từng mục. Nhóm chưa cung cấp minh chứng bổ sung hoặc biên bản xác nhận.
+[Phiếu nghiệm thu nhóm](../evidence/TEST-02/burp-local/README.md) ghi tiêu chí đối chiếu từng mục và dẫn đến ảnh bổ sung của giai đoạn 2. Nhóm chưa xác nhận nghiệm thu.
 
-Đã đối chiếu tài liệu phòng thủ của bốn nhóm lỗi web với báo cáo hiện có. [Biên bản](../docs/burp/audit.md) phân biệt minh chứng Burp, trình duyệt và kiểm thử tự động. [Kịch bản thuyết trình](../docs/burp/presentation.md) dùng kết quả đã lưu. Chưa kiểm chứng lại trên phiên mới và chưa có xác nhận nghiệm thu của nhóm.
+Đã đối chiếu tài liệu phòng thủ của bốn ca web với báo cáo hiện có. [Biên bản](../docs/burp/audit.md) phân biệt minh chứng Burp, trình duyệt và kiểm thử tự động. [Kịch bản thuyết trình](../docs/burp/presentation.md) tách kết quả cục bộ khỏi buổi demo EC2.
 
 - [ ] Nghiệm thu nhóm · Ghi nhận xác nhận của nhóm sau buổi trình bày và các điểm còn tồn tại, nếu có.
 
-**Giai đoạn 2 · Minh chứng chuyển tiếp cho đợt demo bản triển khai (chưa hoàn thành)**
+**Giai đoạn 2 · Bốn ảnh Burp đã nhận từ buổi demo EC2 ngày 28/12**
 
-Ghi riêng kết quả của bản triển khai và đối chứng từ lab cô lập. Giữ website công khai ở cấu hình an toàn.
+Các mục dưới đây chỉ ghi nhận ảnh đã đối chiếu. Đánh giá của nhóm được ghi riêng trên phiếu nghiệm thu.
 
-- [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác sửa đơn.
-- [ ] IDOR · Bổ sung ảnh Burp sau vá cho thao tác hủy đơn.
-- [ ] SQL Injection · Bổ sung minh chứng Burp riêng cho biến thể UNION.
-- [ ] Stored XSS · Bổ sung minh chứng HTTP từ Burp bên cạnh kết quả trình duyệt đã có.
+- [x] IDOR · [Sửa đơn của khách khác trả 403](../evidence/TEST-02/ec2-20261228/A01/A01-04-patch-403.png).
+- [x] IDOR · [Hủy đơn của khách khác trả 403](../evidence/TEST-02/ec2-20261228/A01/A01-05-cancel-403.png).
+- [x] SQL Injection · [Biến thể UNION cho danh sách rỗng](../evidence/TEST-02/ec2-20261228/A03/SQLi/A03-SQLi-04-union-0.png).
+- [x] Stored XSS · [HTTP 201 khi lưu đánh giá](../evidence/TEST-02/ec2-20261228/A03/XSS/A03-XSS-03-post-201.png), [giao diện hiển thị nguyên văn](../evidence/TEST-02/ec2-20261228/A03/XSS/A03-XSS-04-render-literal.png).
 
 **2026-12-19 — SQLi lab search giữ `imageKey` cho thẻ sản phẩm (Refs #44, Related to #37): implemented / locally verified.** Nhánh raw SQL của `listProductsWithRawSql()` trong `website/backend/src/services/product-service.ts` bổ sung cột `"imageKey"` vào câu `SELECT` để kết quả tìm kiếm ở lab giữ đúng trường ảnh như nhánh Prisma secure; trước đó thẻ sản phẩm rơi về icon danh mục khi bật `VULN_SQLI_ENABLED=true`. Kiểm tra local: `npx tsc --noEmit -p tsconfig.json` PASS; khi bật cờ lab, tìm “Tai nghe” trả sản phẩm có `imageKey: "studio-lite-headphone"`, payload SQLi `' OR '1' = '1` vẫn trả 13 dòng lab; sau khi tắt cờ, payload trả `data: []` và tìm hợp lệ vẫn giữ `imageKey`. Không đổi schema, API contract hay secure baseline; không có thay đổi AWS/deployment. Các cờ lab đã trả về `false`; hosted CI và human review được theo dõi trên PR.
 

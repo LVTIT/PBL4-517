@@ -1,6 +1,8 @@
 # Biên bản đối chiếu minh chứng phòng thủ KEVILO
 
-**Phạm vi giai đoạn 1** gồm bốn nhóm lỗi web trên máy local. Cả bốn đã có minh chứng trong báo cáo. Riêng IDOR sửa và hủy đơn, biến thể UNION của SQL Injection và Stored XSS chưa có đủ minh chứng riêng từ Burp. Đây là lần rà soát tài liệu, chưa có lượt kiểm thử mới.
+**Giai đoạn 2 ngày 28/12/2026.** [Buổi demo sau vá trên EC2](../../evidence/TEST-02/ec2-20261228/README.md) bổ sung đủ bốn ảnh Burp chuyển tiếp. Phụ lục I của [báo cáo](../../Bao-cao_PBL4.pdf) trình bày các phản hồi bên cạnh kết quả trên trình duyệt và nhật ký. [Phiếu nghiệm thu](../../evidence/TEST-02/burp-local/README.md) chờ nhóm rà chéo.
+
+**Giai đoạn 1 trên máy cục bộ** có kết quả cho bốn ca. Bảng bên dưới giữ các giới hạn của báo cáo cũ để phân biệt nguồn trước và sau vá.
 
 ## Nguồn và giới hạn
 
@@ -8,11 +10,15 @@
 - [Hướng dẫn Burp](README.md) và [bản Word](Huong-dan-Burp-Suite-KEVILO.docx) minh họa thao tác trên danh mục bình thường. Sáu hình này và [ảnh phạm vi local](screenshots/07-target-scope.png) chỉ minh họa cách dùng công cụ.
 - [Ma trận TEST-02](../../evidence/TEST-02/local-20261025/README.md) và [biên bản hồi quy](../../evidence/TEST-02/pr56-integration-20261026/README.md) ghi kết quả ở các lần kiểm thử trước. [Mã kiểm thử](../../website/backend/tests/security-lifecycle.test.mjs) cho biết phạm vi kiểm tra, còn kết quả phải đối chiếu với biên bản tương ứng.
 
-## Đối chiếu theo chức năng
+## Đối chiếu trên EC2 ngày 28/12
 
-Nhóm chuyển bốn minh chứng còn thiếu sang giai đoạn 2. Các kết quả dưới đây chỉ áp dụng cho local. Khi đối chiếu trên bản triển khai, ghi riêng phiên bản ứng dụng và môi trường của từng quan sát.
+- **A01.** Ảnh [sửa đơn](../../evidence/TEST-02/ec2-20261228/A01/A01-04-patch-403.png) và [hủy đơn](../../evidence/TEST-02/ec2-20261228/A01/A01-05-cancel-403.png) đều ghi 403 FORBIDDEN. Cùng với quyền xem, cả ba thao tác trả 200 khi KH1 dùng đơn của mình. KH2 vẫn thấy địa chỉ ban đầu và trạng thái chờ xử lý. Hai số đo kho đều sau lúc từ chối hủy.
+- **A03.** [Tìm kiếm UNION](../../evidence/TEST-02/ec2-20261228/A03/SQLi/A03-SQLi-04-union-0.png) trả mảng rỗng. Tìm kiếm hợp lệ trả đúng sản phẩm. [Tạo đánh giá](../../evidence/TEST-02/ec2-20261228/A03/XSS/A03-XSS-03-post-201.png) trả 201. Trình duyệt hiện văn bản và không tạo phần tử ảnh từ đánh giá.
+- **A07 và A09.** [Lịch sử đăng nhập](../../evidence/TEST-02/ec2-20261228/A07/A07-04-ten-401.png) ghi mười lượt 401 và lượt thứ 11 trả 429. [Nhật ký lúc 16:17:08](../../evidence/TEST-02/ec2-20261228/A07/A07-journal-161708.png) khớp theo giây và trạng thái. Bảng 67 đối chiếu mã yêu cầu của hai phản hồi khác có đầy đủ thông tin ở cả hai phía.
 
-Theo [bản tổng kết hồi quy đã lưu](../../evidence/TEST-02/pr56-integration-20261026/security-lifecycle.txt), bộ kiểm thử có 7 phép kiểm đạt và không có phép kiểm bị bỏ qua. Bốn mục thiếu minh chứng Burp được theo dõi riêng trong [phiếu nghiệm thu](../../evidence/TEST-02/burp-local/README.md).
+## Đối chiếu trên máy cục bộ
+
+Theo [bản tổng kết hồi quy đã lưu](../../evidence/TEST-02/pr56-integration-20261026/security-lifecycle.txt), bộ kiểm thử có 7 phép kiểm đạt và không có phép kiểm bị bỏ qua. Những số hình dưới đây thuộc báo cáo trực quan cục bộ.
 
 | Phạm vi | Bằng chứng đã ghi | Giới hạn còn lại |
 | --- | --- | --- |
@@ -29,6 +35,6 @@ Theo [bản tổng kết hồi quy đã lưu](../../evidence/TEST-02/pr56-integr
 - Ngày 26 và 30/11/2026, nhóm đã ghi nhận hoạt động của proxy và giao diện Burp Community với danh mục local. Các mốc này xác nhận thao tác công cụ.
 - Biên bản cũ trên nền mã nguồn `1444cb9` ghi nhận 40/40 kiểm tra tích hợp backend, 2/2 kiểm tra cấu hình, 26/26 kiểm tra lỗi dữ liệu và 58/58 kiểm tra giao diện. Hai bộ kiểm thử Python đạt 55/55 và 9/9 với kênh gửi mô phỏng. Đây là số liệu lịch sử, không phải kết quả chạy lại trên nhánh hiện tại.
 - Tại `8909fa6`, [backend-integration](https://github.com/LVTIT/PBL4-517/actions/runs/45735757721/job/139628468713) đạt và [backend-build](https://github.com/LVTIT/PBL4-517/actions/runs/45735757721/job/139628468775) bị chặn ở kiểm tra phụ thuộc. Tại `b6783f4`, [cả sáu kiểm tra CI](https://github.com/LVTIT/PBL4-517/actions/runs/50509918812) đã đạt. Kết quả này chỉ áp dụng cho commit đó.
-- Bản cập nhật tài liệu này không đánh giá lại ảnh, không xác nhận ảnh đã được che thông tin và không thay thế nghiệm thu của nhóm hay review [PR #76](https://github.com/LVTIT/PBL4-517/pull/76).
+- Ngày 28/12/2026, bộ ảnh EC2 đã được che và [lập danh sách SHA-256](../../evidence/TEST-02/ec2-20261228/SHA256SUMS). Nhóm vẫn cần xác nhận phần nghiệm thu độc lập với việc rà soát [PR #76](https://github.com/LVTIT/PBL4-517/pull/76).
 
 Xem [nguyên nhân và cách vá](labs.md) cùng [kịch bản trình bày](presentation.md). Phạm vi dự án được theo dõi ở [#44](https://github.com/LVTIT/PBL4-517/issues/44) và [#68](https://github.com/LVTIT/PBL4-517/issues/68).
