@@ -2,7 +2,7 @@
 
 **28/12/2026 · Refs #83, Related to #44, #45, #87.** Thành viên đã demo năm ca sau vá trên EC2. [Bộ 25 ảnh đã che](../evidence/TEST-02/ec2-20261228/README.md) có đủ bốn ảnh Burp chuyển tiếp. A01 ghi 403 cho cả ba thao tác trên đơn của khách khác và 200 cho chủ đơn. A03 có đối chứng tìm kiếm hợp lệ và đánh giá hiển thị dưới dạng văn bản. A07 ghi mười phản hồi 401 rồi một 429. A09 có hai cặp phản hồi và nhật ký khớp mã yêu cầu từ các lượt trước. Phụ lục I trong [Word](../Bao-cao_PBL4.docx) và [PDF](../Bao-cao_PBL4.pdf) ở trang 96–99, kèm hình 27–31 và bảng 66–67. [Kịch bản trình bày](../docs/burp/presentation.md) dẫn tới từng đối chứng.
 
-Đã xuất PDF 99 trang bằng Microsoft Word và đối chiếu với bản DOCX. Cả 185 liên kết nội bộ đều dẫn đến đúng trang. Hai bản có cùng 62 liên kết ngoài. Bìa và bảng phân công ở trang 69 giữ nguyên so với bản ngày 27/12.
+Danh mục ở trang 62 chỉ gồm 11 tài liệu bên ngoài được trích trong bài. Phụ lục A.1 ở trang 63 tập hợp 32 liên kết đến hồ sơ của nhóm. Chú thích hình ghi nguồn ảnh và sơ đồ. Nhóm đã xuất PDF 99 trang bằng Microsoft Word và đối chiếu với DOCX. Cả 185 liên kết nội bộ dẫn đúng trang. Hai bản có cùng 71 lượt liên kết ngoài đến 60 địa chỉ. Trang bìa và nội dung phân công tại bảng 43 trang 69 giữ nguyên so với bản ngày 27/12.
 
 Mốc ứng dụng là `bf99eeb` theo [hồ sơ phát hành ngày 27/12](../evidence/TEST-02/issue-83-final/README.md). Nhánh tài liệu dựa trên `main` tại `25ea94c`, có cùng mã nguồn giao diện và backend trong hai thư mục `src`. Ảnh ngày 28/12 không ghi riêng phiên bản web hay số phiên bản Burp. Hai ảnh kho đều chụp sau khi hủy bị từ chối. Việc rà chéo, nghiệm thu nhóm và các mục hạ tầng còn mở được theo dõi riêng. Những ghi nhận dưới đây phản ánh thời điểm của từng đợt.
 
