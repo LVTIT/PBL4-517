@@ -124,6 +124,29 @@ dùng kênh thử đã cấu hình. Xem HTML trong thư mục demo. Khi thử b�
 
 ## 4. Telegram ChatOps Bot tương tác hai chiều
 
+### Bot của nhóm trên EC2 Scanner
+
+Chỉ tài khoản có trong danh sách được phép mới gọi được lệnh trong nhóm đã cấu hình.
+Gửi lệnh nguyên văn hoặc chọn lệnh kèm tên bot trong menu nhóm.
+
+| Lệnh | Kết quả |
+| --- | --- |
+| `/status` | Lần đo định kỳ gần nhất của 6 cổng TCP và HTTPS. Mỗi phần có giờ đo riêng. |
+| `/report` | Tệp `KEVILO-TCP-HTTPS.html` gồm bảng 6 cổng gần nhất và tối đa 288 mẫu HTTPS. |
+| `/scan` | Đo ngay TCP 22, 80, 443, 3000, 5432 và 8080 trên KEVILO. Kèm mẫu HTTPS định kỳ gần nhất. |
+| `/health` | Gọi HTTPS `/api/health` ngay. |
+| `/ping`, `/help` | Xác nhận bot đang trả lời hoặc xem hướng dẫn. |
+
+Bot nhận `/scan` không tham số. Hai lượt theo yêu cầu cách nhau ít nhất 30 giây trong nhóm.
+Chỉ lượt tự động mới cập nhật mốc so sánh và gửi cảnh báo thay đổi cổng.
+Vì vậy `/report` ngay sau `/scan` có thể hiển thị giờ đo TCP sớm hơn.
+`FILTERED` nghĩa là chưa xác định được cổng mở hay đóng.
+Xem [cách vận hành trên EC2](systemd/README.md#kevilo-telegram-on-ec2-scanner).
+
+### Listener dùng cho cấu hình chung
+
+Phần dưới mô tả `alerts/bot_listener.py`. Không chạy thêm listener này bằng token của bot EC2.
+
 Hệ thống cung cấp một Bot Listener chạy ngầm qua giao thức Long Polling của Telegram Bot API. Người quản trị có thể tra cứu và kích hoạt quét trực tiếp từ nhóm chat:
 
 Khởi động Bot Listener:
