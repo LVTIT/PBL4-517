@@ -1,0 +1,36 @@
+[Unit]
+Description=KEVILO read-only Telegram queries
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=kevilo-web24
+Group=kevilo-web24
+WorkingDirectory=/opt/kevilo-summary/current
+ExecStart=/usr/bin/python3 -B -u -m alerts.kevilo_chat chat
+LoadCredentialEncrypted=telegram:/etc/kevilo-web24-telegram/telegram.cred
+LoadCredentialEncrypted=policy:/etc/kevilo-health/policy.cred
+StateDirectory=kevilo-chat
+StateDirectoryMode=0700
+UMask=0077
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectHome=yes
+ProtectSystem=strict
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+InaccessiblePaths=-/var/lib/kevilo-web24 -/var/lib/kevilo-web24-telegram
+RestrictAddressFamilies=AF_INET AF_INET6 AF_NETLINK AF_UNIX
+CapabilityBoundingSet=
+TimeoutStartSec=100
+ReadOnlyPaths=-/var/lib/kevilo-health
+ReadOnlyPaths=-/var/lib/kevilo-tcp
+InaccessiblePaths=-/var/lib/pbl517-monitor -/run/pbl517-monitor
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
