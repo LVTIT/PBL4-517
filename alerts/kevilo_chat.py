@@ -10,18 +10,21 @@ import sys
 import tempfile
 import time
 
-from alerts.kevilo_tcp import read_sample
-from alerts.kevilo_watch import STATE, describe, health, history, observe, read, report, save, status, when
+from alerts.kevilo_tcp import measure_fixed_ports, read_sample
+from alerts.kevilo_watch import (STATE, describe, direct_status, health, history,
+                                observe, read, report, save, status, when)
 from alerts.notifier import send_telegram_document
 
 COMMANDS = {
     "ping": "Kiểm tra bot trên EC2",
+    "scan": "Đo ngay 6 cổng TCP của KEVILO",
     "status": "Xem 6 cổng TCP và HTTPS gần nhất",
     "health": "Kiểm tra HTTPS KEVILO ngay",
     "report": "Tải báo cáo 6 cổng TCP và lịch sử HTTPS",
     "help": "Xem hướng dẫn",
 }
 HELP = "KEVILO · 6 cổng TCP và HTTPS\n" + "\n".join(f"/{k} • {v}" for k, v in COMMANDS.items())
+SCAN_INTERVAL = 30
 
 
 class Telegram:
@@ -97,6 +100,20 @@ def handle(bot, update, limits, now):
         bot.send("KEVILO · Bot trên EC2 đang trả lời · " + when(now) + " (VN)")
     elif name == "/help":
         bot.send(HELP)
+    elif name == "/scan":
+        # One poller, one fixed target. Share a cooldown across all allowed senders.
+        key = (bot.chat, name)
+        last = limits.get(key, [])
+        if last and now - last[0] < SCAN_INTERVAL:
+            bot.send(f"Vừa đo theo yêu cầu. Thử lại sau {SCAN_INTERVAL - (now - last[0])} giây hoặc dùng /status.")
+            return
+        limits[key] = [now]
+        try:
+            results = measure_fixed_ports()
+        except (RuntimeError, OSError, ValueError):
+            bot.send("Chưa đo được 6 cổng. Dùng /status để xem kết quả định kỳ gần nhất.")
+            return
+        bot.send(direct_status(results, history(STATE), int(time.time())))
     elif name == "/health":
         code = health()
         bot.send("KEVILO · Kiểm tra trực tiếp\n" + when(time.time()) + " (VN)\n" + describe(code))

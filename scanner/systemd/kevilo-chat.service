@@ -8,6 +8,7 @@ Type=simple
 User=kevilo-web24
 Group=kevilo-web24
 WorkingDirectory=/opt/kevilo-summary/current
+Environment=SCANNER_ALLOWED_TARGETS=52.221.157.206
 ExecStart=/usr/bin/python3 -B -u -m alerts.kevilo_chat chat
 LoadCredentialEncrypted=telegram:/etc/kevilo-web24-telegram/telegram.cred
 LoadCredentialEncrypted=policy:/etc/kevilo-health/policy.cred

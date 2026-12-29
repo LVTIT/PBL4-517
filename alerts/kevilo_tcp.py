@@ -7,6 +7,8 @@ from pathlib import Path
 import tempfile
 
 from scanner.kevilo_https import HOST
+from scanner.config import allowed_targets
+from scanner.nmap_backend import scan_tcp_ports
 
 AUDIT = Path("/var/lib/pbl517-monitor/scanner.state.json.audit.log")
 SNAPSHOT = Path("/var/lib/kevilo-tcp/latest.json")
@@ -18,6 +20,17 @@ EVENTS = {"NO_CHANGE": "Không có thay đổi được xác nhận", "INITIAL_S
           "SCAN_UNCERTAIN": "Chưa xác định đủ trạng thái", "SCAN_RECOVERED": "Đã xác nhận lại",
           "PORT_CONFIRMATION_STALE": "Xác nhận trước đã cũ"}
 STALE_SECONDS = 180
+
+
+def measure_fixed_ports():
+    """A one-off observation, separate from the timer's audit and baseline."""
+    if HOST not in allowed_targets():
+        raise ValueError("KEVILO is not enabled for this service")
+    observed = scan_tcp_ports(HOST, [int(port) for port in PORTS], timeout=1.0)
+    results = {str(port): state for port, state in observed.items()}
+    if results.keys() != PORTS.keys() or any(state not in STATES for state in results.values()):
+        raise ValueError("Incomplete TCP observation")
+    return results
 
 
 @dataclass(frozen=True)

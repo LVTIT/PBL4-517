@@ -72,7 +72,7 @@ class HealthTests(TestCase):
         self.command("/health", date=99)
         self.command("/health", sender_chat={"id": -500})
         self.command("/health", forward_origin={"type": "user"})
-        for text in ("/health arg", "/health@other", "/scan", "/unknown"):
+        for text in ("/health arg", "/health@other", "/scan 443", "/unknown"):
             self.command(text)
         self.bot.send.assert_not_called()
         mock_health.assert_not_called()
@@ -81,6 +81,54 @@ class HealthTests(TestCase):
         self.assertEqual(mock_health.call_count, 3)
         self.assertEqual(self.bot.send.call_count, 3)
         self.assertFalse(self.path.exists())
+
+    @patch("alerts.kevilo_tcp.allowed_targets", return_value={tcp.HOST})
+    @patch("alerts.kevilo_tcp.scan_tcp_ports")
+    def test_direct_scan_fixed_scope_and_cooldown(self, scan, targets):
+        scan.return_value = {int(k): v for k, v in self.record["results"].items()}
+        self.publish()
+        watch.save(self.path, {"rows": [[197, "ok"]]})
+        files = [self.audit, self.snapshot, self.path]
+        before = [p.read_bytes() for p in files]
+        self.command("/scan@TestBot")
+        scan.assert_called_once_with(tcp.HOST, [22, 80, 443, 3000, 5432, 8080], timeout=1.0)
+        reply = self.bot.send.call_args.args[0]
+        for text in ("Đo theo yêu cầu", "80, 443", "FILTERED", "22, 3000, 5432, 8080", "HTTPS 200"):
+            self.assertIn(text, reply)
+        self.bot.users.add("222")
+        self.command("/scan", user=222)
+        self.assertIn("30 giây", self.bot.send.call_args.args[0])
+        scan.assert_called_once()
+        self.limits[(self.bot.chat, "/scan")] = [170]
+        self.command("/scan")
+        self.assertEqual(scan.call_count, 2)
+        self.assertEqual(before, [p.read_bytes() for p in files])
+
+    @patch("alerts.kevilo_tcp.scan_tcp_ports")
+    def test_direct_scan_rejects_overrides_and_denied_requests(self, scan):
+        for name in ("/scan 443", "/scan 127.0.0.1", "/scan@other", "/scan@TestBot 22", "/scan\n80"):
+            self.command(name)
+        self.command("/scan", user=99)
+        self.command("/scan", group=-501)
+        self.command("/scan", date=99)
+        self.command("/scan", forward_origin={})
+        self.bot.send.assert_not_called()
+        with patch.object(tcp, "allowed_targets", return_value={"127.0.0.1"}):
+            self.command("/scan")
+        scan.assert_not_called()
+        self.assertIn("Chưa đo được", self.bot.send.call_args.args[0])
+
+    @patch("alerts.kevilo_tcp.allowed_targets", return_value={tcp.HOST})
+    @patch("alerts.kevilo_tcp.scan_tcp_ports", side_effect=[RuntimeError("PRIVATE"), {80: "open"}])
+    def test_direct_failure_never_claims_a_cached_result(self, scan, targets):
+        self.publish()
+        for _ in range(2):
+            self.limits.clear()
+            self.command("/scan")
+            reply = self.bot.send.call_args.args[0]
+            self.assertIn("Chưa đo được", reply)
+            self.assertNotIn("PRIVATE", reply)
+            self.assertNotIn("OPEN", reply)
 
     def test_queries_read_only(self):
         with patch.object(chat, "STATE", self.path):

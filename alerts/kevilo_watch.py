@@ -76,16 +76,28 @@ def https_summary(rows, now):
             f"Chu kỳ 5 phút · Đã lưu {len(rows)} mẫu")
 
 
+def port_lines(results):
+    for state, label in STATES.items():
+        ports = [port for port in PORTS if results[port] == state]
+        if ports:
+            yield f"{state.upper()} · {label} · {', '.join(ports)}"
+
+
+def direct_status(results, rows, now):
+    lines = [f"KEVILO · EC2 Scanner · {HOST}", f"TCP · 6 cổng · Đo theo yêu cầu lúc {when(now)} (VN)"]
+    lines.extend(port_lines(results))
+    lines.extend(["", "Mẫu định kỳ gần nhất", https_summary(rows, now),
+                  "", "Lượt đo riêng này không thay đổi mốc so sánh hay báo cáo định kỳ."])
+    return "\n".join(lines)
+
+
 def tcp_summary(tcp, now):
     if not tcp:
         return "TCP · Chưa có lượt đo hợp lệ cho 6 cổng."
     lines = [f"TCP · 6 cổng · {when(tcp.at)}"]
     if tcp.stale(now):
         lines.append("⚠️ Dữ liệu TCP đã cũ hoặc sai giờ. Chỉ xem để đối chiếu.")
-    for state, label in STATES.items():
-        ports = [port for port in PORTS if tcp.results[port] == state]
-        if ports:
-            lines.append(f"{state.upper()} · {label} · {', '.join(ports)}")
+    lines.extend(port_lines(tcp.results))
     lines.append(f"{EVENTS[tcp.event]} · {tcp.pending} tin chờ")
     return "\n".join(lines)
 
