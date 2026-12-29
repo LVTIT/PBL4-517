@@ -1,5 +1,40 @@
 # Scheduled external monitoring · Refs #35, #43
 
+## KEVILO Telegram on EC2 Scanner
+
+The [command list](../README.md#4-telegram-chatops-bot-tương-tác-hai-chiều) applies
+to the group bot from 09:20 ICT on 29 December. Earlier HTTPS-only observations
+describe the setup before this change. The group gained a fixed-target `/scan`
+at 09:27. The standalone Web24 study has its own units.
+
+For an existing KEVILO installation with both timers and encrypted credentials,
+deploy a tested release of the chat modules under `/opt/kevilo-summary/current`.
+The directory must be root-owned and readable by the two service accounts.
+Include the notifier, scanner config, Nmap backend and fixed HTTPS client.
+Keep the current scanner and HTTPS installation paths, state and credentials.
+
+1. Create `/var/lib/kevilo-tcp` with owner `pbl517-monitor`, group `kevilo-web24`
+   and mode `2750`. Install the optional [drop-in](pbl517-monitor.service.d/telegram-report.conf)
+   alongside existing overrides. After each run the scanner atomically replaces
+   `latest.json` (0640) with six results, event type, timestamp and pending count.
+   The last audit entry must be committed for the expected host. Exit 1 can
+   include filtered ports. Keep the EC2 override which accepts that exit code.
+2. Back up the existing chat service. Install [kevilo-chat.service](kevilo-chat.service)
+   in `/etc/systemd/system/`. Verify both units with `systemd-analyze verify`,
+   run `sudo systemctl daemon-reload` and restart only `kevilo-chat.service`.
+   Keep exactly one poller. Its encrypted policy authorizes the group and individual
+   sender IDs. Register the commands in `alerts.kevilo_chat.COMMANDS` for that chat only.
+3. Check `systemctl list-timers pbl517-monitor.timer kevilo-health.timer` and
+   `systemctl is-active kevilo-chat.service`. After a completed cycle, compare
+   the last committed observation with the timestamp and results in `/status`.
+   TCP older than 180 seconds and HTTPS older than 660 seconds have separate
+   warnings. A missing source does not suppress results from the other one.
+4. For rollback restore the saved chat unit and group menu, remove only the
+   report drop-in, reload systemd and restart the bot. Preserve both scheduled
+   jobs, their histories, credentials and the Telegram cursor.
+
+## Other deployments
+
 For the independent EC2 study in #86, use [WEB24.md](WEB24.md) instead.
 It has its own units and data. The external-to-AWS requirement below is separate.
 The optional `kevilo-web24-telegram` units are for that study only.
