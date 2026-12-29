@@ -34,6 +34,56 @@ with small jitter. Overlap is prevented by systemd plus the state lock. Runtime
 state/reports/audit are private under StateDirectory; JSON audit rotation is bounded.
 The system journal uses the VM's existing retention policy; check available space.
 
+## Temporary EC2 demo on TCP 8081 (Refs #36)
+
+This session uses [demo8081.py](demo8081.py) separately from the scheduled
+six-port baseline, ChatOps commands and HTTPS checks. It requires both temporary
+services to be running. The EC2 group alone cannot start a new session.
+
+1. In EC2, select the KEVILO **Web** instance and open **Actions → Security →
+   Change security groups**. Keep `launch-wizard-1` and any other original
+   associations. Check that the detached group `KEVILO-DEMO-8081` has a single
+   inbound permission for TCP 8081 from the approved Scanner public IPv4 /32.
+   Stop if the source, group, interface or target has changed.
+2. To turn it on, select `KEVILO-DEMO-8081`, click **Add security group** and
+   **Save**. Wait for the Telegram `OPEN` message before changing it back.
+3. Reopen **Change security groups**, **Remove** only `KEVILO-DEMO-8081` and
+   **Save**. Confirm the original groups remain. Wait for the second message
+   before another cycle. Two consecutive unavailable results rearm the alert.
+   A timeout can produce `FILTERED`. Verify the Web listener separately.
+4. Always detach the demo group after use, even when a message is missing.
+   The six-hour timeout stops the processes. It does not detach AWS groups.
+   Do not run a second listener, grant public access or change the six ports.
+
+### Session lifecycle
+
+The trial used two transient `kevilo-demo8081.service` units with
+`RuntimeMaxSec=21600`, no automatic restart, a read-only filesystem,
+empty capability set and no new privileges. Each host has a root-owned copy of
+the same reviewed script in `/run`. A reboot or time limit ends the session.
+A new session requires a fresh authorization and a check that TCP 8081 is unused.
+
+- **Web** runs the `web` mode as a dynamic user. It reads the primary instance's
+  group names through IMDSv2 every three seconds. Both names must match before
+  binding the Web private IPv4 (`DEMO_BIND`). Missing metadata closes the
+  listener. Restrict the unit's IP access to IMDS and the Scanner /32
+  (`DEMO_SOURCE`). The listener exchanges no application data.
+- **Scanner** runs `monitor` from the existing KEVILO runtime, with the target
+  allowlist restricted to the fixed Web address. It uses the existing Nmap
+  backend and two systemd encrypted credentials named `telegram` and `policy`.
+  The bot and group must match. No incoming bot command changes this check.
+  Pending messages are retried in memory only while this process runs.
+- **Verification and early stop**. Read `sudo journalctl -u kevilo-demo8081.service`
+  on each host. After detaching, verify `ss -H -ltn '( sport = :8081 )'` is empty
+  on Web. To end the session early, stop only `kevilo-demo8081.service` on Web
+  then Scanner with `sudo systemctl stop kevilo-demo8081.service`. Preserve the
+  regular timers. Withdraw any temporary administration rules after verification.
+
+See [the dated run record](../../evidence/MON-02/ec2-8081-20261229/README.md)
+for the observed transitions and the limits of the Telegram-only test.
+
+## ChatOps and scheduled monitoring
+
 ChatOps is optional and is not started by this timer. If running the listener
 separately on the same VM, configure `TELEGRAM_ALLOWED_USER_IDS`,
 `SCANNER_ALLOWED_TARGETS` (IPv4 literals only), `SCANNER_TARGET` and
